@@ -42,7 +42,7 @@ sup{line-height:0;font-size:.7em;color:var(--teal);margin-right:2px}
 #autoplay{min-width:72px}
 #autoplay svg{stroke-width:2.6}
 .sequence{display:grid;grid-template-columns:31fr 34fr 35fr;background:#f4f6f4;padding:24px 2% 20px}
-.sequence>div{display:grid;position:relative;grid-template-rows:24px clamp(244px,30vh,308px) 22px;align-items:center;text-align:center;min-width:0}
+.sequence>div{display:grid;position:relative;grid-template-rows:24px clamp(312px,36vh,348px) 22px;align-items:center;text-align:center;min-width:0}
 .sequence a,.sequence output{justify-self:center;font:500 14px var(--font);text-underline-offset:4px;text-decoration:none}
 .sequence a:hover{text-decoration:underline}
 .sequence output{color:var(--fg)}
@@ -56,10 +56,15 @@ sup{line-height:0;font-size:.7em;color:var(--teal);margin-right:2px}
 .listing{--ink:var(--teal);text-align:left;background:#fff;border:1px solid #dbe2df;border-radius:5px;overflow:hidden}
 .byline{display:flex;align-items:center;justify-content:space-between;gap:3px;border-bottom:1px solid #e5eae7;background:#fbfcfa;padding:6px 11px;color:var(--fg);font:600 clamp(11px,4cqw,13px)/1.4 var(--font)}
 .byline a{font:400 clamp(10px,3.75cqw,12px)/1.4 var(--mono)}
-#statement{display:block;white-space:pre;position:relative;height:7.4em;padding:.66em .75em;font:400 clamp(10px,4.05cqw,14px)/1.48 var(--mono);letter-spacing:-.02em;color:#273f52;box-shadow:inset 3px 0 var(--ink);font-variant-ligatures:none}
-#statement b{font-weight:500;color:var(--ink)}
-#statement .num{color:#8448a3}
-#statement.typing:after{display:inline-block;content:"";vertical-align:-.13em;width:1.5px;height:1em;background:var(--ink)}
+.statement{display:block;position:relative;width:100%;text-align:left;color:#32495b;background:white;line-height:1.32;padding:.39em .77em;border-left:3px solid transparent;font:400 clamp(10px,4cqw,13px)/1.34 var(--mono);letter-spacing:-.022em;font-variant-ligatures:none}
+.statement+.statement{border-top:1px solid #e9edea}
+.statement code{display:block;white-space:pre;font:inherit;letter-spacing:inherit}
+.statement b{font-weight:500;color:var(--ink)}
+.statement .num{color:#774591}
+.statement[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 9%,white);border-left-color:var(--ink);color:#102a39}
+.statement:hover{background:color-mix(in srgb,var(--ink) 6%,white);color:#102a39}
+.statement:focus-visible{outline-offset:-2px}
+.statement.pending{visibility:hidden}
 .paths{display:flex;align-items:center;justify-content:center;gap:4px}
 .paths button{font:400 23px/1 var(--font);width:30px;height:30px}
 .paths #path{font-size:13px;font-weight:500;min-width:138px}
@@ -93,7 +98,7 @@ sup{line-height:0;font-size:.7em;color:var(--teal);margin-right:2px}
  .paths #path{font-size:11px;min-width:98px}
  .paths button{width:23px;height:27px}
  .byline a{font-size:11px}
- #statement{font-size:clamp(10px,1.69vw,12px)}
+ .statement{font-size:clamp(10px,1.69vw,12px)}
  .byline{font-size:11px;padding-inline:6px}
  .byline a{font-size:10px}
  #request{font-size:clamp(22px,5.6vw,26px);min-height:2.6em;max-width:29ch}
@@ -115,7 +120,7 @@ sup{line-height:0;font-size:.7em;color:var(--teal);margin-right:2px}
  #request{display:block;order:0;min-height:0;margin-bottom:3px}
  #prompt{order:1;align-self:center;font-size:11px;margin-bottom:4px}
  .listing{order:2;width:min(100%,364px);margin:auto;container-type:inline-size}
- #statement{font-size:clamp(10px,4cqw,12.5px);height:7.1em;padding:.5em .8em}
+ .statement{font-size:clamp(10px,4cqw,12.5px);padding:.32em .78em}
  .byline{padding:4px 10px;font-size:12px}
  .byline a{font-size:11px}
  .sequence{gap:12px 0;padding-top:13px}

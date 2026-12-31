@@ -598,7 +598,7 @@ function drawCircuit({w,h,g}){
       const bend=2*z*(j-count/2);
       const u=(p.x+q.x)*.5+bend;
       const strength=b.leg?Math.abs(q.value-.5)*1.7:p.value;
-      const col=a.color;
+      const col=active?highlightColor(codeState.step):a.color;
       // Draw just the growing portion of each cubic curve using de Casteljau subdivision.
       const t=limit(extent*1.24-.24*j/count),s=1-t;
       const bx=s*p.x+t*u,by=p.y+t*bend;
@@ -607,8 +607,8 @@ function drawCircuit({w,h,g}){
       const ey=s*s*s*p.y+3*t*s*(s*(p.y+bend)+t*(q.y-bend))+t*t*t*q.y;
       g.beginPath();g.moveTo(p.x,p.y);
       g.bezierCurveTo(bx,by,cx,cy,ex,ey);
-      g.strokeStyle=col;g.lineWidth=Math.max(.78,z*(active?1.42:1));
-      g.globalAlpha=alpha*((active?.32:.13)+.27*strength);g.stroke();
+      g.strokeStyle=col;g.lineWidth=Math.max(.78,z*(active?1.85:1));
+      g.globalAlpha=alpha*(active?.58+.24*strength:.11+.11*strength);g.stroke();
       if(t>0&&t<1)disk(g,ex,ey,1.95*z,col);
       if(t>=1&&j%3===0&&strength>.10&&!codeState.building){
         const m=(Q.clock*.83+j*.241+source*.17)%1;
@@ -623,7 +623,7 @@ function drawCircuit({w,h,g}){
   for(const a of at){
     const {x,y,color,nodes,reveal,leg}=a;
     const linked=links.some((pair,k)=>pair.includes(at.indexOf(a))&&steps[k].active);
-    if(codeState.building&&linked)disk(g,x,y,Math.sqrt(nodes.length)*10.8*z,color+"0c");
+    if(linked)disk(g,x,y,Math.sqrt(nodes.length)*10.8*z,highlightColor(codeState.step)+"11");
     if(!reveal)continue;
     for(let j=0;j<nodes.length;j++){
       const p=nodes[j];
@@ -642,7 +642,7 @@ function drawCircuit({w,h,g}){
     const dy=leg?78*z:Math.sqrt(nodes.length)*8*z+18*z;
     const size=Math.min(13,Math.max(small?9:11,13*z));
     const name=small&&a.name==="Goal memory"?"Goal":a.name;
-    label(g,name,x,a.v<.46?Math.max(size,y-dy):Math.min(h-size,y+dy),linked?color:INK,size,"center",linked?600:500);
+    label(g,name,x,a.v<.46?Math.max(size,y-dy):Math.min(h-size,y+dy),linked?highlightColor(codeState.step):INK,size,"center",linked?600:500);
   }
   g.restore();
 }
@@ -667,53 +667,63 @@ const scripts={
     [252,"Memory → Choice",[2,3],"add_s(synapses, win_p[d],\n      nout, 0.5)"]
   ]
 };
-const stepTime=1.4, introTime=stepTime*3, sequenceTime=introTime+7.2;
-const codeState={step:0,chars:0,key:"",building:true};
+const stepTime=2.5, introTime=stepTime*3, sequenceTime=introTime+7.2;
+const codeState={step:0,building:true,selected:null,shown:0,rows:[]};
+
+function highlightColor(index){
+  const task=examples[Q.key], bundle=scripts[Q.key][index][2][0];
+  return task.groups[task.links[bundle][0]][4];
+}
+function prepareCode(){
+  // Reserve room for the complete listing so neither the prompt nor the circuit jumps.
+  codeState.selected=null;
+  codeState.shown=0;
+  codeState.rows=scripts[Q.key].map(([number,caption,,code],i)=>{
+    const tokens=code.split(/(\b(?:connect|add_s|gate|latch|wire)\b|\b\d+(?:\.\d+)?\b)/g);
+    const snippet=el("code",{},...tokens.map((word,j)=>
+      j%2?el("b",{className:/^\d/.test(word)?"num":""},word):word));
+    const row=el("button",{className:"statement",type:"button"},snippet);
+    row.setAttribute("aria-label","Line "+number+", "+caption+". "+code);
+    row.style.setProperty("--ink",highlightColor(i));
+    row.onclick=()=>inspectStep(i);
+    return row;
+  });
+  $("statements").replaceChildren(...codeState.rows);
+}
 function writeCode(){
-  const build=Q.clock<introTime, sec=Q.clock-introTime;
-  const fraction=build?Q.clock/stepTime:3;
-  const step=build?Math.min(2,Math.floor(fraction)):
+  const building=Q.clock<introTime, sec=Q.clock-introTime;
+  const shown=Math.min(3,1+Math.floor(Q.clock/stepTime));
+  // Once the build finishes, only the highlight follows the behavior.
+  const step=codeState.selected??(building?shown-1:
     Q.key==="walk"?(sec>=2.45&&sec<4.5?0:2):
-    Q.key==="nav"?(sec<2.2?0:sec<3.55?1:2):(Q.age<1.4?1:2);
-  const [number,caption,links,code]=scripts[Q.key][step];
-  const color=examples[Q.key].groups[examples[Q.key].links[links[0]][0]][4];
-  const node=$("statement");
-  const count=build?Math.ceil(code.length*limit((fraction-step)/.63)):code.length;
-  const key=Q.key+number;
-  const changed=codeState.key!==key;
-  if(changed){
-    codeState.key=key;
-    const url="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/"+examples[Q.key].code+"/code.py#L"+number;
-    $("source").href=url;
-    say("source","code.py · L"+number+" ↗");
-    say("writer",examples[Q.key].model+(build?" writes":""));
-    $("source").setAttribute("aria-label","View Python source at line "+number);
-    say("path",caption);
-    $("path").style.color=color;
-    node.style.setProperty("--ink",color);
-    node.setAttribute("aria-label",code);
+    Q.key==="nav"?(sec<2.2?0:sec<3.55?1:2):(Q.age<1.4?1:2));
+  if(shown===codeState.shown&&step===codeState.step&&building===codeState.building)return;
+  Object.assign(codeState,{step,building,shown});
+  const [number,caption]=scripts[Q.key][step];
+  for(const [i,row] of codeState.rows.entries()){
+    row.classList.toggle("pending",i>=shown);
+    row.setAttribute("aria-pressed",i===step);
   }
-  if(changed||codeState.chars!==count){
-    const shown=code.slice(0,count);
-    const parts=shown.split(/(\b(?:connect|add_s|gate|latch|wire)\b|\b\d+(?:\.\d+)?\b)/g);
-    node.replaceChildren(...parts.map((word,i)=>i%2?el("b",{className:/^\d/.test(word)?"num":""},word):word));
-    node.classList.toggle("typing",count<code.length);
-    codeState.chars=count;
-  }
-  if(!changed&&build!==codeState.building)say("writer",examples[Q.key].model+(build?" writes":""));
-  codeState.step=step;
-  codeState.building=build;
-  codeState.fraction=fraction;
+  $("source").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/"+examples[Q.key].code+"/code.py#L"+number;
+  $("source").setAttribute("aria-label","View Python source at line "+number);
+  say("source","code.py · L"+number+" ↗");
+  say("writer",examples[Q.key].model+(building?" writes":""));
+  say("path",caption);
+  $("path").style.color=highlightColor(step);
 }
 function stageLinks(k){
   const index=scripts[Q.key].findIndex(row=>row[2].includes(k));
-  const phase=codeState.fraction-index;
-  return {active:codeState.step===index, extent:ease((phase-.25)/.56)};
+  const age=Q.clock-index*stepTime;
+  return {
+    active:codeState.step===index,
+    extent:codeState.selected===null?ease(age/.68):Number(index<codeState.shown)
+  };
 }
-function inspectStep(delta){
-  const i=(codeState.step+delta+3)%3;
+function inspectStep(index){
   playAnimation(false);
-  Q.clock=(i+.96)*stepTime;
+  // Looking back at a statement keeps all later statements and connections intact.
+  if(Q.clock<introTime)Q.clock=Math.max(Q.clock,(Math.max(index+1,codeState.shown)-1)*stepTime+.7);
+  codeState.selected=index;
   paintSequence();
 }
 
@@ -916,7 +926,8 @@ function paintSequence(){
   if(!circuit||!behavior)return;
   const sec=Math.max(0,Q.clock-introTime);
   const changed=sec>=3.6;
-  Q.age=sec%3.6;Q.reward=Number(changed!==Q.swap);
+  Q.age=changed?sec-3.6:sec;
+  Q.reward=Number(changed!==Q.swap);
   Q.t=sec<1?sec*2:sec<2.25?2+(sec-1)*16:Math.min(63.95,22+(sec-2.25)*9);
   const paused=sec>=2.75&&sec<4.44;
   const target=Q.high?"high":"low";
@@ -937,26 +948,32 @@ function paintSequence(){
 }
 function playAnimation(on){
   Q.playing=on;
-  const button=$("autoplay");
-  button.setAttribute("aria-label",on?"Pause animation":"Play animation");
-  button.querySelector("span").textContent=on?"Pause":"Play";
-  button.querySelector("path").setAttribute("d",on?"M6 4v12M14 4v12":"M5 3l11 7-11 7Z");
+  if(on)codeState.selected=null;
+  const button=$("autoplay"), done=Q.clock>=sequenceTime;
+  const word=done?"Replay":on?"Pause":"Play";
+  button.setAttribute("aria-label",word+" animation");
+  button.querySelector("span").textContent=word;
+  button.querySelector("path").setAttribute("d",done?"M3 9a7 7 0 1 1 1 5M3 4v5h5":on?"M6 4v12M14 4v12":"M5 3l11 7-11 7Z");
+  $("replay").hidden=done;
 }
 function updateVisibility(){
   Q.running=Q.visible&&!document.hidden&&!$("movie").open&&!$("comparison").open;
 }
 function chooseTask(key,reset=true){
   if(reset){Q.high=true;Q.swap=false;}
+  if(Q.clock>=sequenceTime&&!calm)Q.playing=true;
   Q.key=key;
   const task=examples[key];
   Q.clock=Q.playing?0:introTime+(key==="nav"?6.4:key==="walk"?3.7:2.3);
+  prepareCode();
+  playAnimation(Q.playing);
   Q.indicator=buttons.find(b=>b.dataset.task===key).querySelector("i");
   buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.task===key));
   $("request").replaceChildren(el("span",{},"“"+task.lines[0])," ",el("span",{},task.lines[1]+"”"));
   if(!calm&&Q.playing)$("request").animate([{opacity:.1,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:335});
   $("prompt").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/"+task.prompt+".txt";
   $("circuit").setAttribute("aria-label","Circuit schematic showing "+task.groups.map(g=>g[0].toLowerCase()).join(", "));
-    $("behavior").setAttribute("aria-label",key==="walk"?"A fly walks toward the flag, stops for the approaching threat and resumes its walk.":key==="nav"?"The navigator follows the remembered cue to the target.":"The chosen odor switches when the reward changes.");
+  $("behavior").setAttribute("aria-label",key==="walk"?"A fly walks toward the flag, stops for the approaching threat and resumes its walk.":key==="nav"?"The navigator follows the remembered cue to the target.":"The chosen odor switches when the reward changes.");
   say("kind","Code excerpts · "+(key==="walk"?"Schematic replay":"Circuit schematic · "+task.kind));
   say("variant",key==="nav"&&!Q.high?"Cue high target":task.button);
   paintSequence();
@@ -970,11 +987,9 @@ function advance(now){
     paintComparison(lanes);
   }
   if(Q.running&&Q.playing){
-    Q.clock+=dt;
-    if(Q.clock>=sequenceTime){
-      const next={walk:"nav",nav:"odor",odor:"walk"};
-      chooseTask(next[Q.key]);
-    }else paintSequence();
+    Q.clock=Math.min(sequenceTime,Q.clock+dt);
+    paintSequence();
+    if(Q.clock>=sequenceTime)playAnimation(false);
   }
   requestAnimationFrame(advance);
 }
@@ -996,7 +1011,7 @@ function setupTasks(){
     };
   });
   for(const b of document.querySelectorAll("[data-side]")){
-    b.onclick=()=>inspectStep(b.dataset.side==="prev"?-1:1);
+    b.onclick=()=>inspectStep((codeState.step+(b.dataset.side==="prev"?2:1))%3);
   }
   $("comparePlay").onclick=()=>{
     if(comparison.time>=7.2)comparison.time=0;
@@ -1008,8 +1023,11 @@ function setupTasks(){
     paintComparison(lanes);
   };
   $("compareReplay").onclick=()=>{comparison.time=0;comparison.playing=true;paintComparison(lanes);};
-  $("autoplay").onclick=()=>{playAnimation(!Q.playing);};
-  $("replay").onclick=()=>{Q.playing=true;chooseTask(Q.key,false);playAnimation(true);};
+  $("replay").onclick=()=>{Q.playing=true;chooseTask(Q.key,false);};
+  $("autoplay").onclick=()=>{
+    if(Q.clock>=sequenceTime)$("replay").click();
+    else playAnimation(!Q.playing);
+  };
   $("variant").onclick=()=>{
     if(Q.key==="walk"){
       $("comparison").showModal();updateVisibility();
@@ -1032,7 +1050,6 @@ function setupTasks(){
   addEventListener("hashchange",()=>{
     if(linkedTask()){chooseTask(linkedTask());$("tasks").scrollIntoView({block:"center"});}
   });
-  playAnimation(!calm);
   observe($("tasks"),v=>{Q.visible=v;updateVisibility();});
   document.addEventListener("visibilitychange",updateVisibility);
   requestAnimationFrame(advance);
