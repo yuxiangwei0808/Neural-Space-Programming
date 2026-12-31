@@ -37,23 +37,20 @@ python -m nsp score nav my_network.npz --jobs 4
 
 Use `odor`, `nav` or `walk` for the three tasks. To try your own model, send it a prompt from [`prompts/`](prompts) and build the code it returns.
 
-## What you can do with a network
+## What NSP enables
 
-- **Predict from the wiring.** Shown only the neurons and weights, a language model can point to the cells that hold a memory and the synapses that drive a behavior, before anything is simulated ([prompt](prompts/read_walking.txt)).
-- **Edit one behavior.** Cut the synapses that make a walker pause, and it walks past the threat with its gait intact ([code](nsp/walk/circuits.py)).
-- **Add a rule.** A small change to the weights teaches a navigator to ignore a brief cue and follow a long one, while it keeps everything it could do before ([prompt](prompts/edit_example.txt), [code](nsp/nav/editing.py)).
-- **Reuse a module.** Move the odor recognizer of one network into another, with no retraining ([code](nsp/odor/transplant.py)).
+The networks are sparse and modular, so you can read, edit and combine them after they are built. None of this needs training.
 
-Try them:
+- **[Predict from wiring](prompts/read_walking.txt).** From the weights alone, a language model can tell which of a walker's cells store its goal and which synapses make it pause, before the network ever runs.
+- **[Edit one behavior](nsp/walk/circuits.py).** Cut those synapses, and the walker no longer stops for a threat. It still walks as before.
+- **[Add a rule](nsp/nav/editing.py).** Change a few weights, and a navigator ignores brief cues. It keeps all its other behaviors.
+- **[Reuse a module](nsp/odor/transplant.py).** Take the odor recognizer out of one network and plug it into another.
+
+To see them at work, simulate an edited walker, a navigator with the new rule, and an odor network with a borrowed recognizer:
 
 ```bash
-# swap the memory and cut the pause that a model found in a walker
 python scripts/rescore.py circuits --networks "walk/gpt-6-astra_07"
-
-# add the cue rule to a navigator
 python scripts/rescore.py edits --networks "circuit_01"
-
-# move an odor recognizer from one network to another
 python scripts/rescore.py transplant --networks "odor/gpt-6-astra_01 -> gemini-4-neon_01"
 ```
 
