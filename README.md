@@ -6,7 +6,7 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-b31b1b)](#citation) [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-1d4ed8)](pyproject.toml)
 
-<img src="assets/teaser.gif" width="100%" alt="NSP builds circuits for odor learning, navigation and walking. Cutting the pause connection lets one walker pass a threat while the original stops.">
+<img src="assets/teaser.gif" width="640" alt="NSP builds circuits for odor learning, navigation and walking. Cutting the pause connection lets one walker pass a threat while the original stops.">
 
 <sub>This animation illustrates how to read, edit and reuse neural circuits. Watch what happens when we cut the walker’s pause pathway.</sub>
 
