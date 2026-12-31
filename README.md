@@ -4,7 +4,7 @@
 
 <h3>Compiling Natural Language into Biological Neural Systems</h3>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-0f766e)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-1d4ed8)](pyproject.toml)
+[![Project page](https://img.shields.io/badge/Project-Page-0b6b57)](https://yuxiangwei0808.github.io/Neural-Space-Programming/) [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-1d4ed8)](pyproject.toml)
 
 <img src="assets/teaser.gif" width="640" alt="NSP builds circuits for odor learning, navigation and walking. Cutting the pause connection lets one walker pass a threat while the original stops.">
 
