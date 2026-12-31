@@ -37,44 +37,36 @@ python -m nsp score nav my_network.npz --jobs 4
 
 Use `odor`, `nav` or `walk` for the three tasks. To try your own model, send it a prompt from [`prompts/`](prompts) and build the code it returns.
 
-## Reproducing the paper
+## What you can do with a network
 
-`scripts/tables.py` prints the NSP results of Tables 1 to 6 from the recorded scores in [`results/`](results). `scripts/rescore.py` simulates the networks again on the same held-out cases and lists any score that differs.
+- **Predict from the wiring.** Shown only the neurons and weights, a language model can point to the cells that hold a memory and the synapses that drive a behavior, before anything is simulated ([prompt](prompts/read_walking.txt)).
+- **Edit one behavior.** Cut the synapses that make a walker pause, and it walks past the threat with its gait intact ([code](nsp/walk/circuits.py)).
+- **Add a rule.** A small change to the weights teaches a navigator to ignore a brief cue and follow a long one, while it keeps everything it could do before ([prompt](prompts/edit_example.txt), [code](nsp/nav/editing.py)).
+- **Reuse a module.** Move the odor recognizer of one network into another, with no retraining ([code](nsp/odor/transplant.py)).
 
-### Table 1: NSP against training
-
-```bash
-python scripts/tables.py 1                 # print the NSP rows
-python scripts/rescore.py odor --jobs 8    # simulate the 32 odor networks again
-python scripts/rescore.py nav --jobs 8     # the 40 navigation networks
-python scripts/rescore.py walk --jobs 8    # the 30 walkers, first trial of each test
-```
-
-Add `--per-set 40` to run every walking trial. The trained rows need a GPU. This trains and scores one navigation network, and [`baselines/`](baselines) has the other tasks and all seeds:
+Try them:
 
 ```bash
-pip install -e ".[baselines]"
-python baselines/nav.py --seed 0 --out runs/nav
-python baselines/score.py nav runs/nav/seed_00.npz
+# swap the memory and cut the pause that a model found in a walker
+python scripts/rescore.py circuits --networks "walk/gpt-6-astra_07"
+
+# add the cue rule to a navigator
+python scripts/rescore.py edits --networks "circuit_01"
+
+# move an odor recognizer from one network to another
+python scripts/rescore.py transplant --networks "odor/gpt-6-astra_01 -> gemini-4-neon_01"
 ```
 
-### What NSP can do, and where it is in the code
+## Reproducing the results
 
-| NSP can | Paper | Code | `scripts/rescore.py` |
-|:--|:--|:--|:--|
-| build networks that learn, navigate and respond to threats | Table&nbsp;1, Figure&nbsp;2 | [`nsp/odor`](nsp/odor), [`nsp/nav`](nsp/nav), [`nsp/walk`](nsp/walk) | `odor`, `nav`, `walk` |
-| follow the rule written in the prompt | Table&nbsp;2 | [`prompts/odor_rule_*.txt`](prompts), [`nsp/odor/rules.py`](nsp/odor/rules.py) | `rules` |
-| build networks whose parts can be found from the weights alone | Table&nbsp;3 | [`prompts/read_*.txt`](prompts), `circuits.py` of each task | `circuits` |
-| build different circuits for the same behavior | Figure&nbsp;3 | `code.py` and the network of each run in [`networks/`](networks) | |
-| change one behavior with a small circuit edit | Table&nbsp;4, Figure&nbsp;4 | `swap` and `cut` in [`odor`](nsp/odor/circuits.py), [`nav`](nsp/nav/circuits.py), [`walk`](nsp/walk/circuits.py) | `circuits` |
-| add a behavior to an existing network | Table&nbsp;5 | [`prompts/edit_example.txt`](prompts/edit_example.txt), [`nsp/nav/editing.py`](nsp/nav/editing.py) | `edits` |
-| move a module between networks, and repair the transfer | Table&nbsp;6, Figure&nbsp;5 | `transplant` in [`odor`](nsp/odor/transplant.py), [`nav`](nsp/nav/transplant.py), [`walk`](nsp/walk/transplant.py) | `transplant` |
-
-`--networks` picks networks by name, for example one transfer between two navigators:
+The networks are in [`networks/`](networks) and their scores in [`results/`](results). Print the main comparison, or simulate every network again on the same held-out cases:
 
 ```bash
-python scripts/rescore.py transplant --networks "nav/gpt-6-astra_01 -> gemini-4-neon_03"
+python scripts/tables.py 1          # accuracy on the three tasks
+python scripts/rescore.py odor      # or nav, walk
 ```
+
+The code that trains the baselines is in [`baselines/`](baselines).
 
 ## Citation
 
