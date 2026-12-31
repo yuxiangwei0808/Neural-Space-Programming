@@ -4,8 +4,6 @@
 
 <h3>Compiling Natural Language into Biological Neural Systems</h3>
 
-Yuxiang Wei · Zundong Wu · Weiyu Sun · Qizhen Lan · Yanteng Zhang · Vince D. Calhoun
-
 [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-b31b1b)](#citation) [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-1d4ed8)](pyproject.toml)
 
 <img src="assets/teaser.gif" width="100%" alt="A written description, the wiring code a language model wrote from it, and a simulated fly driven by the resulting network">
