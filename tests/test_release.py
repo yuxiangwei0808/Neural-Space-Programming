@@ -133,3 +133,65 @@ def test_walking_records_add_up():
         trials = [json.loads(t) for t in open(RESULTS / f"walk/trials/{name}.jsonl")]
         total = tasks.summarize([dict(cases[t["id"]], **t) for t in trials])
         assert (total["passed"], total["task_accuracy"]) == (record["passed"], pytest.approx(record["task_accuracy"]))
+
+
+# ------------------------------------------------------------------------------------------------------ the paper's tables
+def tables():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("tables", ROOT / "scripts/tables.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("number, rows", [
+    (1, [["89.0%", "87.5% (14/16)"], ["100.0%", "100.0% (16/16)"], ["97.3%", "63.3% (19/30)"], ["97.0%", "60.0% (6/10)"],
+         ["75.3%", "40.0% (8/20)"], ["30.0%", "20.0% (2/10)"]]),
+    (2, [["98.4%", "50.0%"], ["50.0%", "100.0%"]]),
+    (3, [["100.0% (30/30)", "100.0% (30/30)", "96.7% (29/30)"], ["92.0% (46/50)", "88.0% (44/50)", "20.0% (10/50)"],
+         ["62.5% (5/8)"] * 3]),
+    (4, [["100.0%", "0.0%", "100.0%", "5.6%"], ["100.0%", "2.2%", "100.0%", "12.4%"], ["91.2%", "0.0%", "88.0%", "0.0%"]]),
+    (5, [["100.0% (40/40)"] * 3, ["20.0% (8/40)", "72.5% (29/40)", "20.0% (8/40)"],
+         ["55.0% (22/40)", "95.0% (38/40)", "55.0% (22/40)"]]),
+    (6, [["71.9% (197/274)", "68.2% (101/148)", "100.0% (30/30)"], ["92.2% (142/154)", "94.4% (67/71)", "100.0% (12/12)"],
+         ["100.0% (21/21)", "100.0% (11/11)", ""]])])
+def test_tables_match_the_paper(number, rows):
+    _, *mine = getattr(tables(), f"table_{number}")()
+    assert [list(r)[-len(want):] for r, want in zip(mine, rows)] == rows and len(mine) == len(rows)
+
+
+# ------------------------------------------------------------------------------------------------------ circuits, transplants
+def test_odor_transplant():
+    from nsp.odor.network import compile_network
+    from nsp.odor.transplant import transplant
+    folder = NETWORKS / "odor_recognizers"
+    donor, recipient = ([read(folder / n / f) for f in ("network.json", "module.json")]
+                        for n in ("gpt-6-astra_01", "gemini-4-neon_08"))
+    new = transplant(*recipient, *donor)
+    compile_network(new)
+    kept = len(recipient[0]["neurons"]) - len(set(recipient[1]["cells"]) - set(recipient[1]["shared"]))
+    assert len(new["neurons"]) == kept + len(donor[1]["cells"])
+
+
+def test_nav_transplant_and_circuits():
+    from nsp.nav import circuits, network, tasks, transplant
+    from nsp.nav.cells import cell_table
+    table, record = cell_table("K1"), read(RESULTS / "circuits/nav.json")["networks"]
+    names = ("gpt-6-astra_01", "gemini-4-neon_03")
+    donor, recipient = (network.load(NETWORKS / "nav_one_cue" / n / "network.npz", table) for n in names)
+    memory = [record[f"nav_one_cue/{n}"]["network_and_code"]["cells"] for n in names]
+    new = transplant.transplant(donor, memory[0], recipient, memory[1])
+    cases = tasks.make_cases("F3", 1, 2, "test")
+    assert tasks.evaluate(new, "K1", cases, steps_ms=(10.,))["tests"]["F3"]["passes"]["10ms"][0] == 2
+    answer = record["nav_one_cue/gpt-6-astra_01"]["network_only"]
+    cut = circuits.without(donor, answer["connections"])
+    assert cut.w_chem.nnz + cut.g_gap.nnz < donor.w_chem.nnz + donor.g_gap.nnz
+
+
+def test_walk_transplant():
+    pytest.importorskip("mujoco")
+    from nsp.walk import network
+    from nsp.walk.transplant import module, transplant
+    donor, recipient = (network.load(NETWORKS / "walk" / n / "network.npz") for n in ("gpt-6-astra_03", "gpt-6-astra_05"))
+    new = transplant(donor, recipient)
+    assert len(module(new)["inhibitory"]) == len(module(donor)["inhibitory"])

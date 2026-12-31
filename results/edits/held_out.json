@@ -1364,10 +1364,14 @@
  "rebuilding_from_scratch": {
   "first_attempt": {
    "n": 40,
+   "original_six": 8,
+   "new_rule": 29,
    "passed": 8
   },
   "up_to_three_attempts": {
    "n": 40,
+   "original_six": 22,
+   "new_rule": 38,
    "passed": 22
   }
  },

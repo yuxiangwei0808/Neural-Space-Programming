@@ -145,7 +145,7 @@ def _advance_numpy(net, steps, window, alpha, drive, rates, total):
 
 
 # ---------------------------------------------------------------------------------------------- simulation
-def simulate(net, events, ms, control="intact", backend=None):
+def simulate(net, events, ms, control="intact", backend=None, swap=None):
     """Run 128 episodes and return the two output rates averaged over the last 0.25 s of every query.
 
     Returns an array (episode, query, side). `control` alters the run:
@@ -153,6 +153,9 @@ def simulate(net, events, ms, control="intact", backend=None):
       no_update   outcome ports silent after the first retention interval
       swap        appetitive and aversive ports exchanged
       erase       all rates set to zero at the end of every retention interval
+
+    `swap` = (cells, episodes, episodes) exchanges the rates of those cells between matched episodes at the end of
+    the last retention interval.
     """
     if ms not in (25, 50):
         raise ValueError("the time step is 50 or 25 ms")
@@ -163,6 +166,7 @@ def simulate(net, events, ms, control="intact", backend=None):
     alpha = (ms / 1000) / net["tau"]
     events = tuple(events)
     columns = 1 + max(e.probe for e in events)
+    last = max((i for i, e in enumerate(events) if e.retention), default=-1)
     advance = kernel() if backend in (None, "c") else None
     if backend == "c" and advance is None:
         raise RuntimeError("no C compiler found")
@@ -171,7 +175,7 @@ def simulate(net, events, ms, control="intact", backend=None):
     out = np.full((BATCH, columns, 2), np.nan)
     window = 250 // ms
     after = False
-    for event in events:
+    for i, event in enumerate(events):
         steps = round(event.seconds * 1000 / ms)
         if not np.isclose(steps * ms / 1000, event.seconds):
             raise ValueError("event duration is not a multiple of the time step")
@@ -200,6 +204,9 @@ def simulate(net, events, ms, control="intact", backend=None):
             after = True
             if control == "erase":
                 rates.fill(0.)
+        if swap and i == last:
+            group, a, b = np.asarray(swap[0])[:, None], *swap[1:]
+            rates[group, a], rates[group, b] = rates[group, b], rates[group, a]
     if not np.isfinite(out).all():
         raise FloatingPointError("a query was not scored")
     return out

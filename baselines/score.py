@@ -1,4 +1,4 @@
-"""Score a trained baseline on the held-out cases of the paper.
+"""Score a trained baseline on the held-out cases of the paper. `task_accuracy` is the number averaged in Table 1.
 
   python baselines/score.py odor runs/odor/seed_00.json                        about 5 to 20 minutes
   python baselines/score.py nav runs/nav/seed_00.npz --panel gpt --jobs 2      the K2 cases of the GPT or the Gemini networks
@@ -43,7 +43,7 @@ def nav(path, args):
     with mp.get_context("spawn").Pool(args.jobs) as pool:
         a, b = pool.map(_nav, [(path, key, dt) for dt in (10., 5.)], chunksize=1)
     passes = {t: min(a[t], b[t]) for t in a}
-    return dict(passed=min(passes.values()) >= 15, passes=passes)
+    return dict(passed=min(passes.values()) >= 15, task_accuracy=passes["G2"] / 20, passes=passes)
 
 
 def _walk(job):
@@ -66,7 +66,8 @@ def walk(path, args):
         for name, ok in pool.imap(_walk, jobs):
             trials[name] = trials.get(name, "") + str(int(ok))
             print(name, "pass" if ok else "fail", flush=True)
-    return dict(trials=trials)
+    steering = trials["H4 nominal"]
+    return dict(task_accuracy=steering.count("1") / len(steering), trials=trials)
 
 
 def main():

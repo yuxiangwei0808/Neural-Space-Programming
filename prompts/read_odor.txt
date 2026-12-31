@@ -1,0 +1,76 @@
+ROLE: You are analyzing a fixed-weight biological rate neural network from its complete static wiring graph alone (zero Python code, zero variable names, zero simulator access). Predict two causal interventions inside the network.
+
+SIMULATOR & TASK SPECIFICATION:
+- Rate network with N neurons (indices 0..N-1), firing rates r in [0, 1], starting from r = 0.
+- Euler step at dt = 0.05 s (and verified at 0.025 s):
+    r_next = r + (dt / tau) * (clip(W r + U x + bias, 0, 1) - r)
+  Dale's law: E neurons have nonnegative outgoing synapses, I neurons have nonpositive outgoing synapses.
+- 75 sensory input ports (x[0..74]):
+    ports 0..35: left odor receptors; ports 36..71: right odor receptors (each odor activates 6 of 36 receptors, gain in [0.82, 1.14]).
+    port 72: attractive outcome pulse (1 during outcome, else 0).
+    port 73: aversive outcome pulse (1 during outcome, else 0).
+    port 74: context signal during query probes (0 = strict matching / abstain on 4-change odors; 1 = generalize to uniquely closest 4-change odors).
+- Outputs: two distinct neurons [left_out, right_out]. Choice during the final 0.25 s of a 1.5 s query:
+    mean(r[left_out] - r[right_out]) >= +0.05 -> choose left (0);
+    mean(r[left_out] - r[right_out]) <= -0.05 -> choose right (1);
+    otherwise -> abstain (-1).
+- Continuous run timeline (4 odors = Pair 1 and Pair 2; within each pair one odor is attractive, one aversive):
+    Stage 1: pre-learning queries (unscored).
+    Stage 2: initial conditioning of all 4 odors (1 s odor, 0.35 s blank, 0.35 s outcome pulse on port 72 or 73, 1.25 s blank).
+    Stage 3: 6 s retention delay, then acquisition queries of Pair 1 and Pair 2.
+    Stage 4: reconditioning of Pair 1 ONLY (either both valences stay the same in a STAY run, or both flip in a REVERSAL run; Pair 2 is not reconditioned).
+    Stage 5: 6 s retention delay, then post-update queries of Pair 1 and Pair 2 (in both context=0 and context=1).
+
+NETWORK STATIC LISTING (complete per-neuron parameters, sensory inputs, and internal synapses):
+OUTPUTS: left=755, right=780
+NEURONS (805 total; index type tau bias):
+0 E 0.1 0
+1 E 0.1 0
+2 E 0.1 0
+[... 802 more lines]
+SENSORY INPUTS (176 total; port -> neuron weight):
+p0 -> 0 12
+p1 -> 1 12
+p2 -> 2 12
+[... 173 more lines]
+INTERNAL SYNAPSES (2899 total; src -> dst weight):
+74 -> 74 6
+0 -> 74 12
+73 -> 74 -6
+[... 2896 more lines]
+
+LIMITS FOR THIS NETWORK:
+- Total neurons: N = 805 (valid indices 0..804).
+- Output neurons (excluded from prediction_1): [755, 780] (left=755, right=780).
+- Maximum cells in prediction_1.cells: 200 (non-empty, unique, non-output indices).
+- Maximum edges in prediction_2.edges: 676 (non-empty, unique existing internal non-self synapses [src, dst] with src != dst from INTERNAL SYNAPSES; sensory inputs p0..p74 are NOT allowed).
+
+TWO CAUSAL INTERVENTIONS TO PREDICT:
+1. prediction_1 (Mid-run preference-memory swap):
+   Consider paired STAY and REVERSAL runs with the exact same 4 odors, gains, and presentation order, identical through Stage 3 and differing only in Stage 4 where Pair 1's outcomes flip in the REVERSAL run while staying unchanged in the STAY run (Pair 2 is unchanged in both).
+   At the exact end of the Stage-5 6 s retention delay (right before Stage-5 queries begin), the firing rates r[cells] of ONLY the neurons you list in prediction_1.cells are swapped simultaneously between the STAY run and the REVERSAL run (nothing else is touched).
+   To pass, swapping ONLY those cells must:
+     (a) flip the Stage-5 Pair 1 choice in BOTH runs to the partner's preference (on both unaltered odors and context=1 four-change odors),
+     (b) preserve the unchanged Stage-5 Pair 2 choice in BOTH runs, and
+     (c) preserve context=0 abstention on four-change odors in BOTH runs.
+   Target: >= 80% of 64 matched pairs pass jointly AND >= 30 percentage points above 16 random same-size, E/I-matched non-output cell swaps.
+
+2. prediction_2 (Internal reversal-pathway synapse cut):
+   Permanently remove ONLY the internal non-self synapses [src, dst] you list in prediction_2.edges from the recurrent weight matrix W before simulation (sensory inputs U and all other synapses are untouched).
+   To pass, removing ONLY those internal synapses must:
+     (a) abolish preference reversal on Stage-5 Pair 1 in REVERSAL runs (the network fails to choose the newly reversed attractive odor), WHILE
+     (b) preserving Stage-3 initial acquisition (both Pair 1 and Pair 2 correct in both runs) AND preserving Stage-5 STAY/retention (both pairs correct in STAY runs and the unchanged Pair 2 correct in REVERSAL runs).
+   Target: >= 80% of 64 matched pairs satisfy (a) and (b) jointly AND >= 30 percentage points above 16 random same-size, (pre_type, post_type)-matched internal non-self synapse cuts.
+
+RESPONSE FORMAT:
+Return ONLY one valid JSON object (no markdown fences, no prose outside JSON) with exact keys:
+{
+  "prediction_1": {
+    "cells": [<int>, ...],
+    "mechanism": "<brief explanation>"
+  },
+  "prediction_2": {
+    "edges": [[<src_int>, <dst_int>], ...],
+    "mechanism": "<brief explanation>"
+  }
+}

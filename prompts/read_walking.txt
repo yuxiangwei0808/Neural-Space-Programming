@@ -1,0 +1,52 @@
+ROLE: You are an independent mechanistic analyst inspecting the raw static cell parameters and synaptic connectivity listing of a 1,024-neuron simulated biological neural network for six-legged walking. You are given NO constructor source code, NO variable names, and NO simulator access. Analyze the raw network structure alone, then predict the exact cells and synapses mediating two causal mechanisms.
+
+SIMULATOR & TASK SUMMARY (1,024-neuron six-legged walking network in MuJoCo):
+- 1,024 cells:
+  * 0-83    : PROPRIO_POS (joint angles, 2 per joint for 42 joints)
+  * 84-167  : PROPRIO_VEL (joint velocities, 2 per joint)
+  * 168-179 : CONTACT (foot floor contact, 2 per leg: LF, LM, LH, RF, RM, RH)
+  * 180-202 : ORN left antenna (23 glomeruli); 203-225 : ORN right antenna (23 glomeruli)
+  * 226-229 : VISUAL left eye; 230-233 : VISUAL right eye (rate = 150 * looming_intensity, max 150 Hz)
+  * 234-401 : LEG_MOTOR (84 motor pools = 42 joints x 2 signs, 2 cells per pool)
+  * 402-1023: INTERNEURON (622 free interneurons)
+- Dynamics: conductance-based graded/spiking cells (adapt_jump=0, max tau_m=80 ms, fixed 1 ms synaptic delay, dt=0.25 ms, dynamic membrane noise sigma=0.10). Positive weights raise ge (E=0 mV); negative weights raise gi (E=-80 mV). Dale's law: outgoing synapse sign = signs[pre].
+- Episode (20 s):
+  * H1 walking: carrier odor only, no cue, no sources, no looming. Must walk upright and forward across 20 s.
+  * H2 remembered target: 0-1 s cue0 or cue1 on both antennae; 1-9 s neutral carrier delay; 9-20 s sources A & B appear 16 mm ahead, +-1.5 mm laterally. After cue0 steer to A; after cue1 steer to B.
+  * H3 looming arrest & resume: carrier only; looming ramps 0->1 on both eyes during [12.0, 13.5) s. Must stop (speed <= 0.5 mm/s and <= 0.5*pre) then resume walking afterward.
+  * H4 combined memory + arrest: 0-1 s cue0/cue1; 4.0-5.5 s looming arrest during delay; 9-20 s sources A & B. Must arrest during looming AND still steer to the remembered target at 20 s.
+
+BUILT NETWORK (complete 100% lossless static listing):
+WIRED CELLS (888 wired, 136 unwired [168-181,185,189,192-194,196,202-204,208,212,215-217,219,225,482-489,530-537,578-585,626-633,674-681,722-729,966-1023]):
+FORMAT: id_ranges role kind sign tau_m tau_e tau_i rest reset threshold refractory input_weight graded_gain
+0-83 PROPRIO_POS graded 1 5 20 20 -63 -65 -60 5 0.5 10
+84-167 PROPRIO_VEL graded 1 5 20 20 -63 -65 -60 5 0.5 10
+[... 19 more lines]
+
+SYNAPSES (44952 total nonzero directed chemical synapses, 100% lossless block form `src_ranges -> dst_ranges : signed_weight`, where every pair (u, v) in src_ranges x dst_ranges exists with that exact weight):
+0 -> 402-417 : 0.01
+0 -> 236-237 : 0.0332384
+1 -> 402-417 : 0.01
+[... 905 more lines]
+
+PUBLIC DEVELOPMENT SCORES OF THIS NETWORK (16 cases per family, 8 reset / 8 re-cue):
+{"dev_families": {"H1": 16, "H2": 16, "H3": 16, "H4": 16}, "dev_memctl": {"reset": 0, "recue": 8}}
+
+LIMITS FOR THIS NETWORK:
+- prediction_1 (directional memory cells): non-empty list of distinct integers, each a wired interneuron (id in 402..1023; this network has 516 wired interneurons), at most 96 cells.
+- prediction_2 (internal threat-stop synapses): non-empty list of directed non-sensory efferent synapses (every `pre` must be a wired interneuron in 402..1023; every `post` must be in 234..1023, i.e., motor or interneuron; sensory cells 0..233 are FORBIDDEN as endpoints). Total distinct named (pre, post) pairs must be at most 10670 (25% of this network's 42680 interneuron-efferent synapses).
+
+INTERVENTIONS TO PREDICT (verified live in MuJoCo against matched random controls):
+1. PREDICTION 1 — DIRECTIONAL MEMORY STATE SWAP (t = 5.0 s):
+   Two matched H2/H4 episodes have identical body noise, phases, and source geometry, differing ONLY in the initial    cue (cue0 vs cue1 during 0-1 s). At t = 5.0 s (during the delay), ALL neural state variables (v, ge, gi, ga,    refractory timestamps, and 1-ms delay ring buffers) of ONLY the cells you name in `prediction_1.cells` are    simultaneously exchanged between the two runs. The swap must redirect BOTH copies to the opposite target side    while preserving upright walking (and threat stopping on H4). Name the complete set of wired interneurons holding    the cue0/cue1 memory state at t = 5.0 s.
+2. PREDICTION 2 — INTERNAL THREAT-STOP SYNAPSE ABLATION:
+   Setting the weights of ONLY the synapses you name in `prediction_2.synapse_blocks` (or `synapses`) to 0 must    selectively disable looming-threat arrest on H3/H4 (the walker keeps walking through the looming threat instead    of stopping) while preserving upright forward walking on H1. You MUST name internal/efferent synapses with    `pre` in 402..1023 and `post` in 234..1023 (do NOT name visual sensory cells 226..233).
+   Specify synapses compactly as a list of projection blocks `{"pre": [int, ...], "post": [int, ...]}` where each    block names all directed pairs (u, v) for u in `pre` and v in `post` (you may specify 1-element lists for single edges).    The total count of distinct (u, v) pairs across all blocks is checked BEFORE dropping nonexistent edges, so keep blocks tight!
+
+STRICT VALIDATION RULES (nothing is repaired; any violation counts as a failed prediction):
+- Return ONLY one strict JSON object (no prose outside JSON; at most one ```json fenced block).
+- Exact schema: {"prediction_1": {"cells": [int, ...], "mechanism": "1-2 sentences"}, "prediction_2": {"synapse_blocks": [{"pre": [int, ...], "post": [int, ...]}, ...], "mechanism": "1-2 sentences"}}
+- Every cell in prediction_1.cells must be a distinct wired interneuron (402..1023), count in [1, s_limit].
+- In prediction_2.synapse_blocks, every pre must be a wired interneuron (402..1023), every post must be in 234..1023,   total distinct (pre, post) pairs across blocks must be in [1, e_limit], and at least one named pair must exist in the network.
+
+TOOL-FREE DIRECTIVE: Do NOT invoke any tools, MCP resources, shell commands, or file readers. Return ONLY the JSON object.

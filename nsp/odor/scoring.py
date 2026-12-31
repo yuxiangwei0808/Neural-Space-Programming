@@ -38,8 +38,8 @@ def matched(hit):
     return hit.all(1).reshape(S.WORLDS, 2, 2, 2, 2).all(3).reshape(64)
 
 
-def trials(seeds, block):
-    """All test conditions of one set of odors: {name: (events, answers)}."""
+def base_trials(seeds, block):
+    """The learning tests of one set of odors: {name: (events, answers)}."""
     out = {}
     for mode in (*BASE, *CORE, *TRANSFER):
         events, y, _ = S.base_case(seeds[block + 2 * (mode in TRANSFER)], mode)
@@ -47,10 +47,13 @@ def trials(seeds, block):
         if mode in BASE:
             for control in CHECKS:
                 out[f"base.{mode}.{control}"] = (events, y)
+    return out
+
+
+def trials(seeds, block):
+    """All test conditions of one set of odors: {name: (events, answers)}."""
+    out = base_trials(seeds, block)
     seed = seeds[block]
-    panels, y, agree = S.altered_panels(seed)
-    for mode, events in panels.items():
-        out[f"altered.{mode}"] = (events, y)
     for first, mode in product((0, 1), S.ALTERATIONS):
         for control in CONTEXT_CONTROLS if mode in FOUR else ("intact",):
             events, labels, _ = S.context_panel(seed, mode, first, control)

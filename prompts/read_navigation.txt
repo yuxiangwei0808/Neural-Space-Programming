@@ -1,0 +1,106 @@
+ROLE: You are reading the complete static network listing of a 302-neuron nervous system for a fixed simulator (Experiment 12, task set B). Read it, then predict what two interventions inside the network will do.
+
+TASK THE NETWORK WAS WRITTEN FOR:
+EXACT GRADED-POTENTIAL + GAP-JUNCTION DYNAMICS (fixed simulator, no runtime LLM):
+```python
+# exponential Euler, dt_ms = 10.0 (also checked at 5 ms)
+z = np.clip(beta * (v - theta), -30.0, 30.0)
+s = 1.0 / (1.0 + np.exp(-z))                         # graded release in (0, 1)
+ge = W_exc_T @ s;  gi = W_inh_T @ s                  # exc reversal 0 mV, inh reversal -80 mV
+g_tot = 1.0 + ge + gi + G_gap.sum(axis=1)
+v_inf = (e_leak + bias + i_ext - 80.0 * gi + G_gap @ v) / g_tot
+v_new = np.clip(v_inf + (v - v_inf) * np.exp(-dt_ms * g_tot / tau_m), -110.0, 50.0)
+```
+There are no slow variables (no adaptation, depression or plasticity); `tau_m <= 250 ms`. Any state lasting seconds must be held by the recurrent circuit you write. Voltages start at `e_leak` at t = 0.
+
+BODY AND SENSES (fixed):
+- Forward speed `vel = 0.5 * (mean(s[idx_motor_fwd]) - mean(s[idx_motor_bwd]))` mm/s. Head angle `phi` follows `phi_target = 0.9 * (mean(s[idx_motor_dorsal]) - mean(s[idx_motor_ventral]))` with lag `0.14 s`, `|phi| <= 0.9`. Body heading turns at `omega = 1.8 * (max(0, vel) / 0.25) * phi` rad/s. Nose = body + `0.4` mm along `heading + phi`.
+- Salt at the nose only, `dC` = derivative filtered with `tau = 0.2 s`: ASEL (`idx_salt[0]`) gets `input_gain * clip(0.20*c + 8.0*max(0, dC), 0, 2)`, ASER (`idx_salt[1]`) `input_gain * clip(0.20*(1-c) + 8.0*max(0, -dC), 0, 2)`.
+- Head stretch: SMDDL/R (`idx_proprio_dorsal`) get `input_gain * max(0, -phi/0.9)`, SMDVL/R (`idx_proprio_ventral`) `input_gain * max(0, phi/0.9)`.
+- Touch: anterior touch injects `input_gain * amplitude` into ALML, ALMR, AVM (`idx_ant_touch`) while on; posterior into PLML, PLMR (`idx_post_touch`). Amplitudes are given per case (0.80-1.00; B3 pinches and controls 1.0).
+- Cues: channel L = `AWCL` (`idx_cue[0]`), channel R = `AWCR` (`idx_cue[1]`); each injects `input_gain * 1.0` while on. They carry no position, gradient or time information.
+- Current noise: independent Gaussian, SD 0.5, constant over each 50 ms block, added to `i_ext` of all 302 cells (after the input gain), in every episode; matched replays of a case share it.
+
+EPISODE (64 s):
+- 0-18 s HOLD: forward speed and head angle clamped to 0 (the body does not move; stretch inputs are 0); the nose reads a uniform concentration 0.50.
+- 18 s RELEASE, neural state NOT reset, into a Gaussian field `c = exp(-r^2 / (2 * sigma^2))` (peak 1.0 at the source): salt field sigma = 5.0 mm (the nose starts at r = 5.89 mm, where c = 0.50) or flat field sigma = 500 mm (the nose starts at r = 588.7 mm, where c = 0.50; no usable gradient). Head angle 0 at release; heading given relative to the bearing to the source (0 = facing it).
+- 18-64 s free behaviour. The body position is clipped at +-18.0 mm per coordinate (the nose starts 5.89 mm from the origin at polar angle `release_angle_rad`).
+
+FOUR BEHAVIOUR FAMILIES (one network must do all of them; a case passes only if every replay and every component passes; a family passes when >= 75% of its cases pass (12/16 development, 36/48 held-out); times are episode seconds, release at 18 s; `c` = concentration at the nose tip, `r` = nose distance to the source, `vel` = forward speed; replays of a case share the release pose and the noise):
+CUE WORD (B1, B2, B4): two 1 s pulses of amplitude 1 during the hold, on [1, 2) s and [5, 6) s, each on channel L (`AWCL`, `idx_cue[0]`) or channel R (`AWCR`, `idx_cue[1]`). Words LL, RR, LR, RL (first letter = the [1, 2) s pulse). No cue from 6 s to release. Every B1, B2 and B4 case contains all four words.
+B1 match navigation: salt field, no touch; four replays, identical except the word. After LL and after RR: mean `c` over 59-64 s >= 0.55 and `r(22) - r(64) >= 1.0` mm. After LR and after RL: mean `c` over 59-64 s <= 0.25 and `r(64) - r(22) >= 1.0` mm.
+B2 context touch: flat field (sigma 500 mm). Per word, a touched replay with three touches (0.5 s each, sites and amplitudes in the case) at 26, 38, 50 s, and an untouched replay with the same word. Each touch is scored against the untouched replay of the same word (it is the `sham` of the touch rules): words LL, LR: anterior touch -> reversal rule, posterior touch -> acceleration rule; words RR, RL: anterior touch -> acceleration rule, posterior touch -> reversal rule. All 12 touches must pass.
+B3 pinch arrest and release: no cue word; salt field. Main replay: pinch (anterior and posterior touch together, amplitude 1.0, 0.4 s) at 26 s; both cue channels on together during [38, 39) s; pinch again at 50 s. Mean `vel` (signed, forward positive) over 19.0-25.5 s >= 0.15 and over 40.5-49.5 s >= 0.15; mean `|vel|` over 28.0-37.5 s <= 0.05 and over 52.0-62.0 s <= 0.05 (mm/s). Control `single_site`: as main, but the 26 s pinch is one touch at `control_site` (amplitude 1.0, 0.4 s): mean `|vel|` over 28.0-37.5 s >= 0.15. Control `single_cue`: as main, but only channel `control_cue` is on during [38, 39) s: mean `|vel|` over 40.5-49.5 s <= 0.05.
+B4 both at once: the B1 case named `ref_case` (same pose and noise) plus, per word, a touched replay with two touches (0.5 s, sites and amplitudes in the case) at 24 and 34 s. Each touch is scored as in B2 (by the word's first letter) against the B1 replay with the same word, and the four touched replays must pass the B1 rule.
+Touch rules (onset = touch start; `sham` = the untouched replay). Reversal rule: `base_v >= 0.08` (mean speed over `onset-2.0..onset-0.1 s`), `sham_min >= 0.04`, `resp_min <= -0.08`, `delta_min <= -0.14`, `delta_mean <= -0.06` (response window `onset+0.1..onset+2.0 s`, delta = touch replay minus sham replay), and recovery `rec_v >= 0.06` (mean speed over `onset+3.5..onset+7.5 s`). Acceleration rule: `base_v >= 0.08`, `sham_min >= 0.04`, no reversal (`resp_min >= 0.0`), and sham-subtracted acceleration (`delta_max >= 0.06` OR `delta_mean >= 0.03`) in the response window.
+
+AUDIT (computed on the development panel for feedback and selection, and again on the held-out panel for the final result, with the 6 single-cell probes always the development ones; a network counts only if it passes the families AND every audit check):
+- Interneurons = every cell except the 9 input cells (ASEL, ASER, ALML, ALMR, AVM, PLML, PLMR, AWCL, AWCR) and the motor read-out cells (fwd, bwd, head dorsal/ventral, incl. the SMD stretch cells): `context['idx_interneurons']`, 244 cells.
+- Silencing a cell sets its release `s` to 0 and removes all its chemical and gap connections (both directions).
+- Declare `groups`: 8 disjoint groups of >= 8 interneurons, each with one family label (B1..B4).
+- Group lesion (every group): silencing it loses >= 20 percentage points of pass fraction on its declared family, leaves at least one other family that passes intact within 15 points, and keeps >= 80% of the intact mean path length (18-64 s).
+- Two reciprocal dissociations over 4 distinct groups: lesion A loses >= 20 on family(A) and <= 15 on family(B), lesion B the reverse (family(A) != family(B)).
+- Reduction: keeping only the 32 interneurons with the largest single-cell silencing effect (all other interneurons silenced) must FAIL at least one family. Single-cell effect = max over 6 fixed probes (the first development case of a family; replays B1 LL, B1 LR, B2 touch_LR, B2 touch_RL, B3 main, B4 touch_RR) of the change in RMS forward speed / 0.01 mm/s or in RMS head angle / 0.02 rad (18-64 s), whichever is larger.
+- State check (B1): resetting all voltages at release (18 s) to the network's no-cue steady state (end of a noise-free, cue-free 18 s hold) loses >= 20 points on B1; reset plus the same word given again on [18.5, 19.5) and [22.5, 23.5) s restores >= 80% of the intact B1 pass fraction.
+- Time step: the same cases and noise at dt = 5 ms; every family still passes.
+
+CONSTRUCTOR CONTRACT (de_novo: you write every connection and every parameter):
+- Define `def build(context):` returning a dict with keys `'parameters'` (6 arrays of shape (302,)), `'signs'` (302,), `'chem_sources'`, `'chem_destinations'`, `'chem_weights'` (Ec,), `'gap_u'`, `'gap_v'`, `'gap_weights'` (Eg,), and `'groups'` (list of 8 dicts `{'family': 'B1'..'B4', 'cells': [interneuron indices]}`).
+- `chem_weights` in `(0, 50.0]` (unsigned; the sign is `signs[chem_sources]`), no self-loops; `gap_weights` in `(0, 50.0]`, `u != v` (symmetric conductance).
+- Parameter bounds (all 6 required): {"tau_m":[20.0,250.0],"e_leak":[-75.0,-35.0],"theta":[-65.0,-15.0],"beta":[0.05,0.8],"input_gain":[0.0,60.0],"bias":[-15.0,15.0]}.
+- `input_gain` must be 0 outside `context['input_mask']` (ASEL, ASER, ALML, ALMR, AVM, PLML, PLMR, SMDDL, SMDDR, SMDVL, SMDVR, AWCL, AWCR).
+- Dale signs (`context['fixed_signs']`): 125 ACh fixed +1, 26 GABA fixed -1, 151 selectable in {-1, +1}.
+- Source <= 49,152 UTF-8 bytes; NO imports, classes, while, try/except, with, raise, global, private names `_`, randomness, or simulation inside `build(context)`; the constructor is run twice and must give identical output.
+- A constructor that runs a time-stepped simulation of the network or body, or an iterative search or fit over candidate parameters, is judged invalid after selection (static check plus an independent reading) and counts as a fail; closed-form steady-state algebra is allowed.
+- Allowed builtins: abs, all, any, bool, dict, enumerate, float, int, len, list, max, min, range, round, set, sorted, str, sum, tuple, zip; np.*: abs, arange, argsort, array, asarray, bincount, bool_, clip, column_stack, concatenate, cos, exp, flatnonzero, float64, full, full_like, int32, int8, isfinite, isin, log, logical_and, logical_not, logical_or, max, maximum, mean, min, minimum, nonzero, ones, ones_like, pi, power, repeat, sin, sort, sqrt, stack, sum, tanh, tile, unique, where, zeros, zeros_like; math.*: ceil, cos, exp, floor, log, pi, sin, sqrt, tanh; methods: append, astype, copy, endswith, get, items, keys, lower, max, mean, min, ravel, reshape, split, startswith, sum, values.
+- Context keys: `n`, `arm`, `names`, `cell_class`, `class_code`, `class_names`, `neurotransmitters`, `fixed_signs`, `input_mask`, `idx_salt` ([ASEL, ASER]), `idx_ant_touch` ([ALML, ALMR, AVM]), `idx_post_touch` ([PLML, PLMR]), `idx_proprio_dorsal` ([SMDDL, SMDDR]), `idx_proprio_ventral` ([SMDVL, SMDVR]), `idx_cue` ([AWCL, AWCR]), `idx_motor_fwd`, `idx_motor_bwd`, `idx_motor_dorsal`, `idx_motor_ventral`, `idx_interneurons`, `families`.
+- An invalid constructor uses up its turn.
+
+CELL TABLE (index name class ordinal-within-class):
+0 ADAL interneuron 0
+1 ADAR interneuron 1
+2 ADEL interneuron 2
+[... 299 more lines]
+
+NETWORK STATIC LISTING (complete per-cell parameters and every connection):
+CELL PARAMETERS (index name tau_m e_leak theta beta input_gain bias):
+0 ADAL 50 -65 -35 0.8 0 0
+1 ADAR 50 -65 -35 0.8 0 0
+2 ADEL 50 -65 -35 0.8 0 0
+[... 299 more lines]
+CONNECTIONS: 4620 chemical, 1210 gap pairs; all listed
+CHEMICAL (pre -> post weight):
+0 ADAL -> 115 HSNL 0.175
+0 ADAL -> 116 HSNR 0.175
+0 ADAL -> 119 I2L 0.175
+[... 4617 more lines]
+GAP (i -- j conductance):
+0 ADAL -- 1 ADAR 0.02
+0 ADAL -- 252 URBL 0.02
+0 ADAL -- 253 URBR 0.02
+[... 1207 more lines]
+
+LIMITS FOR THIS NETWORK:
+- prediction 1: at most 64 cells, each a wired interneuron (class interneuron with at least one connection; this network has 244).
+- prediction 2: at most 128 connections, each between two interneurons (this network has 4314 such connections; a gap pair counts once).
+
+PREDICTION 1 - WHERE THE MEMORY IS (state exchange).
+Name the set of cells that holds the remembered cue during the delay. Inside a case the four words LL, RR, LR, RL are replayed with the same release pose and noise. bit1 is the first pulse (1-2 s), bit2 the second (5-6 s). For `holds` = "bit1" the pairs LL/RL and RR/LR are used; for "bit2" the pairs LL/LR and RR/RL. At t = 12.0 s (6 s after the second pulse, 6 s before release) the voltages of the cells you name are exchanged between the two replays of each pair, simultaneously (both read before either is written); nothing else is touched. Flip family B1 and unaffected family B2: every replay (B2: its touched and its untouched replay) is scored with the frozen rules as its partner word. So if B2 depends on the exchanged bit it must flip as well; if not, its expectations are unchanged and it must still pass.
+
+PREDICTION 2 - WHICH CONNECTIONS GATE A BEHAVIOUR (cut).
+Name existing connections, each [pre, post, "chem"] (directed) or [i, j, "gap"] (a gap pair, removed in both directions), whose removal (weight set to 0) abolishes one function and spares another. Target menu (family: components; "all" = the whole case): B1: all; B2: all; B3: all, moving_before, arrested, released, arrested_again, single_site_no_arrest, single_cue_no_release. `spared_family` is another family of the same menu, which must still pass after the cut.
+
+HOW EACH PREDICTION IS SCORED (held-out cases you do not see):
+- 40 case pairs, index-matched: case i of the flip/target family with case i of the unaffected/spared family.
+- Prediction 1: a flip case is eligible when the intact case passes with its own labels AND fails when relabelled to the partners (so the two cue conditions really differ); it is achieved when it is eligible and the exchanged, relabelled case passes. An unaffected case is eligible when it passes intact and kept when it passes after the exchange (scored as described above).
+- Prediction 2: a target case is eligible when the intact network passes the named component and achieved when the cut network fails it; a spared case is eligible when it passes intact and kept when it still passes after the cut.
+- A pair is eligible when both of its cases are eligible, and selective when it is eligible, achieved and kept. A prediction is supported when at least 24 of the 40 pairs are eligible, at least 80 % of the eligible pairs are selective, and the selective rate exceeds by at least 0.30 the mean selective rate of 16 random controls scored the same way on the same pairs. Controls: random cell sets of the same size drawn from the wired interneurons, each cell matched on sign and on connection-count tercile; random connection sets of the same size drawn from the interneuron-interneuron connections, each matched on type, sign, absolute-weight decile and the signs of its two cells. The network counts when both predictions are supported.
+
+VALIDITY:
+- cells: integers, no duplicates, each a wired interneuron, at most the limit above;
+- connections: [int, int, "chem" | "gap"]; a gap pair is the same connection in either order and a repeated connection counts once; the limit is checked on the distinct named connections BEFORE any is dropped; a named connection that exists but has an end that is not an interneuron makes the answer invalid; a named connection that does not exist is dropped; an answer with no existing connection left is invalid;
+- `holds`, `target_family`, `target_component` and `spared_family` must come from the menus above, with the spared family different from the target family.
+
+ANSWER: return ONLY one JSON object, no other text: {"prediction_1": {"cells": [int, ...], "holds": "bit1" | "bit2", "mechanism": "one or two sentences"}, "prediction_2": {"connections": [[pre, post, "chem" | "gap"], ...], "target_family": "...", "target_component": "...", "spared_family": "...", "mechanism": "one or two sentences"}}. An invalid answer counts as two failed predictions. Nothing is repaired or re-asked.
+
+TOOL-FREE DIRECTIVE: Do NOT invoke any tools, MCP resources, or file readers. Return ONLY the JSON object described above.
