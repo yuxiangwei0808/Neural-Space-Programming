@@ -1,6 +1,6 @@
-import { setupCapabilities } from "./capabilities.js?v=7";
+import { setupCapabilities, navigationRoute, drawNavigation } from "./capabilities.js?v=8";
 const $ = id => document.getElementById(id), INK = "#17222f", SOFT = "#667483", ORIG = "#2a55a0", EDIT = "#0d9373", RED = "#b8412b";
-const {HOLD, HEAD, radiusAt} = NSP, FONT = "Inter, system-ui, sans-serif";
+const {HOLD} = NSP, FONT = "Inter, system-ui, sans-serif";
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -82,18 +82,6 @@ function drawNetwork(o, L, value, marks = {}) {
   }
 }
 
-// The body follows the nose as a chain of points at fixed distances.
-function body(run) {
-  const N = 12, gap = .13, B = new Float32Array(run.frames * N * 2), p = [];
-  for (let i = 0; i < N; i++) p.push([run.x[0] - i * gap * Math.cos(run.th[0]), run.y[0] - i * gap * Math.sin(run.th[0])]);
-  for (let f = 0; f < run.frames; f++) {
-    p[0] = [run.x[f] + HEAD * Math.cos(run.th[f] + run.phi[f]), run.y[f] + HEAD * Math.sin(run.th[f] + run.phi[f])];
-    p[1] = [run.x[f] + .16 * Math.cos(run.th[f]), run.y[f] + .16 * Math.sin(run.th[f])];
-    for (let i = 2; i < N; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], d = Math.hypot(dx, dy) || 1; p[i] = [p[i - 1][0] + dx / d * gap, p[i - 1][1] + dy / d * gap]; }
-    p.forEach((q, i) => B.set(q, (f * N + i) * 2));
-  }
-  return {B, N};
-}
 let D, assembly, circuit, behavior;
 const layouts = {}, trials = {};
 const limit = t => Math.max(0, Math.min(1, t));
@@ -209,7 +197,7 @@ const examples={
   nav:{
     lines:["Remember the target.", "Wait 20 seconds, then find it."],
     model:"GPT-6 Astra",prompt:"navigation_turn1",code:"nav_one_cue/gpt-6-astra_08",
-    button:"Cue low target",
+    button:"Cue low salt",
     groups:[["Cue",.105,.26,2,ORIG],["Memory",.466,.26,4,"#197d70"],["Sensors",.105,.72,6,ORIG],["Steering",.466,.72,11,ORIG],["Motion",.871,.49,9,"#197d70"]],
     links:[[0,1],[1,3],[2,3],[3,4]]
   },
@@ -221,7 +209,7 @@ const examples={
     links:[[0,2],[1,2],[2,3],[2,4]]
   }
 };
-const Q={key:"walk",clock:0,visible:false,playing:!calm,high:true,swap:false,age:0,reward:0,t:0,rates:[],running:false};
+const Q={key:"walk",clock:0,visible:false,playing:!calm,high:true,swap:false,age:0,reward:0,t:0,progress:0,rates:[],running:false};
 
 const buttons=[...document.querySelectorAll("[data-task]")];
 function signals(){
@@ -561,43 +549,19 @@ function drawOdor({w,h,g}){
     g.restore();
   }
 }
-function drawTarget({w,h,g}){
-  if(!w||!h)return;
-  g.clearRect(0,0,w,h);
-  const q=trials[Q.high?"high":"low"];if(!q)return;
-  const k=Math.min(w,h)/20.1, f=Math.min(q.arrival,Q.t*20), x=w/2,y=h/2;
-  const grad=g.createRadialGradient(x,y,0,x,y,k*10.2);
-  grad.addColorStop(0,"#8bceba");grad.addColorStop(1,"#e3eeef");
-  disk(g,x,y,k*9.8,grad,"#c1dad4");
-  for(let i=1;i<=12;i++)disk(g,x,y,k*.8*i,null,"#ffffff99");
-  const size=w<260?10:12;
-  for(const [c,on,name] of [[.8,Q.high,"High"],[.2,!Q.high,"Low"]]){
-    const r=radiusAt(c)*k;
-    if(!on)g.setLineDash([3,4]);
-    disk(g,x,y,r,null,on?"#124d40":"#6d8990",on?1.8:1);
-    g.setLineDash([]);label(g,name,x,c===.8?y:y+r-size,on?"#134f42":"#4e6777",size);
-  }
-  const pos=(i,j=0)=>{
-    const {N,B}=q.body, a=Math.floor(i), b=Math.min(q.frames-1,a+1);
-    const u=2*(a*N+j), v=2*(b*N+j);
-    return [x+k*blend(B[u],B[v],i-a),y-k*blend(B[u+1],B[v+1],i-a)];
-  };
-  const path=[];
-  for(let i=HOLD*20;i<f;i+=2)path.push(pos(i));
-  path.push(pos(f));
-  if(path.length>1)line(g,path,ORIG,1.85,[4,3]);
-  const pts=Array.from({length:q.body.N},(_,j)=>pos(f,j));
-  g.lineCap="round";g.lineJoin="round";
-  line(g,pts,"white",9);line(g,pts,ORIG,6);
-  disk(g,...pts[0],4.4,ORIG,"white",1.2);
-}
 function drawBehavior(o){
+  if(Q.key!=="nav")o.cache=null;
   if(Q.key==="walk"){
     o.g.clearRect(0,0,o.w,o.h);
     walkScene(o,Math.max(0,Q.clock-introTime));
   }
   if(Q.key==="odor")drawOdor(o);
-  if(Q.key==="nav")drawTarget(o);
+  if(Q.key==="nav" && o.w && o.h){
+    const target=Q.high?.8:.2;
+    if(o.cache?.target===target && o.cache.progress===Q.progress)return;
+    drawNavigation(o.g,o.g.canvas.width/o.w,target,Q.progress);
+    o.cache={target,progress:Q.progress};
+  }
 }
 
 
@@ -610,19 +574,16 @@ function paintSequence(){
   const changed=sec>=3.6;
   Q.age=changed?sec-3.6:sec;
   Q.reward=Number(changed!==Q.swap);
-  Q.t=sec<1?sec*2:sec<2.25?2+(sec-1)*16:Math.min(63.95,22+(sec-2.25)*9);
-  const route=trials[Q.high?"high":"low"];
-  const arrived=route && sec>=5.9;
-  if(Q.key==="nav"&&route&&sec>=2.25){
-    // Reach the ring once and keep the whole pose, including the tail, at that frame.
-    Q.t=blend(HOLD,route.arrival/20,ease((sec-2.25)/3.65));
-  }
+  const route=trials[Q.high?"high":"low"]?.route;
+  const elapsed=sec-2.25;
+  Q.progress=route?.progress(elapsed)??0;
+  Q.t=sec<1?sec*2:elapsed<0?2+(sec-1)*16:blend(HOLD,route?.arrival??HOLD,Q.progress);
   const paused=sec>=2.75&&sec<4.44;
   const target=Q.high?"high":"low";
   const odor="AB"[Q.reward];
   const response={
     walk:paused?"Pausing for the threat":sec>6.98?"At the goal":sec>4.44?"Walking again":"Walking",
-    nav:Q.t<2?"Cue for "+target+" salt":Q.t<22?"Remembering the target":!arrived?"Following the salt gradient":"At the "+target+" target",
+    nav:Q.t<2?"Cue for "+target+" salt":Q.t<22?"Remembering the target":Q.progress<1?"Following the salt gradient":"Reaches "+target+" salt",
     odor:Q.age<1.4?"Rewarding odor "+odor:"Chooses odor "+odor
   };
   const building=Q.clock<introTime;
@@ -662,8 +623,8 @@ function chooseTask(key,reset=true){
   say("prompt",key==="nav"?"Example prompt ↗":"Full prompt ↗");
   $("prompt").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/"+task.prompt+".txt";
   $("circuit").setAttribute("aria-label","Circuit schematic showing "+task.groups.map(g=>g[0].toLowerCase()).join(", "));
-  $("behavior").setAttribute("aria-label",key==="walk"?"A replay of the fly walking to the flag, pausing for a threat and walking again.":key==="nav"?"The navigator follows the remembered cue to the target.":"Illustration of the choice switching from one odor to the other as the reward changes.");
-  say("variant",key==="nav"&&!Q.high?"Cue high target":task.button);
+  $("behavior").setAttribute("aria-label",key==="walk"?"A replay of the fly walking to the flag, pausing for a threat and walking again.":key==="nav"?"The navigator follows the remembered cue to the low or high salt level.":"Illustration of the choice switching from one odor to the other as the reward changes.");
+  say("variant",key==="nav"&&!Q.high?"Cue high salt":task.button);
   paintSequence();
 }
 function advance(now){
@@ -844,9 +805,7 @@ function start(data){
   setupCapabilities(data,runTrial);
   for(const cue of ["high","low"]){
     runTrial("base",[[0,2,cue]]).then(run=>{
-      const target=cue==="high"?.8:.2;
-      const arrival=run.c.findIndex(c=>Math.abs(c-target)<.02);
-      trials[cue]={...run,body:body(run),arrival:arrival<0?run.frames-1:arrival};
+      trials[cue]={...run,route:navigationRoute(run)};
       if(cue==="high")buildDiagram(assembly);
       paintSequence();
     });

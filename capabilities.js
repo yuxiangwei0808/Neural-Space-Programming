@@ -1,8 +1,106 @@
+const colors = ["#28569c", "#04735e"];
+const ink = "#142b3a", red = "#c4482e", quiet = "#526972", dim = "#b2c5c8";
+const clamp = n => Math.min(1, Math.max(n,0));
+const smooth = x => clamp(x)**2*(3-2*clamp(x));
+
+// The same simulation determines the destination and travel time in both views.
+// Allow extra time for a slower arrival, then hold the final pose.
+export function navigationRoute(run, windowSeconds=4.9){
+  const target=run.c.at(-1)>.5?.8:.2;
+  const first=run.c.findIndex(c=>Math.abs(c-target)<.02);
+  const arrival=run.t[first<0?run.frames-1:first];
+  const travel=windowSeconds-1.55+.8*clamp((arrival-30)/16);
+  return {target,arrival,travel,progress:elapsed=>smooth(elapsed/travel)};
+}
+
+function fitCanvas(g,ratio,width=400,height=136){
+  const {width:x,height:y}=g.canvas;
+  g.resetTransform();g.clearRect(0,0,x,y);
+  const scale=Math.min(x/width,y/height)||1;
+  g.setTransform(scale,0,0,scale,(x-width*scale)/2,(y-height*scale)/2);
+  g.lineJoin=g.lineCap="round";
+  return {g, size:Math.max(13,Math.min(24,10*ratio/scale))};
+}
+function dot(g,x,y,r,color,stroke,weight=1){
+  g.beginPath();g.arc(x,y,r,0,Math.PI*2);
+  if(color){g.fillStyle=color;g.fill();}
+  if(stroke){g.strokeStyle=stroke;g.lineWidth=weight;g.stroke();}
+}
+function label(g,s,x,y,color=ink,size=13,align="center"){
+  g.font="500 "+size+"px Inter, sans-serif";
+  g.textBaseline="middle";g.textAlign=align;
+  g.fillStyle=color;g.fillText(s,x,y);
+}
+function line(g,x,y,x2,y2,color,w=2,dash=[]){
+  g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);
+  g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=color;g.stroke();g.setLineDash([]);
+}
+
+// A traveling wave along one tapered outline. Tie its phase to distance so the
+// entire animal, including its tail, comes to rest in a stable pose.
+function worm(g,x,y,col,distance,turnLeft=false){
+  const radius=12, arc=radius*Math.PI, back=[],front=[];
+  const shift=turnLeft?radius*(1-2*smooth(distance/(arc+66))):0;
+  const phase=distance*.087+.8;
+  const heading=turnLeft?Math.PI*clamp(distance/arc):0;
+  for(let j=0;j<=32;j++){
+    const u=j/32, s=distance-u*66;
+    const angle=turnLeft?Math.PI*clamp(s/arc):0;
+    const dx=!turnLeft||s<=0?s:s<arc?radius*Math.sin(angle):arc-s;
+    const dy=turnLeft?shift-radius*Math.cos(angle):0;
+    const amp=turnLeft?1-.65*Math.sin(angle):1;
+    const wave=amp*8*Math.sin(u*6.9-phase)*Math.sin(u*2.35);
+    const half=1.6+6*(1-u*u)**.72;
+    for(const sign of [-1,1]){
+      const offset=wave+half*sign;
+      (sign===1?front:back).push([x+dx-Math.sin(angle)*offset,y+dy+Math.cos(angle)*offset]);
+    }
+  }
+  const headX=(front[0][0]+back[0][0])/2,headY=(front[0][1]+back[0][1])/2;
+  g.beginPath();
+  for(const p of front)g.lineTo(...p);
+  for(let j=back.length-1;j>=0;j--)g.lineTo(...back[j]);
+  g.arc(headX,headY,7.6,heading-Math.PI/2,heading+Math.PI/2);
+  g.closePath();g.strokeStyle="#fff";g.lineWidth=4;g.stroke();
+  g.fillStyle=col;g.fill();
+  g.save();g.translate(headX,headY);g.rotate(heading);
+  for(const side of [-1,1])dot(g,2,side*3,1.3,"white");
+  g.restore();
+}
+
+export function drawNavigation(g,ratio,destination,progress,col=colors[destination>.5?0:1]){
+  g.save();
+  const {size}=fitCanvas(g,ratio);
+  const arrived=progress===1;
+  const gradient=g.createLinearGradient(5,0,395,0);
+  gradient.addColorStop(0,"#ebf1f7");gradient.addColorStop(1,"#acd9cc");
+  g.fillStyle=gradient;
+  g.beginPath();g.roundRect(5,36,390,78,11);g.fill();
+  for(let a=15;a<395;a+=16){
+    for(let b=44;b<111;b+=12){
+      if(((a*3+b*13)%397)/397 < a/420)dot(g,a+(b%8)-2,b,1.4,"#497f772d");
+    }
+  }
+  for(const [target,name] of [[.2,"Low salt"],[.8,"High salt"]]){
+    const X=27+346*target,chosen=arrived&&destination===target;
+    const color=chosen?col:quiet;
+    label(g,name,X,17,color,size);
+    line(g,X,36,X,114,color,chosen?2:1.2,[3,4]);
+    if(chosen)dot(g,X,74,24,col+"14",col+"6b",1.5);
+  }
+  const left=destination<.5, arc=left?Math.PI*12:0;
+  const distance=(346*Math.abs(destination-.5)+arc)*progress;
+  if(distance>arc){
+    line(g,200,74,200+(left?-1:1)*(distance-arc),74,col,2.5,[4,6]);
+    dot(g,200,74,3.6,col);
+  }
+  worm(g,200,74,col,distance,left);
+  g.restore();
+}
+
 export function setupCapabilities(data, runTrial){
 const $ = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
-const colors = ["#28569c", "#04735e"];
-const ink = "#142b3a", red = "#c4482e", quiet = "#526972", dim = "#b2c5c8";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const end = NSP.END - .05;
 const tests = {
@@ -52,9 +150,7 @@ const lanes = colors.map(color => {
   const [left, right] = lane.querySelectorAll("figcaption");
   return {circuit, motion, left, right, title:lane.querySelector("h3")};
 });
-const clamp = n => Math.min(1, Math.max(n,0));
 const lerp = (a,b,t) => a+(b-a)*t;
-const smooth = x => clamp(x)**2*(3-2*clamp(x));
 const frame = t => Math.round(Math.min(end,t)*20);
 const text = (node, value) => { if (node.textContent !== value) node.textContent = value; };
 function select(selector, active) {
@@ -133,12 +229,10 @@ function setup(key,seekTime){
 function timeApproach(){
   const arrivals=new Map();
   for(const lane of lanes){
-    const salt=lane.run.c;
-    lane.target=salt.at(-1)>.5?.8:.2;
-    const index=salt.findIndex(c=>Math.abs(c-lane.target)<.02);
-    const t=index<0?end:index/20;
-    lane.arrival=duration-1.55+.8*clamp((t-30)/16);
-    arrivals.set(t,lane.arrival);
+    const release=demo.timing.at(-2)[0];
+    lane.route=navigationRoute(lane.run,duration-release);
+    lane.arrival=release+lane.route.travel;
+    arrivals.set(lane.route.arrival,lane.arrival);
   }
   for(const [t,at] of [...arrivals].sort(([a],[b])=>a-b)){
     if(t>=end)continue;
@@ -204,31 +298,16 @@ function animate(now){
 
 // Draw in a common coordinate system so cells stay aligned across the two trials.
 const sizes=new Map();
-function surface(canvas,width=400,height=136){
+function context(canvas){
   const ratio=Math.min(2.5,window.devicePixelRatio||1);
   if(!sizes.has(canvas))sizes.set(canvas,[Math.round(canvas.clientWidth*ratio),Math.round(canvas.clientHeight*ratio)]);
   const [x,y]=sizes.get(canvas);
   if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y;}
-  const g=canvas.getContext("2d");
-  g.resetTransform();g.clearRect(0,0,x,y);
-  const scale=Math.min(x/width,y/height)||1;
-  g.setTransform(scale,0,0,scale,(x-width*scale)/2,(y-height*scale)/2);
-  g.lineJoin=g.lineCap="round";
-  return {g, size:Math.max(13,Math.min(24,10*ratio/scale))};
+  return {g:canvas.getContext("2d"),ratio};
 }
-function dot(g,x,y,r,color,stroke,weight=1){
-  g.beginPath();g.arc(x,y,r,0,Math.PI*2);
-  if(color){g.fillStyle=color;g.fill();}
-  if(stroke){g.strokeStyle=stroke;g.lineWidth=weight;g.stroke();}
-}
-function label(g,s,x,y,color=ink,size=13,align="center"){
-  g.font="500 "+size+"px Inter, sans-serif";
-  g.textBaseline="middle";g.textAlign=align;
-  g.fillStyle=color;g.fillText(s,x,y);
-}
-function line(g,x,y,x2,y2,color,w=2,dash=[]){
-  g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);
-  g.setLineDash(dash);g.lineWidth=w;g.strokeStyle=color;g.stroke();g.setLineDash([]);
+function surface(canvas,width,height){
+  const {g,ratio}=context(canvas);
+  return fitCanvas(g,ratio,width,height);
 }
 function tip(g,x,y,angle,color,r=6){
   g.save();g.translate(x,y);g.rotate(angle);
@@ -415,93 +494,41 @@ function drawCircuit(lane,col,i,activity){
   return i?linked?held?"Low target stored":"Memory connected":transfer?"Inserting donor circuit":"Donor circuit":"Memory removed";
 }
 
-// A traveling wave along one tapered outline. Tie its phase to distance so the
-// entire animal, including its tail, comes to rest in a stable pose.
-function worm(g,x,y,col,distance,turnLeft=false){
-  const radius=12, arc=radius*Math.PI, back=[],front=[];
-  const shift=turnLeft?radius*(1-2*smooth(distance/(arc+66))):0;
-  const phase=distance*.087+.8;
-  const heading=turnLeft?Math.PI*clamp(distance/arc):0;
-  for(let j=0;j<=32;j++){
-    const u=j/32, s=distance-u*66;
-    const angle=turnLeft?Math.PI*clamp(s/arc):0;
-    const dx=!turnLeft||s<=0?s:s<arc?radius*Math.sin(angle):arc-s;
-    const dy=turnLeft?shift-radius*Math.cos(angle):0;
-    const amp=turnLeft?1-.65*Math.sin(angle):1;
-    const wave=amp*8*Math.sin(u*6.9-phase)*Math.sin(u*2.35);
-    const half=1.6+6*(1-u*u)**.72;
-    for(const sign of [-1,1]){
-      const offset=wave+half*sign;
-      (sign===1?front:back).push([x+dx-Math.sin(angle)*offset,y+dy+Math.cos(angle)*offset]);
-    }
-  }
-  const headX=(front[0][0]+back[0][0])/2,headY=(front[0][1]+back[0][1])/2;
-  g.beginPath();
-  for(const p of front)g.lineTo(...p);
-  for(let j=back.length-1;j>=0;j--)g.lineTo(...back[j]);
-  g.arc(headX,headY,7.6,heading-Math.PI/2,heading+Math.PI/2);
-  g.closePath();g.strokeStyle="#fff";g.lineWidth=4;g.stroke();
-  g.fillStyle=col;g.fill();
-  g.save();g.translate(headX,headY);g.rotate(heading);
-  for(const side of [-1,1])dot(g,2,side*3,1.3,"white");
-  g.restore();
-}
 function drawBehavior(lane,col,i){
   const r=lane.run,t=seconds;
   const touch=mode==="edit",start=demo.timing.at(-2)[0];
-  const progress=touch?null:smooth((clock-start)/(lane.arrival-start));
+  const progress=touch?null:lane.route.progress(clock-start);
   const arrived=progress===1;
-  const status=arrived?lane.target>.5?"Reaches high salt":"Reaches low salt":
+  const status=arrived?lane.route.target>.5?"Reaches high salt":"Reaches low salt":
     progress>0?"Following the gradient":t>2?"Waiting for release":"Waiting";
   // Skip unchanged waiting and resting frames. Scrubbing backwards is deterministic.
   if(!touch&&lane.pose===progress)return status;
   lane.pose=progress;
+  if(!touch){
+    const {g,ratio}=context(lane.motion);
+    drawNavigation(g,ratio,lane.route.target,progress,col);
+    return status;
+  }
   const {g,size}=surface(lane.motion);
-  if(touch){
-    const at=frame(27),angle=r.th[at],delta=t-27;
-    const q=t*20, f=Math.floor(q), y=70;
-    const offset=values=>lerp(values[f],values[f+1],q-f)-values[at];
-    const dx=offset(r.x)*Math.cos(angle)+offset(r.y)*Math.sin(angle);
-    const x=217+dx*286,hit=delta>=0;
-    for(let u=25;u<400;u+=25)line(g,u,y-28,u,y+28,"#d8e4e0",1);
-    line(g,217,y-33,217,y+35,red,1.65,[3,4]);
-    label(g,"Touch",217,18,red,size);
-    if(hit){
-      dot(g,217,y,14+smooth(delta*3)*19,"#cb462811","#ca4a3566");
-      dot(g,217,y,6,red,"#fff",2);
-    }
-    worm(g,107,y,col,x-107);
-    if(delta>.15){
-      const s=i?1:-1;
-      line(g,217+s*8,117,x,117,col,2.5);
-      tip(g,x,117,s===1?0:Math.PI,col,7);
-    }
-    return delta>.15?i?"Keeps moving forward":"Backs away":hit?"Head touched":"Moving forward";
+  const at=frame(27),angle=r.th[at],delta=t-27;
+  const q=t*20, f=Math.floor(q), y=70;
+  const offset=values=>lerp(values[f],values[f+1],q-f)-values[at];
+  const dx=offset(r.x)*Math.cos(angle)+offset(r.y)*Math.sin(angle);
+  const x=217+dx*286,hit=delta>=0;
+  for(let u=25;u<400;u+=25)line(g,u,y-28,u,y+28,"#d8e4e0",1);
+  line(g,217,y-33,217,y+35,red,1.65,[3,4]);
+  label(g,"Touch",217,18,red,size);
+  if(hit){
+    dot(g,217,y,14+smooth(delta*3)*19,"#cb462811","#ca4a3566");
+    dot(g,217,y,6,red,"#fff",2);
   }
-  const gradient=g.createLinearGradient(5,0,395,0);
-  gradient.addColorStop(0,"#ebf1f7");gradient.addColorStop(1,"#acd9cc");
-  g.fillStyle=gradient;
-  g.beginPath();g.roundRect(5,36,390,78,11);g.fill();
-  for(let a=15;a<395;a+=16){
-    for(let b=44;b<111;b+=12){
-      if(((a*3+b*13)%397)/397 < a/420)dot(g,a+(b%8)-2,b,1.4,"#497f772d");
-    }
+  worm(g,107,y,col,x-107);
+  if(delta>.15){
+    const s=i?1:-1;
+    line(g,217+s*8,117,x,117,col,2.5);
+    tip(g,x,117,s===1?0:Math.PI,col,7);
   }
-  for(const [target,name] of [[.2,"Low salt"],[.8,"High salt"]]){
-    const X=27+346*target,chosen=arrived&&lane.target===target;
-    const color=chosen?col:quiet;
-    label(g,name,X,17,color,size);
-    line(g,X,36,X,114,color,chosen?2:1.2,[3,4]);
-    if(chosen)dot(g,X,74,24,col+"14",col+"6b",1.5);
-  }
-  const left=lane.target<.5, arc=left?Math.PI*12:0;
-  const distance=(346*Math.abs(lane.target-.5)+arc)*progress;
-  if(distance>arc){
-    line(g,200,74,200+(left?-1:1)*(distance-arc),74,col,2.5,[4,6]);
-    dot(g,200,74,3.6,col);
-  }
-  worm(g,200,74,col,distance,left);
-  return status;
+  return delta>.15?i?"Keeps moving forward":"Backs away":hit?"Head touched":"Moving forward";
 }
 // Lay out each complete network once, in layers from inputs to motor cells.
 function mapNetwork(lane){
