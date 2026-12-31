@@ -153,7 +153,7 @@ def circuit_jobs(a):
             if fnmatch.fnmatch(name, a.networks) and entry[a.input]["valid"]:
                 trials = [None]
                 if task == "walk":
-                    trials = [t for test in ("H4", "H3", "H1") for t in list(entry[a.input]["trials"][test])[:a.per_set]]
+                    trials = [t for tests in entry[a.input].get("trials", {}).values() for t in list(tests)[:a.per_set]]
                 jobs += [(name, a.input, a.random, t) for t in trials]
     return jobs
 
