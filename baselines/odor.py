@@ -2,8 +2,8 @@
 
 The network obeys the limits of nsp.odor: the same rate equation, signed cells, bounded weights, biases and time
 constants, and at most 50,000 edges. Which edges exist is drawn once at the start. Every update uses 256 fresh
-episodes, and the difficulty (delays, altered odors, the finer time step) rises along a fixed schedule. The network
-after the last update is the result, whatever the development scores say.
+episodes, and the difficulty (delays, altered odors, the finer time step) rises along a fixed schedule. The result is
+the saved state with the best score on development odors.
 
   python baselines/odor.py --seed 0 --out runs/odor        one run of the paper (a GPU is needed in practice)
   python baselines/odor.py --smoke --out runs/smoke        three small updates on a CPU
@@ -225,7 +225,7 @@ def learning_rate(update, steps, base):
 
 # --------------------------------------------------------------------------------------------- development score
 def paired_accuracy(spec, seeds=DEVELOPMENT_SEEDS, ms=50):
-    """Share of pairs answered correctly in both contexts, on development odors. For monitoring only."""
+    """Share of pairs answered correctly in both contexts, on development odors."""
     net, hit, total = compile_network(spec), 0, 0
     for seed in seeds:
         for mode in scoring.FOUR:
@@ -241,7 +241,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--seed", type=int, default=0, help="the paper uses 0 to 15")
     a.add_argument("--updates", type=int, default=UPDATES)
-    a.add_argument("--check", type=int, default=5000, help="updates between development scores and saved states")
+    a.add_argument("--check", type=int, default=5000, help="updates between development scores")
     a.add_argument("--out", type=Path, default=Path("runs/odor"))
     a.add_argument("--smoke", action="store_true", help="three updates on 128 episodes, no development score")
     args = a.parse_args()
@@ -249,7 +249,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
 
     p, c = initial_network(args.seed)
-    state, start = OPTIMIZER.init(p), time.time()
+    state, start, best = OPTIMIZER.init(p), time.time(), 0.
     for update in range(1, steps + 1):
         x, y, index, stop, mode, ms = training_batch(args.seed, update, steps, panels)
         p, state, loss, norm = train_step(p, state, c, x, y, index, stop, learning_rate(update, steps, LEARNING_RATE),
@@ -260,10 +260,12 @@ def main():
         if update == steps or (update % args.check == 0 and not args.smoke):
             spec = export(p, c)
             path = args.out / f"seed_{args.seed:02d}.json"
-            path.write_text(json.dumps(spec, separators=(",", ":")))
-            if not args.smoke:
-                print(f"update {update} development pairs {paired_accuracy(spec):.3f}", flush=True)
-    print("saved", path, size(compile_network(spec)))
+            score = 0. if args.smoke else min(paired_accuracy(spec, ms=step) for step in (50, 25))
+            print(f"update {update} development pairs {score:.3f}", flush=True)
+            if score >= best:                                    # the later one on a tie
+                best = score
+                path.write_text(json.dumps(spec, separators=(",", ":")))
+                print("saved", path, size(compile_network(spec)), flush=True)
 
 
 if __name__ == "__main__":
