@@ -165,7 +165,7 @@ function drawArena(o) {
   const f = g.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), 14 * k);
   for (let i = 0; i <= 12; i++) { const r = i / 12 * 14; f.addColorStop(i / 12, mix("#eef3fa", "#8fd0bc", Math.exp(-r * r / 50))); }
   g.fillStyle = f; g.fillRect(0, 0, w, h);
-  const near = r => { const a = Math.atan2(cy, cx) - .55; return [Math.max(44, Math.min(w - 44, X(0) + (r - 40) * Math.cos(a))), Math.max(14, Math.min(h - 14, Y(0) - (r - 40) * Math.sin(a)))]; };
+  const near = r => { const a = Math.atan2(cy, cx) - .55; const x = X(0) + (r - 40) * Math.cos(a), y = Y(0) - (r - 40) * Math.sin(a); return x > -40 && x < w + 40 && y > 0 && y < h ? [Math.max(44, Math.min(w - 44, x)), y] : [-200, 0]; };
   for (const [name, c] of [["high", .8], ["low", .2]]) {
     const r = radiusAt(c) * k, on = name === goal; g.beginPath(); g.arc(X(0), Y(0), r, 0, 7);
     g.strokeStyle = on ? INK : "#7d8f98"; g.lineWidth = on ? 2.2 : 1.2; g.setLineDash(on ? [] : [4, 5]); g.stroke(); g.setLineDash([]);
