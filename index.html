@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="site.css?v=6">
+<link rel="stylesheet" href="site.css?v=7">
 </head>
 <body id="top">
 <nav class="top wrap" aria-label="Sections">
@@ -106,62 +106,74 @@ wire(second, first, 1.0)</code></pre>
 </section>
 
 <section class="wrap part" id="try">
- <h2>What NSP enables</h2>
- <div class="story labs">
-  <div class="chapters">
-   <article data-lab="run"><h3>Read the wiring</h3><p>The four neurons outlined in green store the target. A language model identified them before simulation.</p><p class="finding">From the wiring alone, the model identified memory and control pathways in <strong>46 of 50</strong> navigators.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/circuits/nav.json">Circuit predictions ↗</a></article>
-   <article data-lab="cut"><h3>Cut a synapse</h3><p>A tap on the head makes the navigator back away. Cut the highlighted synapse and it keeps moving forward.</p><p class="finding">In <strong>40 of 40</strong> eligible cases, this navigator lost the reflex but still found the target.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/nsp/nav/circuits.py">Intervention tests ↗</a></article>
-   <article data-lab="rule"><h3>Add a rule</h3><p>The navigator ignores a brief second cue and switches targets for a longer one. The model adjusted two neurons and kept all 349 connections.</p><p class="finding"><strong>40 of 40</strong> edits added the rule and preserved all six behaviors on the first try. Only 8 of 40 rebuilds did both.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/edits/held_out.json">Edit results ↗</a></article>
-   <article data-lab="reuse"><h3>Transfer a memory circuit</h3><p>Without memory, the navigator tends to seek high salt. With a donor circuit, it can find the low target again.</p><p class="finding">Without retraining, navigators passed the tests after <strong>142 of 154</strong> compatible transfers.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/transplant/nav.json">Transfer results ↗</a></article>
+  <h2>What NSP enables</h2>
+  <div class="modes" role="group" aria-label="Choose a demonstration">
+    <button data-mode="read" aria-pressed="true">
+      <svg viewBox="0 0 28 24"><circle cx="11" cy="10" r="8"/><path d="m17 16 6 6M7 12l4-5 4 5"/><circle cx="7" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg>
+      <span>Read the wiring</span><b>Read</b>
+    </button>
+    <button data-mode="edit" aria-pressed="false">
+      <svg viewBox="0 0 28 24"><circle cx="4" cy="12" r="3"/><circle cx="24" cy="12" r="3"/><path d="M7 12h4m6 0h4M14 6l-4 12m8-12-4 12"/></svg>
+      <span>Cut a synapse</span><b>Cut</b>
+    </button>
+    <button data-mode="extend" aria-pressed="false">
+      <svg viewBox="0 0 28 24"><path d="M1 15h5V7h5v8h6V7h9M5 21h18"/></svg>
+      <span>Add a rule</span><b>Extend</b>
+    </button>
+    <button data-mode="reuse" aria-pressed="false">
+      <svg viewBox="0 0 28 24"><circle cx="4" cy="6" r="2.5"/><circle cx="4" cy="18" r="2.5"/><circle cx="13" cy="12" r="2.5"/><path d="M6 7l5 4m-5 6 5-4m5-1h10m-4-4 4 4-4 4"/></svg>
+      <span>Transfer memory</span><b>Reuse</b>
+    </button>
   </div>
-  <div class="demo" id="demo">
-    <div class="tabs" role="group" aria-label="Select an experiment">
-      <button data-tab="run">Read</button><button data-tab="cut">Edit</button><button data-tab="rule">Extend</button><button data-tab="reuse">Reuse</button>
-    </div>
-    <div class="panel">
-      <p id="story" hidden></p>
-      <div id="explanation"></div>
-      <div id="first" hidden>
- <div class="opening">
-  <div class="wiring">
-   <div class="fighead"><span id="diagramName">Touch reflex</span><button id="expand" aria-pressed="false">Full circuit <span>↗</span></button></div>
-   <div class="diagram">
-    <canvas id="reflex" role="img" aria-label="Touch cells activate AS5, which signals AS7. The highlighted connection can be removed."></canvas>
-    <button id="wire" disabled aria-label="Cut the connection from AS5 to AS7" title="AS5 → AS7"></button>
-    <output class="neuronInfo" id="neuron"></output>
-   </div>
-   <button id="cut" class="action" disabled><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5.5" cy="5.5" r="3.3"/><circle cx="5.5" cy="18.5" r="3.3"/><path d="m8 8 13 13M8 16 21 3"/></svg><span>Cut synapse</span></button>
-  </div>
-  <div class="swim">
-   <canvas id="swim" role="img" aria-label="The navigator backs away when touched. Cut the synapse to compare its motion with the original."></canvas>
-   <div class="fighead"><span>Navigator</span><span id="time"></span></div>
-   <div id="swimlabels"><span class="original">Original</span><span class="edited">After cut</span></div>
-   <output id="outcome" aria-live="off">Preparing the circuit…</output>
-  </div>
- </div>
- <div class="transport firstctrl">
-   <button id="motion" aria-label="Pause simulation">Pause</button><button id="restart">↻ Replay</button>
-   <input aria-label="Replay the touch reflex" type="range" value="25" min="24.7" max="28.9" step=".01" id="scrub">
-   <button id="follow">Follow to target <span>→</span></button>
- </div>
-      </div>
-      <div id="instruments">
-      <div class="controls" id="controls"></div>
-      <div class="stage">
-        <figure><canvas id="arena" role="img" aria-label="Arena with the moving navigator"></canvas><figcaption id="key"></figcaption></figure>
-        <figure><canvas id="graph" role="img" aria-label="Activity of every neuron in the network"></canvas><figcaption id="graphkey"></figcaption></figure>
-      </div>
-      <div class="timeline">
-        <canvas id="trace" role="img" aria-label="The navigator over time: concentration at its nose, or its speed when a reflex is cut"></canvas>
-        <input type="range" id="seek" min="0" max="64" step="0.05" value="0" aria-label="Time in the episode">
-      </div>
-      <div class="transport"><button id="play" class="round">Pause</button><button id="again">New start</button><output id="status" aria-live="off"></output></div>
-      </div>
-      <button id="inspect" hidden>Try other inputs →</button>
+  <div class="lead">
+    <p id="intro"></p>
+    <div id="duration" class="switch" role="group" aria-label="Second cue duration" hidden>
+      <button data-length="brief" aria-pressed="true">Brief · 0.3 s</button>
+      <button data-length="long" aria-pressed="false">Long · 3 s</button>
     </div>
   </div>
+  <section id="stage" aria-label="Synchronized circuit and behavior comparison">
+    <div class="columns" aria-hidden="true"><span id="heading"></span><span>Neural circuit</span><span class="flow">⟶</span><span>Behavior</span></div>
+    <div id="rows"></div>
+    <div class="transport" id="player">
+      <button id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path/></svg><span>Play</span></button>
+      <button id="labReplay" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></svg></button>
+      <input id="position" aria-label="Animation progress" type="range" min="0" max="1000" value="0">
+      <output id="phase" aria-live="off">Loading…</output>
+    </div>
+  </section>
+  <section class="finding" aria-label="Study result">
+    <p id="result"></p>
+    <a id="studySource" target="_blank" rel="noopener">Source ↗</a>
+  </section>
+  <details id="explore">
+    <summary>Explore simulation</summary>
+    <div class="instruments">
+      <div class="options">
+        <div class="switch" id="view" role="group" aria-label="Inspect a circuit"><button data-view="0" aria-pressed="true"></button><button data-view="1" aria-pressed="false"></button></div>
+        <label id="direction">First cue <select id="cue"><option value="high">High salt</option><option value="low">Low salt</option></select></label>
+        <label id="transplant">Memory donor <select id="donor"></select></label>
+        <label>Speed <select id="rate"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      </div>
+      <div class="detail-grid">
+        <figure><canvas id="network" role="img" aria-label="Connections and activity of the selected circuit"></canvas><figcaption id="networkLabel"></figcaption></figure>
+        <figure><canvas id="chart" role="img" aria-label="Measured behavior over simulation time for both runs"></canvas><figcaption id="chartLabel"></figcaption></figure>
+      </div>
+      <div id="timeControls" class="transport">
+        <button id="playDetail">Play</button><input type="range" id="simulation" aria-label="Simulation time in seconds" step=".01"><output id="time"></output>
+      </div>
+      <p id="note"></p>
+    </div>
+  </details>
+  <noscript>Enable JavaScript to run the comparison.</noscript>
 
- </div>
+<template id="row">
+  <div class="lane">
+    <h3></h3>
+    <figure><canvas class="circuit" role="img"></canvas><figcaption></figcaption></figure>
+    <figure><canvas class="motion" role="img"></canvas><figcaption></figcaption></figure>
+  </div>
+</template>
 </section>
 
 <section class="wrap part" id="results">
@@ -185,6 +197,6 @@ wire(second, first, 1.0)</code></pre>
 </main>
 <footer class="wrap">Fly model from <a href="https://github.com/NeLy-EPFL/flygym">FlyGym</a> · Neuron names from <a href="https://openworm.org">OpenWorm</a></footer>
 <script src="sim.js"></script>
-<script src="site.js?v=6"></script>
+<script type="module" src="site.js?v=7"></script>
 </body>
 </html>

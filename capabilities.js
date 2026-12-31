@@ -1,5 +1,4 @@
-(() => {
-"use strict";
+export function setupCapabilities(data, runTrial){
 const $ = id => document.getElementById(id);
 const all = selector => Array.from(document.querySelectorAll(selector));
 const colors = ["#28569c", "#04735e"];
@@ -8,7 +7,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const end = NSP.END - .05;
 const tests = {
   read: {
-    link:"run", heading:"Input", rows:["High cue", "Low cue"],
+    heading:"Input", rows:["High cue", "Low cue"],
     intro:"The model identifies four memory neurons from the wiring. A different pair stays active for each cue.",
     stages:["Memory prediction", "Cue on", "20-second delay", "Navigating"],
     // Animation seconds, then simulation seconds. The opening freeze shows the intervention.
@@ -18,7 +17,7 @@ const tests = {
     note:"Both trials use the same circuit. The high and low cues each last two seconds. Rings mark the four neurons the model identified before simulation."
   },
   edit: {
-    link:"cut", heading:"Navigator", rows:["Original", "After cut"],
+    heading:"Navigator", rows:["Original", "After cut"],
     intro:"Cut one synapse in the touch reflex. Both navigators receive the same tap on the head.",
     stages:["Cutting the synapse","Approaching","Head touch","Response"],
     timing:[[0,25.9],[1.9,25.9],[3.9,27],[5.5,27.12],[8.3,27.73]],
@@ -27,7 +26,7 @@ const tests = {
     note:"The only change is the connection from AS5 to AS7. The close-up ends during the reversal. The full trial shows that both navigators still reach the target."
   },
   extend: {
-    link:"rule", heading:"Navigator", rows:["Original", "New rule"],
+    heading:"Navigator", rows:["Original", "New rule"],
     intro:"Adjust two neurons to ignore a brief second cue but follow a longer one.",
     stages:["Adjusting two neurons","First cue","Waiting","Second cue","Remembering","Navigating"],
     timing:[[0,0],[1.6,0],[3.4,2],[4.2,9],[6.2,9.3],[7.5,22],[11.9,end]],
@@ -36,7 +35,7 @@ const tests = {
     note:"The model changed two neurons’ response times, resting potentials, thresholds and biases. All 349 connections stayed in place. The second cue always names the opposite target."
   },
   reuse: {
-    link:"reuse", heading:"Navigator", rows:["No memory","Donor memory"],
+    heading:"Navigator", rows:["No memory","Donor memory"],
     intro:"Give both navigators a low-salt cue. Only one receives a memory circuit from another network.",
     stages:["Transferring memory","Cue on","20-second delay","Navigating"],
     timing:[[0,0],[3.1,0],[4.8,2],[6.8,22],[11.6,end]],
@@ -51,7 +50,7 @@ const lanes = colors.map(color => {
   $("rows").append(lane);
   const [circuit, motion] = lane.querySelectorAll("canvas");
   const [left, right] = lane.querySelectorAll("figcaption");
-  return {circuit, motion, left, right, title:lane.querySelector("h2")};
+  return {circuit, motion, left, right, title:lane.querySelector("h3")};
 });
 const clamp = n => Math.min(1, Math.max(n,0));
 const lerp = (a,b,t) => a+(b-a)*t;
@@ -61,20 +60,19 @@ const text = (node, value) => { if (node.textContent !== value) node.textContent
 function select(selector, active) {
   all(selector).forEach((b,i)=>b.setAttribute("aria-pressed",active(b,i)));
 }
-let data, worker, mode, demo, timing, duration, length="brief", view=1;
+let mode, demo, timing, duration, length="brief", view=1;
 let clock=0, seconds=0, playing=false, finished=false, last=0, ready=false, visible=false, request=0;
 let detailPlay=false, detailOnly=false;
 const donor = () => $("donor").value;
 const isLong = () => length==="long";
-function setup(key){
+function setup(key,seekTime){
   mode=key;
   demo=tests[key];
   timing=demo.timing.map(point=>point.slice());
   if(key==="extend" && isLong()) timing[4][1]=12;
   duration=timing.at(-1)[0];
   $("heading").textContent=demo.heading;
-  $("original").href="../#try-"+demo.link;
-  $("source").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/"+demo.source;
+  $("studySource").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/"+demo.source;
   $("intro").textContent=demo.intro;
   const score=document.createElement("strong");
   score.textContent=demo.result[1];
@@ -87,7 +85,7 @@ function setup(key){
   select("[data-view]",(_,i)=>i===view);
   const first=$("cue").value;
   const networks={read:["base","base"],edit:["base","cut"],extend:["rule_before","rule_after"],reuse:["removed","from_"+donor()]};
-  const token=++request;
+  const token=++request, runs=[];
   ready=finished=detailPlay=detailOnly=false;
   playing=!reduced.matches;
   last=clock=0;
@@ -100,19 +98,56 @@ function setup(key){
     lane.marked={read:data.memory,edit:data.cut[0],extend:data.edited,reuse:i?data.borrowed[donor()]:[]}[key];
     lane.first=key==="read"?["high","low"][i]:key==="reuse"?"low":key==="extend"?first:"high";
     lane.second=first==="high"?"low":"high";
-    const episode={...NSP.start(2.28,2.23), cues:[[0,2,lane.first]], touches:[]};
-    if(key==="extend") episode.cues.push([9,isLong()?12:9.3,lane.second]);
-    if(key==="edit") episode.touches.push([27,"anterior",1,.5]);
-    worker.postMessage({key:token,slot:i,net:networks[key][i],episode,seed:30});
+    const cues=[[0,2,lane.first]];
+    if(key==="extend")cues.push([9,isLong()?12:9.3,lane.second]);
+    const touches=key==="edit"?[[27,"anterior",1,.5]]:[];
+    runs.push(runTrial(networks[key][i],cues,touches));
+    lane.pose=null;
     lane.left.textContent=lane.right.textContent="";
     for(const c of [lane.circuit,lane.motion])c.getContext("2d").clearRect(0,0,c.width,c.height);
   }
   $("position").value=0;
   controls();
+  Promise.all(runs).then(results=>{
+    if(token!==request)return;
+    results.forEach((run,i)=>{
+      const lane=lanes[i];
+      lane.run=run;
+      mapNetwork(lane);
+      if(mode==="extend"){
+        const id=lane.index.get(data.edited[lane.second==="high"?0:1]);
+        lane.switchTime=run.t.find((t,j)=>t>=9 && run.s[j*run.n+id]>.3)??Infinity;
+      }
+    });
+    if(mode!=="edit")timeApproach();
+    ready=true;
+    if(seekTime!==undefined){
+      $("explore").open=true;
+      $("simulation").value=seekTime;
+      $("simulation").oninput();
+    }else go(reduced.matches?duration:0,playing);
+  });
+}
+// Spend most of the playback on the approach. The unaltered simulation still runs
+// to its end in the chart, even after both illustrations have settled.
+function timeApproach(){
+  const arrivals=new Map();
+  for(const lane of lanes){
+    const salt=lane.run.c;
+    lane.target=salt.at(-1)>.5?.8:.2;
+    const index=salt.findIndex(c=>Math.abs(c-lane.target)<.02);
+    const t=index<0?end:index/20;
+    lane.arrival=duration-1.55+.8*clamp((t-30)/16);
+    arrivals.set(t,lane.arrival);
+  }
+  for(const [t,at] of [...arrivals].sort(([a],[b])=>a-b)){
+    if(t>=end)continue;
+    timing.splice(-1,0,[at,t]);
+  }
 }
 function controls(){
-  for(const id of ["play","position","replay","simulation","playDetail"])$(id).disabled=!ready;
-  $("replay").hidden=finished;
+  for(const id of ["play","position","labReplay","simulation","playDetail"])$(id).disabled=!ready;
+  $("labReplay").hidden=finished;
   const name=finished?"Replay":playing?"Pause":"Play";
   text($("play").querySelector("span"),name);
   if(mode!=="edit")text($("playDetail"),name);
@@ -127,6 +162,7 @@ function go(t,on){
   last=0;
   controls();
   render();
+  schedule();
 }
 function render(){
   if(!ready)return;
@@ -135,7 +171,8 @@ function render(){
   const [a,t]=timing[j], [b,u]=timing[j+1];
   const trialTime=seconds;
   seconds=lerp(t,u,(clock-a)/(b-a));
-  text($("phase"), finished?"Complete":demo.stages[j]);
+  const phase=demo.stages[j]??(lanes.every(l=>clock>=l.arrival)?"At target":"Navigating");
+  text($("phase"),finished?"Complete":phase);
   $("position").value=Math.round(clock/duration*1000);
   for(const [i,lane] of lanes.entries()){
     const f=frame(seconds),run=lane.run;
@@ -144,8 +181,8 @@ function render(){
     const action=drawBehavior(lane,colors[i],i);
     text(lane.left,diagram);
     text(lane.right,action);
-    lane.circuit.setAttribute("aria-label",demo.rows[i]+" · "+diagram);
-    lane.motion.setAttribute("aria-label",action);
+    if(lane.circuit.getAttribute("aria-label")!==diagram)lane.circuit.setAttribute("aria-label",diagram);
+    if(lane.motion.getAttribute("aria-label")!==action)lane.motion.setAttribute("aria-label",action);
   }
   if(detailOnly)seconds=trialTime;
   if ($("explore").open) details();
@@ -166,9 +203,11 @@ function animate(now){
 }
 
 // Draw in a common coordinate system so cells stay aligned across the two trials.
+const sizes=new Map();
 function surface(canvas,width=400,height=136){
   const ratio=Math.min(2.5,window.devicePixelRatio||1);
-  const x=Math.round(canvas.clientWidth*ratio),y=Math.round(canvas.clientHeight*ratio);
+  if(!sizes.has(canvas))sizes.set(canvas,[Math.round(canvas.clientWidth*ratio),Math.round(canvas.clientHeight*ratio)]);
+  const [x,y]=sizes.get(canvas);
   if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y;}
   const g=canvas.getContext("2d");
   g.resetTransform();g.clearRect(0,0,x,y);
@@ -376,33 +415,53 @@ function drawCircuit(lane,col,i,activity){
   return i?linked?held?"Low target stored":"Memory connected":transfer?"Inserting donor circuit":"Donor circuit":"Memory removed";
 }
 
-// The bodies are schematic. Their horizontal positions follow measured salt at the
-// nose or displacement along the heading at the instant of the head touch.
-function navigator(g,x,y,sign,col,phase,motion){
-  g.save();g.translate(x,y);g.scale(sign,1);
-  const points=Array.from({length:43},(_,i)=>{
-    const u=i/42;
-    return [-u*66,(8+3*motion)*Math.sin(u*6.9-phase)*Math.sin(u*2.35)];
-  });
-  for(const border of [true,false]){
-    for(let i=1;i<points.length;i++){
-      const u=i/42,w=3+12*(1-u**2)**.72;
-      line(g,...points[i-1],...points[i],border?"#fff":col,w+(border?4:0));
+// A traveling wave along one tapered outline. Tie its phase to distance so the
+// entire animal, including its tail, comes to rest in a stable pose.
+function worm(g,x,y,col,distance,turnLeft=false){
+  const radius=12, arc=radius*Math.PI, back=[],front=[];
+  const shift=turnLeft?radius*(1-2*smooth(distance/(arc+66))):0;
+  const phase=distance*.087+.8;
+  const heading=turnLeft?Math.PI*clamp(distance/arc):0;
+  for(let j=0;j<=32;j++){
+    const u=j/32, s=distance-u*66;
+    const angle=turnLeft?Math.PI*clamp(s/arc):0;
+    const dx=!turnLeft||s<=0?s:s<arc?radius*Math.sin(angle):arc-s;
+    const dy=turnLeft?shift-radius*Math.cos(angle):0;
+    const amp=turnLeft?1-.65*Math.sin(angle):1;
+    const wave=amp*8*Math.sin(u*6.9-phase)*Math.sin(u*2.35);
+    const half=1.6+6*(1-u*u)**.72;
+    for(const sign of [-1,1]){
+      const offset=wave+half*sign;
+      (sign===1?front:back).push([x+dx-Math.sin(angle)*offset,y+dy+Math.cos(angle)*offset]);
     }
-    dot(g,0,0,border?10:8,col,border?"#fff":null);
   }
-  line(g,-16,points[10][1]-2,-8,points[5][1]-2,"#ffffff55",2);
-  for(const side of [-1,1])dot(g,3,side*3,1.27,"#fff");
+  const headX=(front[0][0]+back[0][0])/2,headY=(front[0][1]+back[0][1])/2;
+  g.beginPath();
+  for(const p of front)g.lineTo(...p);
+  for(let j=back.length-1;j>=0;j--)g.lineTo(...back[j]);
+  g.arc(headX,headY,7.6,heading-Math.PI/2,heading+Math.PI/2);
+  g.closePath();g.strokeStyle="#fff";g.lineWidth=4;g.stroke();
+  g.fillStyle=col;g.fill();
+  g.save();g.translate(headX,headY);g.rotate(heading);
+  for(const side of [-1,1])dot(g,2,side*3,1.3,"white");
   g.restore();
 }
 function drawBehavior(lane,col,i){
+  const r=lane.run,t=seconds;
+  const touch=mode==="edit",start=demo.timing.at(-2)[0];
+  const progress=touch?null:smooth((clock-start)/(lane.arrival-start));
+  const arrived=progress===1;
+  const status=arrived?lane.target>.5?"Reaches high salt":"Reaches low salt":
+    progress>0?"Following the gradient":t>2?"Waiting for release":"Waiting";
+  // Skip unchanged waiting and resting frames. Scrubbing backwards is deterministic.
+  if(!touch&&lane.pose===progress)return status;
+  lane.pose=progress;
   const {g,size}=surface(lane.motion);
-  const r=lane.run,t=seconds, f=frame(t), y=70;
-  const touch=mode==="edit";
-  const cx=200;
   if(touch){
-    const at=frame(27),angle=r.th[at], delta=t-27;
-    const dx=(r.x[f]-r.x[at])*Math.cos(angle)+(r.y[f]-r.y[at])*Math.sin(angle);
+    const at=frame(27),angle=r.th[at],delta=t-27;
+    const q=t*20, f=Math.floor(q), y=70;
+    const offset=values=>lerp(values[f],values[f+1],q-f)-values[at];
+    const dx=offset(r.x)*Math.cos(angle)+offset(r.y)*Math.sin(angle);
     const x=217+dx*286,hit=delta>=0;
     for(let u=25;u<400;u+=25)line(g,u,y-28,u,y+28,"#d8e4e0",1);
     line(g,217,y-33,217,y+35,red,1.65,[3,4]);
@@ -411,16 +470,14 @@ function drawBehavior(lane,col,i){
       dot(g,217,y,14+smooth(delta*3)*19,"#cb462811","#ca4a3566");
       dot(g,217,y,6,red,"#fff",2);
     }
-    navigator(g,x,y,1,col,t*7,1);
+    worm(g,107,y,col,x-107);
     if(delta>.15){
-      const s=i?1:-1, start=217+s*8;
-      line(g,start,117,x,117,col,2.5);
+      const s=i?1:-1;
+      line(g,217+s*8,117,x,117,col,2.5);
       tip(g,x,117,s===1?0:Math.PI,col,7);
     }
     return delta>.15?i?"Keeps moving forward":"Backs away":hit?"Head touched":"Moving forward";
   }
-  const salt=r.c[f],x=27+346*salt, moving=t>=22;
-  const right=salt>=.5;
   const gradient=g.createLinearGradient(5,0,395,0);
   gradient.addColorStop(0,"#ebf1f7");gradient.addColorStop(1,"#acd9cc");
   g.fillStyle=gradient;
@@ -431,28 +488,21 @@ function drawBehavior(lane,col,i){
     }
   }
   for(const [target,name] of [[.2,"Low salt"],[.8,"High salt"]]){
-    const X=27+346*target,chosen=moving&&Math.abs(target-salt)<.15;
+    const X=27+346*target,chosen=arrived&&lane.target===target;
     const color=chosen?col:quiet;
     label(g,name,X,17,color,size);
     line(g,X,36,X,114,color,chosen?2:1.2,[3,4]);
-    if(chosen)dot(g,X,y+3,24,col+"14",col+"6b",1.5);
+    if(chosen)dot(g,X,74,24,col+"14",col+"6b",1.5);
   }
-  // Keep position continuous even while compressing the simulated wait.
-  const q=t*20;
-  const position=27+346*lerp(r.c[Math.floor(q)],r.c[Math.min(r.frames-1,Math.floor(q)+1)],q%1);
-  if(moving){
-    line(g,cx,74,x,74,col,2.5,[4,6]);dot(g,cx,74,3.6,col);
+  const left=lane.target<.5, arc=left?Math.PI*12:0;
+  const distance=(346*Math.abs(lane.target-.5)+arc)*progress;
+  if(distance>arc){
+    line(g,200,74,200+(left?-1:1)*(distance-arc),74,col,2.5,[4,6]);
+    dot(g,200,74,3.6,col);
   }
-  g.save();g.translate(position,74);
-  const turn=right?0:Math.PI*smooth((t-22)*.85);
-  g.rotate(turn);
-  navigator(g,0,0,1,col,clock*(moving?5:1.8),moving?1:0);
-  g.restore();
-  if(!moving)return t>2?"Waiting for release":"Waiting";
-  if(t<29)return "Following the gradient";
-  return salt>.65?"Reaches high salt":salt<.35?"Reaches low salt":"Seeking the target";
+  worm(g,200,74,col,distance,left);
+  return status;
 }
-
 // Lay out each complete network once, in layers from inputs to motor cells.
 function mapNetwork(lane){
   const net=lane.net,groups=data.groups;
@@ -523,16 +573,19 @@ function details(){
   text($("time"),seconds.toFixed(2)+" s");
   $("simulation").value=seconds;
 }
-function choose(){
-  const key=location.hash.slice(1);
-  setup(Object.hasOwn(tests,key)?key:"read");
+function followLink(){
+  const m=location.hash.match(/^#try-(read|edit|extend|reuse|run|cut|rule)(?:@(\d+(?:\.\d+)?))?$/);
+  if(!m)return false;
+  setup(({run:"read",cut:"edit",rule:"extend"})[m[1]]||m[1],m[2]);
+  $("try").scrollIntoView({block:"start"});
+  return true;
 }
 function bind(){
   all("[data-mode]").forEach((b,i,buttons)=>{
     b.onclick=()=>{
       if(mode===b.dataset.mode)return go(0,true);
-      history.replaceState(null,"","#"+b.dataset.mode);
-      choose();
+      history.replaceState(null,"","#try-"+b.dataset.mode);
+      setup(b.dataset.mode);
     };
     b.onkeydown=e=>{
       if(!["ArrowRight","ArrowLeft"].includes(e.key))return;
@@ -556,12 +609,12 @@ function bind(){
     detailPlay=!detailPlay;
     if(seconds>=end)seconds=0;
     last=0;
-    details();
+    details();schedule();
   };
-  $("replay").onclick=()=>go(0,true);
+  $("labReplay").onclick=()=>go(0,true);
   $("simulation").max=end;
-  $("simulation").oninput=e=>{
-    const t=+e.target.value;
+  $("simulation").oninput=()=>{
+    const t=+$("simulation").value;
     const j=timing.findIndex(([,u])=>u>t);
     let position=duration;
     if(j===0)position=0;
@@ -577,50 +630,36 @@ function bind(){
   };
   $("explore").ontoggle=()=>{
     if(!ready)return;
+    sizes.clear();
     if(!$("explore").open && detailOnly)go(clock,false);
-    else if($("explore").open)details();
+    else if($("explore").open){details();schedule();}
   };
-  addEventListener("hashchange",choose);
-  new ResizeObserver(()=>render()).observe($("rows"));
-  new IntersectionObserver(events=>{visible=events[0].isIntersecting;}).observe($("stage"));
-  document.fonts.ready.then(()=>render());
-  reduced.addEventListener("change",()=>{ if(ready&&reduced.matches)go(duration,false); });
-  function tick(ts){animate(ts);requestAnimationFrame(tick);}
-  requestAnimationFrame(tick);
+  addEventListener("hashchange",followLink);
+  const resize=new ResizeObserver(()=>{
+    sizes.clear();
+    for(const lane of lanes)lane.pose=null;
+    render();
+  });
+  for(const canvas of all("#try canvas"))resize.observe(canvas);
+  new IntersectionObserver(([e])=>{
+    visible=e.intersectionRatio>=.2;
+    last=0;
+    schedule();
+  },{threshold:.2}).observe($("stage"));
+  document.fonts.ready.then(()=>{for(const lane of lanes)lane.pose=null;render();});
+  document.addEventListener("visibilitychange",()=>{last=0;schedule();});
+  reduced.addEventListener("change",()=>{if(ready&&reduced.matches)go(duration,false);});
 }
-function failure(){
-  text($("phase"),"Could not load");
-  text($("intro"),"Reload to run the simulation, or view the original page.");
+let raf=0;
+function schedule(){
+  if(raf||!ready||!(playing||detailPlay)||document.hidden||!(visible||$("explore").open))return;
+  raf=requestAnimationFrame(now=>{raf=0;animate(now);schedule();});
 }
-async function start(){
-  const r=await fetch("../nets.json");
-  if(!r.ok)throw new Error("Circuit data unavailable");
-  data=await r.json();
-  worker=new Worker("../worker.js");
-  worker.onerror=failure;
-  worker.onmessage=({data:m})=>{
-    if(m.key!==request)return;
-    const lane=lanes[m.slot];
-    lane.run=m.run;
-    if(mode==="extend"){
-      const id=lane.index.get(data.edited[lane.second==="high"?0:1]);
-      const rise=m.run.t.find((t,j)=>t>=9 && m.run.s[j*m.run.n+id]>.3);
-      lane.switchTime=rise??Infinity;
-    }
-    mapNetwork(lane);
-    if(lanes.every(row=>row.run)){
-      ready=true;
-      go(reduced.matches?duration:0,playing);
-    }
-  };
-  worker.postMessage({data});
-  for(const id of data.donors){
-    const name=id.replace("gemini-4-neon","Gemini 4 Neon").replace("gpt-6-astra","GPT-6 Astra").replace("gpt-6.1-sol","GPT-6.1 Sol").replace("_"," · ");
-    $("donor").append(new Option(name,id));
-  }
-  $("donor").value="gemini-4-neon_09";
-  bind();
-  choose();
+for(const id of data.donors){
+  const name=id.replace("gemini-4-neon","Gemini 4 Neon").replace("gpt-6-astra","GPT-6 Astra").replace("gpt-6.1-sol","GPT-6.1 Sol").replace("_"," · ");
+  $("donor").append(new Option(name,id));
 }
-start().catch(e=>{console.error(e);failure();});
-})();
+$("donor").value="gemini-4-neon_09";
+bind();
+if(!followLink())setup("read");
+}

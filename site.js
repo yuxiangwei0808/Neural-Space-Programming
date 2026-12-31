@@ -1,6 +1,6 @@
-(() => {
+import { setupCapabilities } from "./capabilities.js?v=7";
 const $ = id => document.getElementById(id), INK = "#17222f", SOFT = "#667483", ORIG = "#2a55a0", EDIT = "#0d9373", RED = "#b8412b";
-const {HOLD, END, HEAD, radiusAt} = NSP, FRAMES = 1280, FONT = "Inter, system-ui, sans-serif";
+const {HOLD, HEAD, radiusAt} = NSP, FONT = "Inter, system-ui, sans-serif";
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -72,17 +72,9 @@ function drawNetwork(o, L, value, marks = {}) {
     g.strokeStyle = s < 0 ? RED : ORIG; g.globalAlpha = .07 + .5 * v; g.stroke();
   }
   g.globalAlpha = 1;
-  const ring = new Set(marks.ring || []);
   for (const id in at) {
     const v = value ? value(id) : .45, [x, y] = at[id];
     g.beginPath(); g.arc(x, y, r + (value ? 1.6 * v : 0), 0, 7); g.fillStyle = mix("#dbe2e8", INK, v); g.fill();
-    if (ring.has(+id)) { g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.strokeStyle = EDIT; g.lineWidth = 2; g.stroke(); }
-  }
-  for (const [a, b] of marks.cut || []) {
-    const p = at[a], q = at[b]; if (!p || !q) continue;
-    const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
-    g.beginPath(); curve(g, p, q); g.strokeStyle = EDIT; g.lineWidth = 2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]);
-    line(g, [[x - 5, y - 5], [x + 5, y + 5]], EDIT, 3); line(g, [[x - 5, y + 5], [x + 5, y - 5]], EDIT, 3);
   }
   if (marks.labels !== false) for (const [name, c, y] of L.labels) {
     const caption = w < 440 ? name.replace(" touch", "") : name;
@@ -90,34 +82,6 @@ function drawNetwork(o, L, value, marks = {}) {
   }
 }
 
-/* ---------- the demo ---------- */
-const TABS = {
-  run: {a: "base", names: ["Navigator"], cue: "high", touches: []},
-  cut: {zoom: 3.2, speed: true, a: "base", b: "cut", names: ["Original", "Synapse cut"], cue: "high", touches: [[27, "anterior", 1, .5]]},
-  rule: {a: "rule_before", b: "rule_after", names: ["Original", "Edited"], cue: "high", touches: [], second: "brief"},
-  reuse: {a: "removed", b: "from", names: ["No memory", "Donor memory"], cue: "low", touches: [], donor: "gemini-4-neon_09"}};
-const nice = d => d.replace(/^gemini-4-neon_0?/, "Gemini 4 Neon, network ").replace(/^gpt-6-astra_0?/, "GPT-6 Astra, network ").replace(/^gpt-6.1-sol_0?/, "GPT-6.1 Sol, network ");
-const S = {tab: "run", t: 0, playing: !calm, seen: false, runs: [], key: 0, angle: 2.28, turn: 2.23, seed: 30, extra: []};
-let D, worker, layouts = {}, last = 0;
-const other = c => c === "high" ? "low" : "high";
-const cues = () => { const T = TABS[S.tab], first = [[0, 2, T.cue]]; return T.second ? [...first, [9, T.second === "brief" ? 9.3 : 12, other(T.cue)]] : first; };
-const touches = () => [...TABS[S.tab].touches, ...S.extra];
-const slots = () => { const T = TABS[S.tab]; return [T.a, T.b === "from" ? "from_" + T.donor : T.b].filter(Boolean); };
-
-function simulate(restart = true) {
-  if (!D) return;
-  const key = ++S.key, episode = {...NSP.start(S.angle, S.turn), cues: cues(), touches: touches()};
-  S.pending = []; S.restart = restart;
-  slots().forEach((net, slot) => worker.postMessage({key, slot, net, episode, seed: S.seed}));
-}
-function received({data: m}) {
-  if (m.key !== S.key) return;
-  S.pending[m.slot] = Object.assign(m.run, {body: body(m.run)});
-  if (S.pending.filter(Boolean).length < slots().length) return;
-  S.runs = S.pending; S.shown = slots(); if (S.restart) S.t = pendingStart ?? (calm ? END - .1 : 0);
-  if (pendingStart!==null) { S.playing=false; pendingStart=null; }
-  render();
-}
 // The body follows the nose as a chain of points at fixed distances.
 function body(run) {
   const N = 12, gap = .13, B = new Float32Array(run.frames * N * 2), p = [];
@@ -130,118 +94,14 @@ function body(run) {
   }
   return {B, N};
 }
-const frame = () => Math.min(FRAMES - 1, Math.floor(S.t / END * FRAMES));
-const colors = () => S.runs.length > 1 ? [ORIG, EDIT] : [ORIG];
-
-function drawArena(o) {
-  const {g, w, h} = o; if (!w) return;
-  const zoom = S.runs.length && TABS[S.tab].zoom || 1, k = Math.min(w, h) / 20.6 * zoom, F = frame(), mid = a => S.runs.reduce((q, u) => q + u[a][F], 0) / S.runs.length;
-  const cx = zoom > 1 ? mid("x") : 0, cy = zoom > 1 ? mid("y") : 0, X = x => w / 2 + (x - cx) * k, Y = y => h / 2 - (y - cy) * k, goal = TABS[S.tab].second === "long" ? other(TABS[S.tab].cue) : TABS[S.tab].cue;
-  g.clearRect(0, 0, w, h);
-  const f = g.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), 14 * k);
-  for (let i = 0; i <= 12; i++) { const r = i / 12 * 14; f.addColorStop(i / 12, mix("#eef3fa", "#8fd0bc", Math.exp(-r * r / 50))); }
-  g.fillStyle = f; g.fillRect(0, 0, w, h);
-  const near = r => { const a = Math.atan2(cy, cx) - .55; const x = X(0) + (r - 40) * Math.cos(a), y = Y(0) - (r - 40) * Math.sin(a); return x > -40 && x < w + 40 && y > 0 && y < h ? [Math.max(44, Math.min(w - 44, x)), y] : [-200, 0]; };
-  for (const [name, c] of [["high", .8], ["low", .2]]) {
-    const r = radiusAt(c) * k, on = name === goal; g.beginPath(); g.arc(X(0), Y(0), r, 0, 7);
-    g.strokeStyle = on ? INK : "#7d8f98"; g.lineWidth = on ? 2.2 : 1.2; g.setLineDash(on ? [] : [4, 5]); g.stroke(); g.setLineDash([]);
-    text(g, name === "high" ? "High target" : "Low target", ...(zoom > 1 ? near(r) : [X(0), Y(0) + r - 13]), on ? INK : SOFT, "center", on ? "600 13px" : "500 13px");
-  }
-  S.runs.forEach((run, i) => {
-    const color = colors()[i], pts = []; for (let j = 0; j <= F; j += 3) if (run.t[j] >= HOLD) pts.push([X(run.x[j]), Y(run.y[j])]);
-    g.globalAlpha = .55; line(g, pts, color, S.runs.length > 1 && !i ? 5 : 2); g.globalAlpha = 1;
-  });
-  S.runs.forEach((run, i) => {
-    const {B, N} = run.body; g.lineCap = "round";
-    const fat = (zoom > 1 ? 1.9 : 1) * (S.runs.length > 1 && !i ? 1.35 : 1);
-    for (const [grow, color] of [[3, "#fff"], [0, colors()[i]]]) for (let j = N - 2; j >= 0; j--) {
-      const q = (F * N + j) * 2; line(g, [[X(B[q]), Y(B[q + 1])], [X(B[q + 2]), Y(B[q + 3])]], color, grow + fat * (w < 420 ? 6 : 7.5) * Math.sin(Math.PI * (.2 + .74 * (j + 1) / N)) ** .7);
-    }
-    g.lineCap = "butt";
-    for (const [at, site] of touches()) if (S.t >= at && S.t < at + 1.6) {
-      const q = (F * N + (site === "anterior" ? 0 : N - 1)) * 2; g.beginPath(); g.arc(X(B[q]), Y(B[q + 1]), 6 + 12 * (S.t - at), 0, 7); g.globalAlpha = 1 - (S.t - at) / 1.6; g.strokeStyle = RED; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1;
-    }
-  });
-}
-function drawTrace(o) {
-  const {g, w, h} = o; if (!w) return;
-  const L = 60, R = 16, X = t => L + (w - L - R) * t / END, speed = TABS[S.tab].speed, Y = speed ? v => h - 34 - (h - 66) * (v + .5) / .95 : c => h - 20 - (h - 46) * c;
-  g.clearRect(0, 0, w, h);
-  g.fillStyle = "#f1f3f2"; g.fillRect(X(0), 20, X(HOLD) - X(0), h - 40);
-  for (const [c, name] of speed ? [[.35, "Forward"], [0, "Still"], [-.45, "Back"]] : [[.8, "High"], [.2, "Low"]]) { line(g, [[L, Y(c)], [w - R, Y(c)]], "#9fb0b3", 1, [4, 4]); text(g, name, L - 8, Y(c), SOFT, "right", "500 12px"); }
-  line(g, [[L, h - 20], [w - R, h - 20]], "#c6cfce", 1);
-  for (let t = 0; t <= 60; t += 10) text(g, t + (t ? "" : " s"), X(t), h - 9, SOFT, "center", "400 12px");
-  for (const [a, b, name] of cues()) { g.fillStyle = INK; g.fillRect(X(a), 20, Math.max(3, X(b) - X(a)), h - 40); text(g, name === "high" ? "High cue" : "Low cue", X(a), 9, INK, !a && TABS[S.tab].second && w < 520 ? "right" : "left", "600 12px"); }
-  for (const [t, site] of touches()) { g.fillStyle = RED; g.fillRect(X(t), 20, 3, h - 40); if (w > 560) text(g, site === "anterior" ? "Front touch" : "Back touch", X(t), 9, RED, "left", "600 12px"); }
-  const F = frame();
-  S.runs.forEach((run, i) => { const pts = []; for (let j = 0; j <= F; j += speed ? 1 : 4) pts.push([X(run.t[j]), Y((speed ? run.vel : run.c)[j])]); line(g, pts, colors()[i], S.runs.length > 1 && !i ? 4 : 2); });
-  line(g, [[X(S.t), 18], [X(S.t), h - 20]], INK, 1);
-  S.runs.forEach((run, i) => { g.beginPath(); g.arc(X(S.t), Y((speed ? run.vel : run.c)[F]), 4.5, 0, 7); g.fillStyle = colors()[i]; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.stroke(); });
-}
-function drawGraph(o) {
-  if (!S.runs.length) return;
-  const name = S.shown.at(-1), run = S.runs.at(-1), F = frame(), L = layouts[name] ||= layout(D.nets[name], D), at = L.index ||= Object.fromEntries(D.nets[name].cells.map((c, i) => [c[0], i]));
-  const marks = S.tab === "cut" ? {cut: D.cut} : S.tab === "rule" ? {ring: D.edited} : S.tab === "reuse" ? {ring: D.borrowed[TABS.reuse.donor]} : {ring: D.memory};
-  drawNetwork(o, L, id => run.s[F * run.n + at[id]], marks);
-}
-function status() {
-  if (!S.runs.length) return "Loading";
-  const t = S.t, F = frame(), T = TABS[S.tab], hit = touches().find(([a]) => t >= a && t < a + 3), cue = cues().find(([a, b]) => t >= a && t < Math.max(b, a + 1.2));
-  if (cue) return cue[2] === "high" ? "Cue for high salt" : "Cue for low salt";
-  if (t < HOLD) return "Waiting without a cue";
-  if (hit && S.runs.length > 1) return S.runs.map((q, i) => { const from = Math.floor(hit[0] / END * FRAMES), v = q.vel.slice(from, F + 1); return `${T.names[i]}: ${Math.min(...v) < -.08 ? "backs away" : "keeps going"}`; }).join(" · ");
-  if (hit) return hit[1] === "anterior" ? "Touched on the front" : "Touched on the back";
-  if (t < 50) return "Navigating";
-  const where = c => c > .65 ? "high" : c < .35 ? "low" : "between targets";
-  return S.runs.map((r, i) => `${T.names[i]}: ${where(r.c[F])}`).join(" · ");
-}
-let arena, trace, graph;
-function render() {
-  drawArena(arena); drawTrace(trace); drawGraph(graph); $("seek").value = S.t; const s = status(); if ($("status").value !== s) $("status").value = s;
-  $("play").textContent = S.t >= END - .06 ? "Replay" : S.playing ? "Pause" : "Play";
-  for (const b of document.querySelectorAll("[data-touch]")) b.disabled = S.t < HOLD || S.t > 56;
-}
-function tick(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (S.playing && S.seen && S.runs===S.pending && S.runs.length && S.t < END - .06) { S.t = Math.min(END - .05, S.t + dt * (S.t < HOLD ? 5.5 : touches().some(([a]) => S.t > a - .6 && S.t < a + 2) ? .9 : 3.6)); render(); }
-  requestAnimationFrame(tick);
-}
-function choice(label, options, get, set) {
-  const box = el("span", {}, label);
-  for (const [value, name] of options) { const b = el("button", {className: "b", textContent: name}); b.setAttribute("aria-pressed", get() === value); b.onclick = () => { set(value); open(S.tab); }; box.append(b); }
-  return box;
-}
-function open(tab) {
-  const adjusting=tab==="cut"&&S.tab===tab&&!$("instruments").hidden;
-  S.tab = tab; S.extra = []; const T = TABS[tab], C = $("controls"); C.replaceChildren();
-  for (const b of document.querySelectorAll("[data-tab]")) { b.setAttribute("aria-pressed", b.dataset.tab === tab); }
-  showExplanation(tab);
-  setInstruments(tab !== "cut" || pendingStart !== null || adjusting);
-  C.append(choice(T.second ? "First cue" : "Cue", [["high", "High"], ["low", "Low"]], () => T.cue, v => T.cue = v));
-  if (T.second) C.append(choice("Second cue", [["brief", "0.3 s"], ["long", "3 s"]], () => T.second, v => T.second = v));
-  if (T.donor) { const s = el("select", {}, ...D.donors.map(d => el("option", {value: d, textContent: nice(d), selected: d === T.donor}))); s.onchange = () => { T.donor = s.value; open(tab); $("controls").querySelector("select").focus(); }; C.append(el("label", {}, "Memory from", s)); }
-  if (tab === "run" || tab === "cut") {
-    const box = el("span", {}, "Touch");
-    for (const [site, name] of [["anterior", "Front"], ["posterior", "Back"]]) { const b = el("button", {className: "b", textContent: name, title: "Available during movement"}); b.dataset.touch = site; b.onclick = () => { S.extra.push([+(S.t + 1.2).toFixed(2), site, 1, .5]); if (!S.playing) S.playing = true; simulate(false); }; box.append(b); }
-    C.append(box);
-  }
-  $("key").replaceChildren(...T.names.map((n, i) => { const d = el("i", {className: "dot"}); d.style.background = [ORIG, EDIT][i]; return el("span", {}, d, n); }));
-  const mark = el("i", {className: "dot"}); mark.style.cssText = `background:none;border:2px solid ${EDIT}`;
-  $("graphkey").replaceChildren(el("span", {textContent: "Darker neurons are more active. Blue lines excite, red lines inhibit."}), el("span", {}, tab === "cut" ? "" : mark, {run: "Memory", cut: "", rule: "Adjusted neurons", reuse: "Transplanted memory"}[tab]));
-  S.playing = !calm; simulate();
-}
-
-
-/* The Edit experiment compares two simulated trials. Noise and stimuli are identical. */
-const H = {cut:false, t:calm ? 27.52 : 24.7, full:false, playing:!calm, wide:false, visible:false};
-const trials = {};
-let reflex, swimmer, assembly, circuit, behavior, styleTime = 0;
+let D, assembly, circuit, behavior;
+const layouts = {}, trials = {};
 const limit = t => Math.max(0, Math.min(1, t));
 const ease = t => limit(t)**2 * (3 - 2*limit(t));
 const blend = (a,b,t) => a+(b-a)*t;
 const atFrame = t => Math.max(0,Math.min(1279,Math.round(t*20)));
 const stateAt = (key,t,id) => {
-  const run = trials[key], idx=layouts[key].index[id];
+  const run = trials[key], idx=layouts.base.index[id];
   return run.s[atFrame(t)*run.n+idx] || 0;
 };
 function disk(g,x,y,r,color,edge,width=1) {
@@ -261,198 +121,6 @@ function cell(g,x,y,r,v,palette=ORIG) {
 function arrow(g,x,y,color,k=1){
   g.fillStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(x-10*k,y-4.5*k);g.lineTo(x-10*k,y+4.5*k);g.fill();
 }
-function paintReflex(o){
-  if(!o.w || !trials.cut) return;
-  const {w,h,g}=o, key=H.cut?"cut":"base";
-  g.clearRect(0,0,w,h);
-  const active=id=>stateAt(key,H.t,id);
-  if(H.full){
-    drawNetwork(o,layouts[key],active,H.cut?{cut:D.cut}:{ring:D.cut[0]});
-    return;
-  }
-  const y=h*.48, x=w*.345, b=w-x, k=Math.min(w/495,h/180,1.22), p=w*.13;
-  const r=17*k, tint="#7494b3", red="#c44531";
-  const font=Math.min(14,Math.max(12,w/36));
-  g.lineCap="round";
-  for(let j=0;j<3;j++){
-    const pos=y+(j-1)*h*.265, id=D.groups.ant_touch[j];
-    for(const side of [0,1]){
-      g.beginPath();curve(g,...(side?[[b,y],[w-p,pos]]:[[p,pos],[x,y]]));
-      g.strokeStyle=side?"#91a9bb":tint;g.lineWidth=1.65;g.stroke();
-    }
-    cell(g,p,pos,7.8*k,active(id));
-    cell(g,w-p,pos,7.8*k,active(36),EDIT);
-  }
-  label(g,"Touch",p,y+h*.4,INK,font);
-  label(g,"Reverse",w-p,y+h*.4,INK,font);
-  line(g,[[x,y],[w/2-(H.cut?15:0),y]],red,3.3);
-  line(g,[[w/2+(H.cut?15:0),y],[b-r-6,y]],red,3.3);
-  arrow(g,b-r-3,y,red,1.3);
-  if(H.cut){
-    for(const p of [-4,4])line(g,[[w/2+p-4,y+9],[w/2+p+4,y-9]],red,2.6);
-  }else{
-    const animated=H.playing&&!calm;
-    disk(g,w/2,y,13+(animated?2*Math.cos(5*H.t):0),"#c4453122");
-    disk(g,w/2,y,5.8,red,"#fff",1.8);
-  }
-  line(g,[[w/2, y-17],[w/2,y-36*k]],red,1.1);
-  label(g,H.cut?"Cut":"Synapse",w/2,y-50*k,red,font, "center",600);
-  for(const [X,id] of [[x,34],[b,36]]){
-    cell(g,X,y,r,active(id));
-    label(g,D.names[id],X,y+42*k,INK,font,"center",600);
-  }
-}
-// A close-up in a fixed frame aligned to the navigator's heading at contact.
-function paintSwim(o){
-  if(!o.w||!trials.cut)return;
-  const {w,h,g}=o, t=H.t, f=atFrame(t), base=trials.base;
-  const zoom=H.wide?1:0, contact=atFrame(27);
-  const a=base.th[contact], c=Math.cos(a), s=Math.sin(a);
-  const centre=base.body.B, pivot=contact*base.body.N*2;
-  const x0=centre[pivot], y0=centre[pivot+1];
-  const k= Math.min(w*.252,h*.43);
-  const mapScale=Math.min(h/18,w/24);
-  const mapXY=(x,y)=>[w/2+mapScale*x,h*.51-mapScale*y];
-  const focusXY=(x,y)=>[w*.54+k*(c*(x-x0)+s*(y-y0)),h*.515-k*(-s*(x-x0)+c*(y-y0))];
-  const pos=zoom?mapXY:focusXY;
-  const [cx,cy]=pos(0,0), scale=zoom?mapScale:k;
-  const grad=g.createRadialGradient(cx,cy,0,cx,cy,scale*11);
-  for (const [f,col] of [[0,"#70c6b6"],[.28,"#9bd8c7"],[.45,"#c9e8dd"],[.6,"#dfefea"],[1,"#e5edf3"]])grad.addColorStop(f,col);
-  g.fillStyle=grad;g.fillRect(0,0,w,h);
-  for(let i=1;i<29;i++){
-    disk(g,cx,cy,scale*i*(zoom?.55:.31),null,i%5===0?"#70a69b55":"#ffffff95",1.05);
-  }
-  if(zoom){
-    disk(g,cx,cy,radiusAt(.8)*scale,null,"#286658",1.6);
-    label(g,"Target",cx,cy,"#144736",12);
-  }
-  const bodyPoint=(run,j,i=0)=>{
-    const idx=2*(j*run.body.N+i);
-    const [x,y]=pos(run.body.B[idx],run.body.B[idx+1]);
-    const offset=!zoom&&H.cut?(run===base?-1:1)*Math.min(30,h*.099):0;
-    return [x,y+offset];
-  };
-  const crossed=t>=27 && t<28.95;
-  const delta=t-27;
-  const list=H.cut?[base,trials.cut]:[base];
-  if(!zoom){
-    const [px,py]=focusXY(x0,y0);
-    const v=limit((t-26.9)*6)*limit((29-t)*1.5);
-    g.save();
-    g.globalAlpha=.4+.55*v;
-    line(g,[[px,py+(H.cut?29:-13)],[px,py-(H.cut?54:37)]],RED,1.2,[2,3]);
-    label(g,"Touch",px,py-(H.cut?65:48),RED,13,"center",600);
-    g.restore();
-    if(crossed){
-      for(let i=0;i<2;i++){
-        let m=(delta*1.15+i*.5)%1;
-        g.globalAlpha=1-m;
-        disk(g,px,py,10+40*m,"#db563319",RED,1.4);
-      }
-      g.globalAlpha=1;
-    }
-    disk(g,px,py,5.5,"#ca4732","#fff",1.6);
-  }
-  list.forEach((run,i)=>{
-    const col=i?"#037563":"#234e85";
-    const path=[];
-    for(let j=H.wide?440:495;j<=f;j+=2)path.push(bodyPoint(run,j));
-    if(path.length>1)line(g,path,col,zoom?1.7:2.3,zoom?[]:[5,5]);
-  });
-  list.forEach((run,i)=>{
-    const col=i?"#037563":"#234e85";
-    // The close-up follows the measured nose and heading. The taper and body wave are illustrative.
-    const pts=[];
-    if(zoom){
-      for(let n=0;n<run.body.N;n++)pts.push(bodyPoint(run,f,n));
-    }else{
-      const start=Math.floor(t*20), sub=t*20-start;
-      const p=bodyPoint(run,start), q=bodyPoint(run,start+1);
-      const angle=blend(run.th[start],run.th[start+1],sub)-a;
-      let x=blend(p[0],q[0],sub), y=blend(p[1],q[1],sub);
-      pts.push([x,y]);
-      for(let j=0;j<55;j++){
-        const u=j/55;
-        const lag=Math.round(u*13);
-        const past=blend(run.th[start-lag],run.th[start-lag+1],sub)-a;
-        const theta=blend(angle,past,u)+run.phi[f]*Math.exp(-u*6)
-          +(.28+.31*u)*Math.sin(t*4.1-u*8.5);
-        x-=Math.cos(theta)*k*.021;
-        y+=Math.sin(theta)*k*.021;
-        pts.push([x,y]);
-      }
-    }
-    const z=zoom?.48:Math.min(1.25, w/470);
-    const width=z*9;
-    // Interpolate between simulated body positions to draw the tapered centerline.
-    g.lineCap="round";g.lineJoin="round";
-    for(const pad of [2.4,0]){
-      for(let j=pts.length-2;j>=0;j--){
-        line(g,[pts[j],pts[j+1]],pad?"#ffffff":col,2*pad+width*(.32+1.55*Math.sin(Math.PI*(.32+.68*j/(pts.length-1)))));
-      }
-      disk(g,...pts[0],width*1.03+pad,pad?"#ffffff":col);
-    }
-    const [x,y]=pts[0],angle=Math.atan2(y-pts[1][1],x-pts[1][0]);
-    g.save();g.translate(x,y);g.rotate(angle);
-    for(const sign of [-1,1])disk(g,2*z,sign*width*.39,1.55*z,"white");
-    g.restore();
-  });
-  $("time").textContent=t.toFixed(1)+" s";
-  const during=t>27.12 && t<29.8;
-  const message=zoom?(t>55?(H.cut?"Both reach the target.":"Target reached."):"Seeking the target…"):
-    during?(H.cut?"Only the original backs away.":"Backing away"):
-    "Head touch at 27 s";
-  if($("outcome").textContent!==message)$("outcome").textContent=message;
-}
-function drawFirst(){
-  if (!trials.cut) return;
-  paintReflex(reflex);paintSwim(swimmer);
-  $("scrub").value=H.t;
-  $("motion").textContent=H.playing?"Pause":"Play";
-  $("motion").setAttribute("aria-label",H.playing?"Pause simulation":"Play simulation");
-}
-function go(wide, t, playing=true){
-  H.wide=wide;H.t=t;H.playing=playing;
-  $("scrub").min=wide?22:24.7;$("scrub").max=wide?63.95:28.9;
-  $("follow").textContent=wide?"Return to touch ↩":"Follow to target →";
-  drawFirst();
-}
-function setupFirst(){
-  reflex=canvas("reflex",paintReflex);swimmer=canvas("swim",paintSwim);
-  $("wire").onclick=$("cut").onclick=()=>{
-    if(!trials.cut)return;
-    H.cut=!H.cut;
-    const caption=H.cut?"Restore synapse":"Cut synapse";
-    $("wire").setAttribute("aria-label",caption+" between AS5 and AS7");
-    $("cut").querySelector("span").textContent=caption;
-    $("cut").setAttribute("aria-pressed",H.cut);
-    document.querySelector(".swim").classList.toggle("paired",H.cut);
-    go(false,calm?27.62:26.02,!calm);
-  };
-  $("expand").onclick=()=>{
-    H.full=!H.full;
-    $("diagramName").textContent=H.full?"196 neurons":"Touch reflex";
-    $("expand").textContent=H.full?"Show reflex ↙":"Full circuit ↗";
-    $("expand").setAttribute("aria-pressed",H.full);
-    $("wire").hidden=H.full;
-    $("neuron").textContent=H.full?"Point to a neuron to see its activity.":"";
-    drawFirst();
-  };
-  $("reflex").onpointermove=e=>{
-    if(!H.full||!trials.cut)return;
-    const key=H.cut?"cut":"base",at=place(layouts[key],reflex);
-    let best=18,id=null;
-    for(const [i,[x,y]] of Object.entries(at)){
-      const r=Math.hypot(e.offsetX-x,e.offsetY-y);
-      if(r<best){best=r;id=i;}
-    }
-    $("neuron").textContent=id?D.names[id]+" · activity "+stateAt(key,H.t,id).toFixed(2):"Point to a neuron to see its activity.";
-  };
-  $("motion").onclick=()=>go(H.wide,H.t>=+($("scrub").max)-.02?+$("scrub").min:H.t,!H.playing);
-  $("restart").onclick=()=>go(H.wide,H.wide?22:24.7);
-  $("scrub").oninput=e=>go(H.wide,+e.target.value,false);
-  $("follow").onclick=()=>go(!H.wide,H.wide?25:27.1);
-}
 
 
 // Scroll selects a complete picture. A short timed transition always finishes, even if scrolling stops.
@@ -463,9 +131,14 @@ function selectStep(step){
   M.step=step;
   M.changed=performance.now();
   buildDiagram(assembly);
+  if(!calm && !M.frame)M.frame=requestAnimationFrame(finishTransition);
+}
+function finishTransition(){
+  buildDiagram(assembly);
+  M.frame=M.painting?requestAnimationFrame(finishTransition):0;
 }
 function buildDiagram({w,h,g}){
-  if(!w||!h||!trials.base)return;
+  if(!w||!h||!trials.high)return;
   const z=Math.min(w/565,h/355,1.1), mid=h/2;
   const [left,right]=[w*.19,w*.52], gap=49*z, memory=D.memory.slice(0,2);
   const fade=calm?1:ease((performance.now()-M.changed)/200);
@@ -479,7 +152,7 @@ function buildDiagram({w,h,g}){
     const L=layouts.base, at=place(L,{w,h});
     for(const p of Object.values(at))p[0]=p[0]<w*.5?p[0]*.78:w-(w-p[0])*.73;
     memory.forEach((id,i)=>at[id]=points[i]);
-    drawNetwork({w,h,g},L,id=>stateAt("base",25,id),{at,labels:w>=480});
+    drawNetwork({w,h,g},L,id=>stateAt("high",25,id),{at,labels:w>=480});
     if(full<1){
       g.fillStyle="rgba(240,244,243,"+(1-full)+")";
       g.fillRect(0,0,w,h);
@@ -892,7 +565,7 @@ function drawTarget({w,h,g}){
   if(!w||!h)return;
   g.clearRect(0,0,w,h);
   const q=trials[Q.high?"high":"low"];if(!q)return;
-  const k=Math.min(w,h)/20.1, f=atFrame(Q.t), x=w/2,y=h/2;
+  const k=Math.min(w,h)/20.1, f=Math.min(q.arrival,Q.t*20), x=w/2,y=h/2;
   const grad=g.createRadialGradient(x,y,0,x,y,k*10.2);
   grad.addColorStop(0,"#8bceba");grad.addColorStop(1,"#e3eeef");
   disk(g,x,y,k*9.8,grad,"#c1dad4");
@@ -904,9 +577,14 @@ function drawTarget({w,h,g}){
     disk(g,x,y,r,null,on?"#124d40":"#6d8990",on?1.8:1);
     g.setLineDash([]);label(g,name,x,c===.8?y:y+r-size,on?"#134f42":"#4e6777",size);
   }
-  const pos=(i,j=0)=>[x+k*q.body.B[2*(i*q.body.N+j)],y-k*q.body.B[2*(i*q.body.N+j)+1]];
+  const pos=(i,j=0)=>{
+    const {N,B}=q.body, a=Math.floor(i), b=Math.min(q.frames-1,a+1);
+    const u=2*(a*N+j), v=2*(b*N+j);
+    return [x+k*blend(B[u],B[v],i-a),y-k*blend(B[u+1],B[v+1],i-a)];
+  };
   const path=[];
-  for(let i=440;i<=f;i+=2)path.push(pos(i));
+  for(let i=HOLD*20;i<f;i+=2)path.push(pos(i));
+  path.push(pos(f));
   if(path.length>1)line(g,path,ORIG,1.85,[4,3]);
   const pts=Array.from({length:q.body.N},(_,j)=>pos(f,j));
   g.lineCap="round";g.lineJoin="round";
@@ -933,12 +611,18 @@ function paintSequence(){
   Q.age=changed?sec-3.6:sec;
   Q.reward=Number(changed!==Q.swap);
   Q.t=sec<1?sec*2:sec<2.25?2+(sec-1)*16:Math.min(63.95,22+(sec-2.25)*9);
+  const route=trials[Q.high?"high":"low"];
+  const arrived=route && sec>=5.9;
+  if(Q.key==="nav"&&route&&sec>=2.25){
+    // Reach the ring once and keep the whole pose, including the tail, at that frame.
+    Q.t=blend(HOLD,route.arrival/20,ease((sec-2.25)/3.65));
+  }
   const paused=sec>=2.75&&sec<4.44;
   const target=Q.high?"high":"low";
   const odor="AB"[Q.reward];
   const response={
     walk:paused?"Pausing for the threat":sec>6.98?"At the goal":sec>4.44?"Walking again":"Walking",
-    nav:Q.t<2?"Cue for "+target+" salt":Q.t<22?"Remembering the target":Q.t<52?"Following the salt gradient":"At the "+target+" target",
+    nav:Q.t<2?"Cue for "+target+" salt":Q.t<22?"Remembering the target":!arrived?"Following the salt gradient":"At the "+target+" target",
     odor:Q.age<1.4?"Rewarding odor "+odor:"Chooses odor "+odor
   };
   const building=Q.clock<introTime;
@@ -1059,6 +743,7 @@ function setupTasks(){
   requestAnimationFrame(advance);
 }
 
+
 /* Recompute both score views from the public per-network records. */
 const tasks = {
   odor: ["Odor learning", 0, 0, 34600000],
@@ -1114,133 +799,58 @@ function setupResults(data) {
   show("acc");
 }
 
-
-const compact=matchMedia("(max-width:970px), (max-height:610px)");
-const chapters=[...document.querySelectorAll("[data-lab]")];
 const method=[...document.querySelectorAll("#how article")];
-let pendingStart=null;
 function observe(node,fn){
   new IntersectionObserver(([e])=>fn(e.isIntersecting)).observe(node);
-}
-function setInstruments(visible){
-  const editing=S.tab==="cut";
-  $("first").hidden=!editing||visible;
-  $("instruments").hidden=!visible;
-  $("inspect").hidden=!editing;
-  $("inspect").textContent=visible?"← Back to synapse":"Try other inputs →";
-  if(editing && !visible && trials.cut)drawFirst();
-  if(visible && S.runs.length)render();
-}
-function showExplanation(tab){
-  const article=chapters.find(a=>a.dataset.lab===tab);
-  chapters.forEach(a=>a.classList.toggle("active",a===article));
-  const [heading,body,result,source]=[...article.children].map(n=>n.cloneNode(true));
-  $("explanation").replaceChildren(heading,body,el("details",{},el("summary",{textContent:"Results"}),result,source));
 }
 function onScroll(){
   const point=innerHeight*(innerWidth<=780?.66:.48);
   const [a,b,c]=method.map(node=>node.getBoundingClientRect().top+node.offsetHeight*.32);
   selectStep(point<(a+b)*.5?0:point<(b+c)*.5?1:2);
-  if(compact.matches)return;
-  const bounds=$("demo").parentElement.getBoundingClientRect();
-  if(bounds.top>innerHeight*.65 || bounds.bottom<innerHeight*.25)return;
-  const article=chapters.filter(n=>n.getBoundingClientRect().top<=point).at(-1)||chapters[0];
-  if(S.tab!==article.dataset.lab)open(article.dataset.lab);
 }
-function navigate(tab,at=null){
-  pendingStart=at;
-  open(tab);
-  const target=compact.matches?$("demo"):chapters.find(a=>a.dataset.lab===tab);
-  target.scrollIntoView({block:"start",behavior:"instant"});
-}
-function deepLink(){
-  const m=location.hash.match(/^#try-(run|cut|rule|reuse)(?:@(\d+(?:\.\d+)?))?$/);
-  if(!m)return false;
-  navigate(m[1],m[2]?Math.min(END-.05,+m[2]):null);
-  return true;
-}
-function animate(now){
-  const dt=Math.min(.08,(now-styleTime)/1000);
-  styleTime=now;
-  if(H.playing && H.visible && trials.cut){
-    H.t+=dt*(H.wide?4.5:H.t>26.85&&H.t<28.1?.53:1.1);
-    if(H.wide && H.t>=END-.05){H.t=END-.05; H.playing=false;}
-    else if(!H.wide && H.t>=28.9)H.t=24.7;
-    drawFirst();
-  }
-  if(!calm && M.painting)buildDiagram(assembly);
-  requestAnimationFrame(animate);
-}
-function setupLab(){
-  arena=canvas("arena",drawArena);
-  trace=canvas("trace",drawTrace);
-  graph=canvas("graph",drawGraph);
-  const tabs=[...document.querySelectorAll("[data-tab]")];
-  tabs.forEach((b,i)=>{
-    b.onclick=()=>navigate(b.dataset.tab);
-    b.onkeydown=e=>{
-      const k={ArrowRight:1,ArrowLeft:-1}[e.key];
-      if(!k)return;
-      e.preventDefault();
-      const n=tabs[(i+k+tabs.length)%tabs.length];
-      n.focus();n.click();
-    };
-  });
-  $("play").onclick=()=>{
-    if(S.t>=END-.06){S.t=0; S.playing=true;}
-    else S.playing=!S.playing;
-    render();
-  };
-  $("again").onclick=()=>{
-    S.angle=Math.random()*6.283; S.turn=(Math.random()-.5)*6;
-    S.seed=1+Math.floor(Math.random()*1e6); S.extra=[];
-    S.playing=!calm; simulate();
-  };
-  $("seek").oninput=e=>{S.t=Math.min(END-.05,+e.target.value); S.playing=false; render();};
-  $("inspect").onclick=()=>setInstruments($("instruments").hidden);
-  observe($("instruments"),v=>S.seen=v);
-  if(!deepLink())open("run");
-  addEventListener("hashchange",deepLink);
-  addEventListener("resize",onScroll);
-  addEventListener("scroll",onScroll,{passive:true});
-  onScroll();
-}
-function reportError(err){
-  console.error(err);
-  $("outcome").textContent="The simulation could not start. Reload to try again.";
-  $("story").hidden=false;
-  $("story").textContent=$("outcome").textContent;
+function reportError(error){
+  console.error(error);
+  say("phase","Could not load");
+  say("intro","Reload to run the simulation.");
 }
 function start(data){
   D=data;
-  worker=new Worker("worker.js");
-  worker.onerror=reportError;
-  worker.onmessage=e=>{
-    const m=e.data;
-    if(m.key!=="intro")return received(e);
-    trials[m.slot]=Object.assign(m.run,{body:body(m.run)});
-    if(m.slot==="base")buildDiagram(assembly);
-    if(m.slot==="cut"){$("wire").disabled=$("cut").disabled=false; drawFirst();}
-    if(m.slot==="high"||m.slot==="low")paintSequence();
+  const worker=new Worker("worker.js");
+  const cache=new Map(), pending=new Map();
+  worker.onmessage=({data:{key,run}})=>{
+    pending.get(key)(run);
+    pending.delete(key);
   };
-  worker.postMessage({data:D});
-  for(const key of ["base","cut"]){
-    const L=layouts[key]=layout(D.nets[key],D);
-    L.index=Object.fromEntries(D.nets[key].cells.map((c,i)=>[c[0],i]));
+  worker.onerror=reportError;
+  worker.postMessage({data});
+  // Both sections use identical start conditions. Reuse a simulation across tabs and replays.
+  function runTrial(net,cues,touches=[]){
+    const key=JSON.stringify([net,cues,touches]);
+    if(!cache.has(key)){
+      cache.set(key,new Promise(resolve=>{
+        pending.set(key,resolve);
+        const episode={...NSP.start(2.28,2.23),cues,touches};
+        worker.postMessage({key,net,episode,seed:30});
+      }));
+    }
+    return cache.get(key);
   }
-  setupFirst();
+  const L=layouts.base=layout(D.nets.base,D);
+  L.index=Object.fromEntries(D.nets.base.cells.map((c,i)=>[c[0],i]));
   assembly=canvas("assembly",buildDiagram);
-  observe($("first"),v=>H.visible=v);
-  const direct=location.hash.startsWith("#try");
-  if(direct)setupLab();
-  for(const slot of ["base","cut","high","low"]){
-    const episode={...NSP.start(2.28,2.23),cues:[[0,2,slot==="low"?"low":"high"]],
-      touches:slot==="base"||slot==="cut"?[[27,"anterior",1,.5]]:[]};
-    worker.postMessage({key:"intro",slot,net:slot==="cut"?"cut":"base",episode,seed:30});
+  addEventListener("scroll",onScroll,{passive:true});
+  addEventListener("resize",onScroll);
+  onScroll();
+  setupCapabilities(data,runTrial);
+  for(const cue of ["high","low"]){
+    runTrial("base",[[0,2,cue]]).then(run=>{
+      const target=cue==="high"?.8:.2;
+      const arrival=run.c.findIndex(c=>Math.abs(c-target)<.02);
+      trials[cue]={...run,body:body(run),arrival:arrival<0?run.frames-1:arrival};
+      if(cue==="high")buildDiagram(assembly);
+      paintSequence();
+    });
   }
-  if(!direct)setupLab();
-  requestAnimationFrame(tick);
-  requestAnimationFrame(animate);
 }
 document.querySelector(".institutions").onclick=e=>{
   const reveal=document.querySelector(".mast").classList.toggle("reveal");
@@ -1261,4 +871,3 @@ fetch("scores.json").then(r=>r.json()).then(setupResults).catch(()=>{
   $("definition").textContent="Scores unavailable. Use the data link below.";
 });
 fetch("nets.json").then(r=>r.json()).then(start).catch(reportError);
-})();
