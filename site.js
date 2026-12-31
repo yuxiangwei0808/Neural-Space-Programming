@@ -525,28 +525,28 @@ function buildDiagram({w,h,g}){
 const examples={
   walk:{
     lines:["Walk toward the goal.", "Pause when a threat approaches."],
-    prompt:"walking_turn1", code:"walk/gpt-6-astra_07",
-    kind:"Recorded simulation", button:"Compare walks ↗",
+    model:"GPT-6 Astra",prompt:"walking_turn1", code:"walk/gpt-6-astra_07",
+    kind:"Schematic replay", button:"Compare walks ↗",
     groups:[["Goal memory",.145,.26,11,ORIG],["Pause",.145,.72,9,RED],["Gait",.52,.47,20,"#197d70"],["Legs",.882,.47,6,ORIG]],
     links:[[0,2],[1,2],[2,3]]
   },
   nav:{
     lines:["Remember the target.", "Wait 20 seconds, then find it."],
-    prompt:"navigation_turn1",code:"nav_one_cue/gpt-6-astra_08",
+    model:"GPT-6 Astra",prompt:"navigation_turn1",code:"nav_one_cue/gpt-6-astra_08",
     kind:"Live simulation",button:"Cue low target",
     groups:[["Cue",.105,.26,2,ORIG],["Memory",.466,.26,4,"#197d70"],["Sensors",.105,.72,6,ORIG],["Steering",.466,.72,11,ORIG],["Motion",.871,.49,9,"#197d70"]],
     links:[[0,1],[1,3],[2,3],[3,4]]
   },
   odor:{
     lines:["Learn which odor earns a reward.", "Adapt when it changes."],
-    prompt:"odor",code:"odor/gemini-4-neon_01",
+    model:"Gemini 4 Neon",prompt:"odor",code:"odor/gemini-4-neon_01",
     kind:"Illustration",button:"Swap reward ↔",
-    groups:[["Odor A",.12,.26,7,"#b16a17"],["Odor B",.12,.72,7,"#815799"],["Reward",.478,.48,15,ORIG],["Pick A",.861,.26,4,"#b16a17"],["Pick B",.861,.72,4,"#815799"]],
+    groups:[["Odor",.12,.26,7,"#a46211"],["Reward",.12,.72,7,"#815799"],["Memory",.478,.48,15,ORIG],["Pick A",.861,.26,4,"#b16a17"],["Pick B",.861,.72,4,"#815799"]],
     links:[[0,2],[1,2],[2,3],[2,4]]
   }
 };
 const Q={key:"walk",clock:0,visible:false,playing:!calm,high:true,swap:false,age:0,reward:0,t:0,rates:[],running:false};
-const introTime=1.65, sequenceTime=introTime+7.2;
+
 const buttons=[...document.querySelectorAll("[data-task]")];
 function signals(){
   const sec=Math.max(0,Q.clock-introTime);
@@ -563,13 +563,14 @@ function signals(){
     return [D.groups.cue.map(val),D.memory.map(val),D.groups.salt.map(val),D.groups.motor_dorsal.map(val),D.groups.motor_fwd.map(val)];
   }
   const a=Q.reward===0;
-  return [a?.95:.08,a?.08:.95,Q.age<1.4?1:.46,a&&Q.age>=1.4?1:.08,!a&&Q.age>=1.4?1:.08];
+  return [.74,Q.age<1.4?1:.18,.74,a&&Q.age>=1.4?1:.08,!a&&Q.age>=1.4?1:.08];
 }
 function drawCircuit({w,h,g}){
   if(!w||!h)return;
   g.clearRect(0,0,w,h);
   const {groups,links}=examples[Q.key], vals=signals();
   const z=Math.min(w/365,h/230), small=w<250;
+  const steps=links.map((_,k)=>stageLinks(k));
   const at=groups.map(([name,u,v,n,color],i)=>{
     const x=w*u,y=h*v;
     const leg=name==="Legs";
@@ -580,12 +581,14 @@ function drawCircuit({w,h,g}){
       const value=Array.isArray(vals[i])?vals[i][j%vals[i].length]:vals[i];
       return {x:x+dx,y:y+dy,value:limit(value||0),r:z*(leg?5.2:3.4+1.3*Math.cos(j*1.7)**2)};
     });
-    const reveal=ease((Q.clock-.26-.83*u)/.43);
+    const reveal=.38+.62*ease((Q.clock-.16*u)/.48);
     return {name,x,y,color,nodes,reveal,leg,v};
   });
   g.save();g.lineCap="round";
   // Fan bundles into the individual cells. Traveling pulses follow each active pathway.
-  for(const [source,target] of links){
+  for(const [index,[source,target]] of links.entries()){
+    const {active,extent}=steps[index];
+    if(extent<=0)continue;
     const a=at[source],b=at[target];
     const alpha=Math.min(a.reveal,b.reveal);
     if(alpha<=0)continue;
@@ -596,11 +599,18 @@ function drawCircuit({w,h,g}){
       const u=(p.x+q.x)*.5+bend;
       const strength=b.leg?Math.abs(q.value-.5)*1.7:p.value;
       const col=a.color;
+      // Draw just the growing portion of each cubic curve using de Casteljau subdivision.
+      const t=limit(extent*1.24-.24*j/count),s=1-t;
+      const bx=s*p.x+t*u,by=p.y+t*bend;
+      const cx=s*bx+t*u,cy=s*by+t*(s*(p.y+bend)+t*(q.y-bend));
+      const ex=s*s*s*p.x+3*t*s*u+t*t*t*q.x;
+      const ey=s*s*s*p.y+3*t*s*(s*(p.y+bend)+t*(q.y-bend))+t*t*t*q.y;
       g.beginPath();g.moveTo(p.x,p.y);
-      g.bezierCurveTo(u,p.y+bend,u,q.y-bend,q.x,q.y);
-      g.strokeStyle=col;g.lineWidth=Math.max(.72,z*1.13);
-      g.globalAlpha=alpha*(.15+.33*strength);g.stroke();
-      if(j%3===0&&strength>.10){
+      g.bezierCurveTo(bx,by,cx,cy,ex,ey);
+      g.strokeStyle=col;g.lineWidth=Math.max(.78,z*(active?1.42:1));
+      g.globalAlpha=alpha*((active?.32:.13)+.27*strength);g.stroke();
+      if(t>0&&t<1)disk(g,ex,ey,1.95*z,col);
+      if(t>=1&&j%3===0&&strength>.10&&!codeState.building){
         const m=(Q.clock*.83+j*.241+source*.17)%1;
         const f=1-m;
         const x=f*f*f*p.x+3*m*f*u+m*m*m*q.x;
@@ -612,6 +622,8 @@ function drawCircuit({w,h,g}){
   }
   for(const a of at){
     const {x,y,color,nodes,reveal,leg}=a;
+    const linked=links.some((pair,k)=>pair.includes(at.indexOf(a))&&steps[k].active);
+    if(codeState.building&&linked)disk(g,x,y,Math.sqrt(nodes.length)*10.8*z,color+"0c");
     if(!reveal)continue;
     for(let j=0;j<nodes.length;j++){
       const p=nodes[j];
@@ -619,7 +631,7 @@ function drawCircuit({w,h,g}){
       if(j>0&&!leg)line(g,[[p.x,p.y],[nodes[j-1].x,nodes[j-1].y]],color,1.05*z);
     }
     for(const [idx,p] of nodes.entries()){
-      const activity=p.value;
+      const activity=codeState.building?(linked?.88:.13):p.value;
       const r=Math.max(1.55,p.r)*(.71+.29*reveal)*(1+.28*activity);
       g.globalAlpha=reveal;
       disk(g,p.x,p.y,r*(1.48+.66*activity),color+"1c");
@@ -630,9 +642,205 @@ function drawCircuit({w,h,g}){
     const dy=leg?78*z:Math.sqrt(nodes.length)*8*z+18*z;
     const size=Math.min(13,Math.max(small?9:11,13*z));
     const name=small&&a.name==="Goal memory"?"Goal":a.name;
-    label(g,name,x,a.v<.46?Math.max(size,y-dy):Math.min(h-size,y+dy),INK,size,"center",500);
+    label(g,name,x,a.v<.46?Math.max(size,y-dy):Math.min(h-size,y+dy),linked?color:INK,size,"center",linked?600:500);
   }
   g.restore();
+}
+
+
+// Whitespace-wrapped excerpts from the released code. Each points to the actual
+// Python line and identifies the corresponding bundles in the schematic.
+const scripts={
+  walk:[
+    [204,"Pause → Gait",[1],"connect(looming_inhibition,\n        cells, 1.0)"],
+    [214,"Memory → Gait",[0],"connect(memory[identity], cells,\n        0.0015 * clamp_ratio)"],
+    [315,"Gait → Legs",[2],"connect(\n  gait[leg][component][phase][0],\n  joint_pools[excited_direction],\n  gait_excitation_ratio * magnitude)"]
+  ],
+  nav:[
+    [148,"Cue → Memory",[0],"highmemory = latch(highcue)"],
+    [224,"Inputs → Steering",[1,2],"defaultturn = gate(\n  [defaultbad],\n  [highmemory, lowmode])"],
+    [261,"Steering → Motion",[3],"wire(turning, index, 0.4)"]
+  ],
+  odor:[
+    [143,"Odor → Memory",[0],"add_s(synapses, buf[i],\n      mem[s][i], 3.0)"],
+    [144,"Reward → Memory",[1],"add_s(synapses, e_wep[s],\n      mem[s][i], 3.0)"],
+    [252,"Memory → Choice",[2,3],"add_s(synapses, win_p[d],\n      nout, 0.5)"]
+  ]
+};
+const stepTime=1.4, introTime=stepTime*3, sequenceTime=introTime+7.2;
+const codeState={step:0,chars:0,key:"",building:true};
+function writeCode(){
+  const build=Q.clock<introTime, sec=Q.clock-introTime;
+  const fraction=build?Q.clock/stepTime:3;
+  const step=build?Math.min(2,Math.floor(fraction)):
+    Q.key==="walk"?(sec>=2.45&&sec<4.5?0:2):
+    Q.key==="nav"?(sec<2.2?0:sec<3.55?1:2):(Q.age<1.4?1:2);
+  const [number,caption,links,code]=scripts[Q.key][step];
+  const color=examples[Q.key].groups[examples[Q.key].links[links[0]][0]][4];
+  const node=$("statement");
+  const count=build?Math.ceil(code.length*limit((fraction-step)/.63)):code.length;
+  const key=Q.key+number;
+  const changed=codeState.key!==key;
+  if(changed){
+    codeState.key=key;
+    const url="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/"+examples[Q.key].code+"/code.py#L"+number;
+    $("source").href=url;
+    say("source","code.py · L"+number+" ↗");
+    say("writer",examples[Q.key].model+(build?" writes":""));
+    $("source").setAttribute("aria-label","View Python source at line "+number);
+    say("path",caption);
+    $("path").style.color=color;
+    node.style.setProperty("--ink",color);
+    node.setAttribute("aria-label",code);
+  }
+  if(changed||codeState.chars!==count){
+    const shown=code.slice(0,count);
+    const parts=shown.split(/(\b(?:connect|add_s|gate|latch|wire)\b|\b\d+(?:\.\d+)?\b)/g);
+    node.replaceChildren(...parts.map((word,i)=>i%2?el("b",{className:/^\d/.test(word)?"num":""},word):word));
+    node.classList.toggle("typing",count<code.length);
+    codeState.chars=count;
+  }
+  if(!changed&&build!==codeState.building)say("writer",examples[Q.key].model+(build?" writes":""));
+  codeState.step=step;
+  codeState.building=build;
+  codeState.fraction=fraction;
+}
+function stageLinks(k){
+  const index=scripts[Q.key].findIndex(row=>row[2].includes(k));
+  const phase=codeState.fraction-index;
+  return {active:codeState.step===index, extent:ease((phase-.25)/.56)};
+}
+function inspectStep(delta){
+  const i=(codeState.step+delta+3)%3;
+  playAnimation(false);
+  Q.clock=(i+.96)*stepTime;
+  paintSequence();
+}
+
+
+// Horizontal progress is sampled from the recorded trials. We draw a top-down
+// fly with an alternating tripod gait, using distance traveled as the stride clock.
+function progressAt(t,edited=false){
+  const a=Q.rates;
+  if(!a.length||a[0].length!==9)return edited?limit(t/5.3):limit((Math.min(t,2.8)+Math.max(0,t-4.4))/5.6);
+  const i=limit(t/7.2)*(a.length-1),j=Math.floor(i),col=edited?8:7;
+  return blend(a[j][col],a[Math.min(j+1,a.length-1)][col],i-j)/10000;
+}
+function oval(g,x,y,a,b,fill,edge,width=1){
+  g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);
+  if(fill){g.fillStyle=fill;g.fill();}
+  if(edge){g.lineWidth=width;g.strokeStyle=edge;g.stroke();}
+}
+function fly(g,x,y,angle,size,distance,t){
+  const outline="#162e40", warm="#d77a32", wing="#d3ebeff0";
+  const cycle=distance/20;
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);
+  g.lineJoin="round";g.lineCap="round";
+  oval(g,-3,2,27,11,"#11303d12");
+  for(const sign of [-1,1]){
+    g.save();g.scale(1,sign);
+    for(let i=0;i<3;i++){
+      // Two opposite tripods alternate. The planted feet stay fixed on the ground.
+      const phase=(cycle+((sign>0?i:i+1)%2)*.5)%1;
+      const swing=phase<.5?1-4*phase:-Math.cos(2*Math.PI*(phase-.5));
+      const lift=phase<.5?0:Math.sin(2*Math.PI*(phase-.5));
+      const hip=[6-i*5,4.5];
+      const foot=[(1-i)*19+5*swing,16+(i===1?7:i===2?5:0)-2*lift];
+      const knee=[(1-i)*10.2+2.4*swing,13+(i===1?2:i===2?4:0)+1.5*lift];
+      line(g,[hip,knee],outline,2.45);
+      line(g,[knee,foot,[foot[0]+(i===2?-3:2),foot[1]+2]],outline,1.55);
+      disk(g,...knee,1.4,outline);
+    }
+    const tip=2*Math.sin(3*t+sign);
+    line(g,[[18,2],[24,4.5],[26,7+tip]],outline,1.3);
+    disk(g,26,7+tip,1.12,outline);
+    g.restore();
+  }
+  // Segmented abdomen, thorax and compound eyes.
+  oval(g,-12,0,13,8,"#ecac51",outline,1.8);
+  for(let j=0;j<3;j++){
+    g.beginPath();const xx=-20+5*j;
+    g.moveTo(xx,-6);g.quadraticCurveTo(xx-4,0,xx,6);
+    g.strokeStyle="#86431e";g.lineWidth=1.9;g.stroke();
+  }
+  oval(g,1,0,10,9,outline);
+  oval(g,1,0,8.5,7.7,warm);
+  oval(g,14,0,6.5,8.2,outline);
+  for(const sign of [-1,1]){
+    g.save();g.scale(1,sign);
+    oval(g,14.7,4.45,4.95,3.9,"#ba402e",outline,1.25);
+    oval(g,16,4.8,1.65,.95,"#ffd5a5");
+    // Veined wings fold back along the abdomen.
+    g.scale(1,.8);
+    const shape=new Path2D("M 3 4 C -6 4 -19 7 -27 13 C -34 19 -26 22 -17 18 Q -4 13 3 4 Z");
+    g.fillStyle=wing;g.fill(shape);
+    g.strokeStyle="#28495c";g.lineWidth=1.25;g.stroke(shape);
+    const vein=new Path2D("M 1 5 Q-14 9 -27 17 M-12 10 L-17 17 M-6 7 L-9 12");
+    g.strokeStyle="#658b99";g.lineWidth=.75;g.stroke(vein);
+    g.restore();
+  }
+  line(g,[[4,-2],[-4,-2]],"#ffbe75",1);line(g,[[4,2],[-4,2]],"#ffbe75",1);
+  g.restore();
+}
+function walkScene({w,h,g},t,edited=false,lane=false){
+  if(!w||!h)return;
+  const progress=progressAt(t,edited);
+  const scale=lane?Math.min(h/102,w/328,2):Math.min(w/233,h/150);
+  const radius=scale*30;
+  const startX=radius+7,endX=w-radius*.9-10;
+  const point=u=>[blend(startX,endX,u),lane?h*.58:h*(.726-.433*u-.052*Math.sin(u*2*Math.PI))];
+  const [x,y]=point(progress);
+  const [x1,y1]=point(progress+.005);
+  const [px,py]=point(1);
+  const k=Math.max(.58,Math.min(1.25,scale*.8));
+  const goal=progress>=.985;
+  g.save();g.lineCap="round";g.lineJoin="round";
+  const route=Array.from({length:91},(_,j)=>point(j/90));
+  line(g,route,"#88a299",1.7,[3,5]);
+  if(progress>0)line(g,[...route.slice(0,Math.floor(progress*90)+1),[x,y]],"#669a90",2.1);
+  disk(g,...point(0),3.4,"#70998f");
+  // The approaching threat covers the path for exactly the same time in both lanes.
+  const danger=ease((t-2.02)/.8)*(1-ease((t-4.03)/.47));
+  if(danger>0){
+    const [tx,ty]=point(.715);
+    const r=(lane?Math.min(h*.34,w*.096):Math.min(w*.132,h*.21))*(.22+.78*danger);
+    g.globalAlpha=danger;
+    disk(g,tx,ty,r,"#df65411b","#c94a38",1.6);
+    disk(g,tx,ty,r*.75,"#df654114","#cd6958",.8);
+    disk(g,tx,ty,r*.49,"#df654127");
+    label(g,"Threat",tx,ty-r-12,RED,Math.max(10,Math.min(13,12*k)),"center",600);
+    g.globalAlpha=1;
+  }
+  disk(g,px,py,16*k,goal?"#0c796d":"#10827019","#147765",1.2);
+  disk(g,px,py,4*k,"#0a7668");
+  g.save();g.translate(px,py);g.scale(k,k);
+  line(g,[[0,0],[0,-31]],"#075c4f",2);
+  g.fillStyle="#13846d";g.fill(new Path2D("M1 -31 Q6 -34 12 -31 T24 -31 V-18 Q19 -15 12 -18 T1 -18Z"));
+  g.restore();
+  const angle=Math.atan2(y1-y,x1-x);
+  const stepDistance=Math.hypot(x-startX,y-point(0)[1]);
+  fly(g,x,y,angle,scale,stepDistance/scale,t);
+  g.restore();
+}
+const comparison={time:0,playing:false};
+let lanes;
+function paintComparison({w,h,g}){
+  if(!w||!h)return;
+  const t=comparison.time;
+  g.clearRect(0,0,w,h);
+  for(let i=0;i<2;i++){
+    g.save();g.translate(0,i*h/2);
+    g.fillStyle=i?"#f1f7f5":"#f2f5f9";g.fillRect(0,0,w,h/2-3);
+    const size=w<510?12:15;
+    label(g,i?"Pause pathway cut":"Original",12,20,i?"#086858":ORIG,size,"left",600);
+    const action=progressAt(t,i)>=.985?"At goal":t>2.75&&t<4.44?(i?"Keeps walking":"Stops"):"Walking";
+    label(g,action,w-12,20,action==="Stops"?RED:INK,size,"right",500);
+    g.translate(0,24);
+    walkScene({w,h:h/2-27,g},t,!!i,true);
+    g.restore();
+  }
+  $("compareTime").value=t;
+  say("comparePlay",comparison.playing?"Pause":t>=7.2?"Replay":"Play");
 }
 
 function drawOdor({w,h,g}){
@@ -692,6 +900,10 @@ function drawTarget({w,h,g}){
   disk(g,...pts[0],4.4,ORIG,"white",1.2);
 }
 function drawBehavior(o){
+  if(Q.key==="walk"){
+    o.g.clearRect(0,0,o.w,o.h);
+    walkScene(o,Math.max(0,Q.clock-introTime));
+  }
   if(Q.key==="odor")drawOdor(o);
   if(Q.key==="nav")drawTarget(o);
 }
@@ -706,19 +918,20 @@ function paintSequence(){
   const changed=sec>=3.6;
   Q.age=sec%3.6;Q.reward=Number(changed!==Q.swap);
   Q.t=sec<1?sec*2:sec<2.25?2+(sec-1)*16:Math.min(63.95,22+(sec-2.25)*9);
-  const paused=sec>=3.15&&sec<4.76;
+  const paused=sec>=2.75&&sec<4.44;
   const target=Q.high?"high":"low";
   const odor="AB"[Q.reward];
   const response={
-    walk:paused?"Pausing for the threat":sec>4.76?"Walking again":"Walking",
+    walk:paused?"Pausing for the threat":sec>6.98?"At the goal":sec>4.44?"Walking again":"Walking",
     nav:Q.t<2?"Cue · "+target:Q.t<22?"Remembering the target":Q.t<52?"Following the gradient":"At the "+target+" target",
     odor:Q.age<1.4?"Rewarding odor "+odor:"Chooses odor "+odor
   };
   const building=Q.clock<introTime;
-  say("action",building?"":Q.key==="walk"&&Q.unavailable?"Walking simulation":response[Q.key]);
+  writeCode();
+  say("action",building?"Ready":response[Q.key]);
   const active=Q.key==="walk"?+paused:Q.key==="nav"?+(Q.t>=2):+changed;
   [...$("request").children].forEach((span,i)=>span.classList.toggle("spoken",!building&&active===i));
-  $("tasks").style.setProperty("--played",limit(Q.clock/sequenceTime));
+  Q.indicator.style.transform="scaleX("+limit(Q.clock/sequenceTime)+")";
   drawCircuit(circuit);
   drawBehavior(behavior);
 }
@@ -728,51 +941,36 @@ function playAnimation(on){
   button.setAttribute("aria-label",on?"Pause animation":"Play animation");
   button.querySelector("span").textContent=on?"Pause":"Play";
   button.querySelector("path").setAttribute("d",on?"M6 4v12M14 4v12":"M5 3l11 7-11 7Z");
-  syncMovie();
-}
-function syncMovie(){
-  const on=Q.key==="walk"&&Q.running&&Q.playing&&Q.clock>=introTime;
-  const movie=$("gait");
-  if(!on){movie.pause();return;}
-  if(!movie.paused||movie.ended||Q.blocked)return;
-  movie.play().catch(e=>{
-    if(e.name==="NotAllowedError"){Q.blocked=true;playAnimation(false);}
-    if(e.name==="NotSupportedError")Q.unavailable=true;
-  });
 }
 function updateVisibility(){
   Q.running=Q.visible&&!document.hidden&&!$("movie").open&&!$("comparison").open;
-  syncMovie();
 }
 function chooseTask(key,reset=true){
   if(reset){Q.high=true;Q.swap=false;}
   Q.key=key;
-  Q.blocked=false;
   const task=examples[key];
-  Q.clock=Q.playing?0:introTime+(key==="nav"?6.4:2.3);
-  const movie=$("gait");movie.pause();
-  movie.hidden=key!=="walk";$("behavior").hidden=!movie.hidden;
-  if(key==="walk"&&movie.readyState)movie.currentTime=Math.max(0,Q.clock-introTime);
+  Q.clock=Q.playing?0:introTime+(key==="nav"?6.4:key==="walk"?3.7:2.3);
+  Q.indicator=buttons.find(b=>b.dataset.task===key).querySelector("i");
   buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.task===key));
   $("request").replaceChildren(el("span",{},"“"+task.lines[0])," ",el("span",{},task.lines[1]+"”"));
   if(!calm&&Q.playing)$("request").animate([{opacity:.1,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:335});
   $("prompt").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/"+task.prompt+".txt";
-  $("source").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/"+task.code+"/code.py";
   $("circuit").setAttribute("aria-label","Circuit schematic showing "+task.groups.map(g=>g[0].toLowerCase()).join(", "));
-  $("behavior").setAttribute("aria-label",key==="nav"?"The navigator follows the remembered cue to the target.":"The chosen odor switches when the reward changes.");
-  say("kind","Circuit schematic · "+task.kind);
+    $("behavior").setAttribute("aria-label",key==="walk"?"A fly walks toward the flag, stops for the approaching threat and resumes its walk.":key==="nav"?"The navigator follows the remembered cue to the target.":"The chosen odor switches when the reward changes.");
+  say("kind","Code excerpts · "+(key==="walk"?"Schematic replay":"Circuit schematic · "+task.kind));
   say("variant",key==="nav"&&!Q.high?"Cue high target":task.button);
   paintSequence();
 }
 function advance(now){
-  const dt=Math.min(.1,(now-(Q.last||now))/1000);
+  const dt=Math.min(.15,(now-(Q.last||now))/1000);
   Q.last=now;
+  if(comparison.playing && $("comparison").open && !document.hidden){
+    comparison.time=Math.min(7.2,comparison.time+dt);
+    if(comparison.time===7.2)comparison.playing=false;
+    paintComparison(lanes);
+  }
   if(Q.running&&Q.playing){
-    const movie=$("gait");
-    if(Q.key==="walk"&&Q.clock>=introTime&&!Q.unavailable){
-      Q.clock=movie.ended?sequenceTime:introTime+movie.currentTime;
-      if(movie.paused&&!movie.ended)syncMovie();
-    }else Q.clock+=dt;
+    Q.clock+=dt;
     if(Q.clock>=sequenceTime){
       const next={walk:"nav",nav:"odor",odor:"walk"};
       chooseTask(next[Q.key]);
@@ -781,25 +979,41 @@ function advance(now){
   requestAnimationFrame(advance);
 }
 function setupTasks(){
-  const movie=$("gait");
-  movie.addEventListener("error",()=>Q.unavailable=true,true);
-  Q.unavailable=!!movie.error;
-  fetch("assets/gait.json").then(r=>r.json()).then(rows=>{Q.rates=rows;paintSequence();}).catch(()=>{Q.rates=[];});
+  fetch("assets/gait.json?v=4").then(r=>r.json()).then(rows=>{
+    Q.rates=rows;
+    paintSequence();
+    if($("comparison").open)paintComparison(lanes);
+  }).catch(()=>{Q.rates=[];});
+  lanes=canvas("lanes",paintComparison);
   circuit=canvas("circuit",drawCircuit);
   behavior=canvas("behavior",drawBehavior);
   buttons.forEach((b,i)=>{
+    b.append(el("i"));
     b.onclick=()=>chooseTask(b.dataset.task);
     b.onkeydown=e=>{
       const step={ArrowLeft:-1,ArrowRight:1}[e.key];if(!step)return;
       e.preventDefault();const n=buttons[(i+step+3)%3];n.focus();n.click();
     };
   });
-  $("autoplay").onclick=()=>{Q.blocked=false;playAnimation(!Q.playing);};
-  $("replay").onclick=()=>{Q.playing=true;Q.blocked=false;chooseTask(Q.key,false);playAnimation(true);};
+  for(const b of document.querySelectorAll("[data-side]")){
+    b.onclick=()=>inspectStep(b.dataset.side==="prev"?-1:1);
+  }
+  $("comparePlay").onclick=()=>{
+    if(comparison.time>=7.2)comparison.time=0;
+    comparison.playing=!comparison.playing;
+    paintComparison(lanes);
+  };
+  $("compareTime").oninput=e=>{
+    comparison.time=+e.target.value;comparison.playing=false;
+    paintComparison(lanes);
+  };
+  $("compareReplay").onclick=()=>{comparison.time=0;comparison.playing=true;paintComparison(lanes);};
+  $("autoplay").onclick=()=>{playAnimation(!Q.playing);};
+  $("replay").onclick=()=>{Q.playing=true;chooseTask(Q.key,false);playAnimation(true);};
   $("variant").onclick=()=>{
     if(Q.key==="walk"){
       $("comparison").showModal();updateVisibility();
-      $("both").currentTime=0;$("both").play().catch(()=>{});
+      comparison.time=calm?3.9:0;comparison.playing=!calm;paintComparison(lanes);
     }else{
       if(Q.key==="nav")Q.high=!Q.high;
       else Q.swap=Q.reward===0;
@@ -809,10 +1023,10 @@ function setupTasks(){
     }
   };
   $("film").onclick=()=>{$("movie").showModal();updateVisibility();$("teaser").play().catch(()=>{});};
-  for(const [dialog,video,close] of [["movie","teaser","hideFilm"],["comparison","both","hideComparison"]]){
-    $(dialog).onclose=()=>{$(video).pause();updateVisibility();};
-    $(close).onclick=()=>$(dialog).close();
-  }
+  $("hideFilm").onclick=()=>$("movie").close();
+  $("movie").onclose=()=>{$("teaser").pause();updateVisibility();};
+  $("hideComparison").onclick=()=>$("comparison").close();
+  $("comparison").onclose=()=>{comparison.playing=false;updateVisibility();};
   const linkedTask=()=>({"#walk":"walk","#navigation":"nav","#odor":"odor"})[location.hash];
   chooseTask(linkedTask()||"walk");
   addEventListener("hashchange",()=>{

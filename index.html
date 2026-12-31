@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="site.css?v=3">
+<link rel="stylesheet" href="site.css?v=4">
 </head>
 <body id="top">
 <nav class="top wrap" aria-label="Sections">
@@ -49,29 +49,44 @@
  <figure class="sequence">
   <div class="request">
    <div class="step">Natural language</div>
-   <blockquote id="request">“Walk toward the goal. Pause when a threat approaches.”</blockquote>
+   <div class="writing">
+    <blockquote id="request">“Walk toward the goal. Pause when a threat approaches.”</blockquote>
+    <div class="listing">
+     <div class="byline"><span id="writer">GPT-6 Astra</span><a id="source" href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/walk/gpt-6-astra_07/code.py#L204">code.py · L204 ↗</a></div>
+     <code id="statement" aria-live="off"></code>
+    </div>
+   </div>
    <a id="prompt" href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/walking_turn1.txt">Full prompt ↗</a>
   </div>
   <div class="program">
-   <div class="step">LLM-written circuit</div>
+   <div class="step">Neural circuit</div>
    <div class="picture"><canvas id="circuit" role="img" aria-label="Schematic of the circuit that controls walking"></canvas></div>
-   <a id="source" href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/walk/gpt-6-astra_07/code.py">Wiring code ↗</a>
+   <div class="paths" role="group" aria-label="Inspect a wiring step"><button data-side="prev" aria-label="Previous wiring step">‹</button><output id="path" aria-live="off"></output><button data-side="next" aria-label="Next wiring step">›</button></div>
   </div>
   <div class="behavior">
    <div class="step">Behavior</div>
    <div class="picture">
-    <video id="gait" muted playsinline preload="auto" poster="assets/gait.jpg" aria-label="Recorded simulation of a six-legged fly walking, pausing as a threat approaches, then walking again."><source src="assets/gait.mp4" type="video/mp4"></video>
-    <canvas id="behavior" hidden role="img" aria-label="Task behavior"></canvas>
+    <canvas id="behavior" role="img" aria-label="Task behavior"></canvas>
    </div>
    <output id="action" aria-live="off">Walking</output>
   </div>
  </figure>
  <div class="footline">
-  <span id="kind">Circuit schematic · Recorded simulation</span>
+  <span id="kind">Code excerpts · Schematic replay</span>
   <button id="variant">Compare walks ↗</button>
  </div>
  <noscript>This page needs JavaScript to run the simulations. <a href="assets/teaser.mp4">Watch the illustrated overview</a> or <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/results">browse the recorded scores</a>.</noscript>
- <dialog id="comparison" aria-label="Original and edited walkers"><button class="dismiss" id="hideComparison">Close ×</button><video id="both" class="film" controls loop playsinline preload="none" poster="assets/pause.jpg" aria-label="Two fly walks with the same threat. The original fly pauses, the edited fly keeps going."><source src="assets/pause.mp4" type="video/mp4"></video><p class="caption">Both runs use the same inputs. The red threat is illustrated. <a href="assets/walker.mp4">Watch the full recording ↗</a></p></dialog>
+ <dialog id="comparison" aria-labelledby="compareTitle">
+  <button class="dismiss" id="hideComparison">Close ×</button>
+  <h3 id="compareTitle">What happens without the pause pathway?</h3>
+  <canvas id="lanes" role="img" aria-label="Both walkers encounter the same threat. The original pauses, while the edited walker continues."></canvas>
+  <div class="transport">
+   <button id="comparePlay">Pause</button>
+   <button id="compareReplay">↻ Replay</button>
+   <input type="range" id="compareTime" min="0" max="7.2" step=".01" value="0" aria-label="Time in walking comparison">
+  </div>
+  <p class="caption">Both flies receive the same inputs. The animation shows their progress in two recorded simulations.</p>
+ </dialog>
  <dialog id="movie" aria-label="Overview of Neural Space Programming"><button class="dismiss" id="hideFilm">Close ×</button><video id="teaser" class="film" controls playsinline preload="none" poster="assets/teaser.jpg" aria-label="Illustrated overview of the three tasks and four operations"><source src="assets/teaser.mp4" type="video/mp4"></video></dialog>
 </section>
 
@@ -176,6 +191,6 @@ wire(second, first, 1.0)</code></pre>
 </main>
 <footer class="wrap">The fly body comes from <a href="https://github.com/NeLy-EPFL/flygym">FlyGym</a>, and the neuron names from <a href="https://openworm.org">OpenWorm</a>.</footer>
 <script src="sim.js"></script>
-<script src="site.js?v=3"></script>
+<script src="site.js?v=4"></script>
 </body>
 </html>
