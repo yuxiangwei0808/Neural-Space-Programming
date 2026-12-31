@@ -4,35 +4,10 @@ const {HOLD, END, HEAD, radiusAt} = NSP, FRAMES = 1280, FONT = "Inter, system-ui
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- results ---------- */
-const RESULTS = [
-  ["Odor learning", [["NSP, GPT", "gpt", 89.0, "14 of 16", "none"], ["NSP, Gemini", "gem", 100, "16 of 16", "none"], ["Trained network", "base", 42.4, "0 of 16", "34.6M"]]],
-  ["2D navigation", [["NSP, GPT", "gpt", 97.3, "19 of 30", "1,013"], ["NSP, Gemini", "gem", 97.0, "6 of 10", "600"], ["Trained network", "base", 0, "0 of 30", "1.4M"]]],
-  ["Six-legged walking", [["NSP, GPT", "gpt", 75.3, "8 of 20", "624"], ["NSP, Gemini", "gem", 30.0, "2 of 10", "680"], ["Trained network", "base", 11.0, "0 of 15", "468M control steps"]]]];
-$("table").append(el("tr", {}, ...["Task", "Network", "Task accuracy", "Passed every test", "Simulations used to build it"].map(t => el("th", {textContent: t}))));
-for (const [task, rows] of RESULTS) {
-  const bars = el("div");
-  for (const [who, cls, acc, full, sims] of rows) {
-    const bar = el("i", {className: cls}); bar.style.width = `calc((100% - 62px) * ${acc / 100})`;
-    bars.append(el("div", {className: "bar", tabIndex: 0}, bar, el("span", {textContent: acc.toFixed(1) + "%"}),
-      el("span", {className: "tip"}, who, el("br"), `Passed every test: ${full}`, el("br"), `Simulations per network: ${sims}`)));
-    $("table").append(el("tr", {}, ...[task, who, acc.toFixed(1) + "%", full, sims].map(t => el("td", {textContent: t}))));
-  }
-  $("bars").append(el("div", {className: "group"}, el("h4", {textContent: task}), bars));
-}
-for (const b of document.querySelectorAll(".copy")) b.onclick = async () => {
-  await navigator.clipboard.writeText(b.nextElementSibling.textContent); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400);
-};
-for (const v of document.querySelectorAll("video")) {
-  if (calm) { v.removeAttribute("autoplay"); v.pause(); continue; }
-  if ("auto" in v.dataset) new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause(), {threshold: .35}).observe(v);
-}
-
-/* ---------- drawing helpers ---------- */
 function canvas(id, draw) {
   const c = $(id), g = c.getContext("2d"), o = {w: 0, h: 0, g};
   new ResizeObserver(() => {
-    const r = devicePixelRatio || 1; o.w = c.clientWidth; o.h = c.clientHeight; c.width = o.w * r; c.height = o.h * r; g.setTransform(r, 0, 0, r, 0, 0);
+    const r = Math.min(devicePixelRatio || 1, 2); o.w = c.clientWidth; o.h = c.clientHeight; c.width = o.w * r; c.height = o.h * r; g.setTransform(r, 0, 0, r, 0, 0);
     o.cache = null; draw(o);
   }).observe(c);
   return o;
@@ -104,7 +79,8 @@ function drawNetwork(o, L, value, marks = {}) {
     if (ring.has(+id)) { g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.strokeStyle = EDIT; g.lineWidth = 2; g.stroke(); }
   }
   for (const [a, b] of marks.cut || []) {
-    const p = at[a], q = at[b], x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
+    const p = at[a], q = at[b]; if (!p || !q) continue;
+    const x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2;
     g.beginPath(); curve(g, p, q); g.strokeStyle = EDIT; g.lineWidth = 2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]);
     line(g, [[x - 5, y - 5], [x + 5, y + 5]], EDIT, 3); line(g, [[x - 5, y + 5], [x + 5, y - 5]], EDIT, 3);
   }
@@ -113,14 +89,10 @@ function drawNetwork(o, L, value, marks = {}) {
 
 /* ---------- the demo ---------- */
 const TABS = {
-  run: {story: () => `A cue names the high or the low target for two seconds. After 20 more seconds the navigator is released, and it has to find that target from memory. Touch it along the way.`,
-    a: "base", names: ["Navigator"], cue: "high", touches: []},
-  cut: {story: D => `From the weights alone, a language model picked out the synapse behind one reflex, ${D.names[D.cut[0][0]]} → ${D.names[D.cut[0][1]]}. We cut it. The navigator no longer backs away from a front touch, and it still reaches its target.`,
-    zoom: 3.2, speed: true, a: "base", b: "cut", names: ["Original", "Synapse cut"], cue: "high", touches: [[27, "anterior", 1, .5]]},
-  rule: {story: () => `This navigator switched targets at any new cue. A language model adjusted two cue neurons and left all 349 connections alone. Now it ignores a brief cue and still follows a long one.`,
-    a: "rule_before", b: "rule_after", names: ["Original", "With the new rule"], cue: "high", touches: [], second: "brief"},
-  reuse: {story: () => `We took the memory out of this navigator and put in one from a different network, with no retraining. Without a memory, it goes to the high target whatever the cue says.`,
-    a: "removed", b: "from", names: ["Memory removed", "Memory transplanted"], cue: "low", touches: [], donor: "gemini-4-neon_09"}};
+  run: {a: "base", names: ["Navigator"], cue: "high", touches: []},
+  cut: {zoom: 3.2, speed: true, a: "base", b: "cut", names: ["Original", "Synapse cut"], cue: "high", touches: [[27, "anterior", 1, .5]]},
+  rule: {a: "rule_before", b: "rule_after", names: ["Original", "With the new rule"], cue: "high", touches: [], second: "brief"},
+  reuse: {a: "removed", b: "from", names: ["Memory removed", "Memory transplanted"], cue: "low", touches: [], donor: "gemini-4-neon_09"}};
 const nice = d => d.replace(/^gemini-4-neon_0?/, "Gemini 4 Neon, network ").replace(/^gpt-6-astra_0?/, "GPT-6 Astra, network ").replace(/^gpt-6.1-sol_0?/, "GPT-6.1 Sol, network ");
 const S = {tab: "run", t: 0, playing: !calm, seen: false, runs: [], key: 0, angle: 2.28, turn: 2.23, seed: 30, extra: []};
 let D, worker, layouts = {}, last = 0;
@@ -139,7 +111,8 @@ function received({data: m}) {
   if (m.key !== S.key) return;
   S.pending[m.slot] = Object.assign(m.run, {body: body(m.run)});
   if (S.pending.filter(Boolean).length < slots().length) return;
-  S.runs = S.pending; S.shown = slots(); if (S.restart) S.t = calm ? END - .1 : 0;
+  S.runs = S.pending; S.shown = slots(); if (S.restart) S.t = pendingStart ?? (calm ? END - .1 : 0);
+  if (pendingStart!==null) { S.playing=false; pendingStart=null; }
   render();
 }
 // The body follows the nose as a chain of points at fixed distances.
@@ -227,7 +200,7 @@ function render() {
 }
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
-  if (S.playing && S.seen && S.runs.length && S.t < END - .06) { S.t = Math.min(END - .05, S.t + dt * (S.t < HOLD ? 5.5 : touches().some(([a]) => S.t > a - .6 && S.t < a + 2) ? .9 : 3.6)); render(); }
+  if (S.playing && S.seen && S.runs===S.pending && S.runs.length && S.t < END - .06) { S.t = Math.min(END - .05, S.t + dt * (S.t < HOLD ? 5.5 : touches().some(([a]) => S.t > a - .6 && S.t < a + 2) ? .9 : 3.6)); render(); }
   requestAnimationFrame(tick);
 }
 function choice(label, options, get, set) {
@@ -237,8 +210,8 @@ function choice(label, options, get, set) {
 }
 function open(tab) {
   S.tab = tab; S.extra = []; const T = TABS[tab], C = $("controls"); C.replaceChildren();
-  for (const b of document.querySelectorAll("[data-tab]")) { b.setAttribute("aria-selected", b.dataset.tab === tab); b.tabIndex = b.dataset.tab === tab ? 0 : -1; }
-  $("story").textContent = T.story(D);
+  for (const b of document.querySelectorAll("[data-tab]")) { b.setAttribute("aria-pressed", b.dataset.tab === tab); }
+  showExplanation(tab);
   C.append(choice(T.second ? "First cue" : "Cue", [["high", "High"], ["low", "Low"]], () => T.cue, v => T.cue = v));
   if (T.second) C.append(choice("New cue while waiting", [["brief", "Brief, 0.3 s"], ["long", "Long, 3 s"]], () => T.second, v => T.second = v));
   if (T.donor) { const s = el("select", {}, ...D.donors.map(d => el("option", {value: d, textContent: nice(d), selected: d === T.donor}))); s.onchange = () => { T.donor = s.value; open(tab); $("controls").querySelector("select").focus(); }; C.append(el("label", {}, "Memory from", s)); }
@@ -252,18 +225,562 @@ function open(tab) {
   $("graphkey").replaceChildren(el("span", {textContent: "Darker neurons are more active. Blue lines excite, red lines inhibit."}), el("span", {}, tab === "cut" ? "" : mark, {run: "Memory", cut: "", rule: "Adjusted neurons", reuse: "Transplanted memory"}[tab]));
   S.playing = !calm; simulate();
 }
-Promise.all([fetch("nets.json").then(r => r.json())]).then(([d]) => {
-  D = d; worker = new Worker("worker.js"); worker.onmessage = received; worker.postMessage({data: D});
-  arena = canvas("arena", drawArena); trace = canvas("trace", drawTrace); graph = canvas("graph", drawGraph);
-  const L = layouts.base = layout(D.nets.base, D); canvas("still", o => drawNetwork(o, L, null, {labels: false}));
-  const tabs = [...document.querySelectorAll("[data-tab]")];
-  tabs.forEach((b, i) => { b.onclick = () => open(b.dataset.tab); b.onkeydown = e => { const k = {ArrowRight: 1, ArrowLeft: -1}[e.key]; if (k) { const n = tabs[(i + k + tabs.length) % tabs.length]; n.focus(); n.click(); } }; });
-  $("play").onclick = () => { if (S.t >= END - .06) { S.t = 0; S.playing = true; } else S.playing = !S.playing; render(); };
-  $("again").onclick = () => { S.angle = Math.random() * 6.283; S.turn = (Math.random() - .5) * 6; S.seed = 1 + Math.floor(Math.random() * 1e6); S.extra = []; S.playing = !calm; simulate(); };
-  $("seek").oninput = e => { S.t = Math.min(END - .05, +e.target.value); S.playing = false; render(); };
-  new IntersectionObserver(([e]) => S.seen = e.isIntersecting, {threshold: .25}).observe($("demo"));
-  const [tab, at] = location.hash.replace("#try-", "").split("@");
-  open(TABS[tab] ? tab : "run"); if (TABS[tab]) $("try").scrollIntoView(); if (at) { const w = setInterval(() => { if (S.runs.length) { clearInterval(w); S.t = +at; S.playing = false; render(); } }, 50); }
+
+
+/* The intro is a short window into two simulated trials. Noise and stimuli are identical. */
+const H = {cut:false, t:calm ? 27.52 : 24.7, full:false, playing:!calm, wide:false, visible:true};
+const trials = {};
+let reflex, swimmer, assembly, smell, map, styleTime = 0;
+const limit = t => Math.max(0, Math.min(1, t));
+const ease = t => limit(t)**2 * (3 - 2*limit(t));
+const blend = (a,b,t) => a+(b-a)*t;
+const atFrame = t => Math.max(0,Math.min(1279,Math.round(t*20)));
+const stateAt = (key,t,id) => {
+  const run = trials[key], idx=layouts[key].index[id];
+  return run.s[atFrame(t)*run.n+idx] || 0;
+};
+function disk(g,x,y,r,color,edge,width=1) {
+  g.beginPath(); g.arc(x,y,r,0,2*Math.PI);
+  if (color) {g.fillStyle=color; g.fill();}
+  if (edge) {g.strokeStyle=edge;g.lineWidth=width;g.stroke();}
+}
+function label(g,msg,x,y,color=INK,size=14,align="center",weight=500) {
+  g.font=weight+" "+size+"px "+FONT; g.textAlign=align; g.textBaseline="middle";
+  g.fillStyle=color; g.fillText(msg,x,y);
+}
+function cell(g,x,y,r,v,palette=ORIG) {
+  disk(g,x,y,r*(1.45+.31*v),palette+"1b");
+  disk(g,x,y,r,mix("#e9f1f7",palette,.18+.8*v),palette,1.7);
+  disk(g,x,y,r*.42,mix(palette,"#ffffff",v*.84));
+}
+function arrow(g,x,y,color,k=1){
+  g.fillStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(x-10*k,y-4.5*k);g.lineTo(x-10*k,y+4.5*k);g.fill();
+}
+function paintReflex(o){
+  if(!o.w || !trials.cut) return;
+  const {w,h,g}=o, key=H.cut?"cut":"base";
+  g.clearRect(0,0,w,h);
+  const active=id=>stateAt(key,H.t,id);
+  if(H.full){
+    drawNetwork(o,layouts[key],active,H.cut?{cut:D.cut}:{ring:D.cut[0]});
+    return;
+  }
+  const y=h*.48, x=w*.345, b=w-x, k=Math.min(w/495,h/180,1.22), p=w*.13;
+  const r=17*k, tint="#7494b3", red="#c44531";
+  const font=Math.min(14,Math.max(12,w/36));
+  g.lineCap="round";
+  for(let j=0;j<3;j++){
+    const pos=y+(j-1)*h*.265, id=D.groups.ant_touch[j];
+    for(const side of [0,1]){
+      g.beginPath();curve(g,...(side?[[b,y],[w-p,pos]]:[[p,pos],[x,y]]));
+      g.strokeStyle=side?"#91a9bb":tint;g.lineWidth=1.65;g.stroke();
+    }
+    cell(g,p,pos,7.8*k,active(id));
+    cell(g,w-p,pos,7.8*k,active(36),EDIT);
+  }
+  label(g,"Touch",p,y+h*.4,INK,font);
+  label(g,"Reverse",w-p,y+h*.4,INK,font);
+  line(g,[[x,y],[w/2-(H.cut?15:0),y]],red,3.3);
+  line(g,[[w/2+(H.cut?15:0),y],[b-r-6,y]],red,3.3);
+  arrow(g,b-r-3,y,red,1.3);
+  if(H.cut){
+    for(const p of [-4,4])line(g,[[w/2+p-4,y+9],[w/2+p+4,y-9]],red,2.6);
+  }else{
+    const animated=H.playing&&!calm;
+    disk(g,w/2,y,13+(animated?2*Math.cos(5*H.t):0),"#c4453122");
+    disk(g,w/2,y,5.8,red,"#fff",1.8);
+  }
+  line(g,[[w/2, y-17],[w/2,y-36*k]],red,1.1);
+  label(g,H.cut?"Cut":"Synapse",w/2,y-50*k,red,font, "center",600);
+  for(const [X,id] of [[x,34],[b,36]]){
+    cell(g,X,y,r,active(id));
+    label(g,D.names[id],X,y+42*k,INK,font,"center",600);
+  }
+}
+// A close-up in a fixed frame aligned to the navigator's heading at contact.
+function paintSwim(o){
+  if(!o.w||!trials.cut)return;
+  const {w,h,g}=o, t=H.t, f=atFrame(t), base=trials.base;
+  const zoom=H.wide?1:0, contact=atFrame(27);
+  const a=base.th[contact], c=Math.cos(a), s=Math.sin(a);
+  const centre=base.body.B, pivot=contact*base.body.N*2;
+  const x0=centre[pivot], y0=centre[pivot+1];
+  const k= Math.min(w*.252,h*.43);
+  const mapScale=Math.min(h/18,w/24);
+  const mapXY=(x,y)=>[w/2+mapScale*x,h*.51-mapScale*y];
+  const focusXY=(x,y)=>[w*.54+k*(c*(x-x0)+s*(y-y0)),h*.515-k*(-s*(x-x0)+c*(y-y0))];
+  const pos=zoom?mapXY:focusXY;
+  const [cx,cy]=pos(0,0), scale=zoom?mapScale:k;
+  const grad=g.createRadialGradient(cx,cy,0,cx,cy,scale*11);
+  for (const [f,col] of [[0,"#70c6b6"],[.28,"#9bd8c7"],[.45,"#c9e8dd"],[.6,"#dfefea"],[1,"#e5edf3"]])grad.addColorStop(f,col);
+  g.fillStyle=grad;g.fillRect(0,0,w,h);
+  for(let i=1;i<29;i++){
+    disk(g,cx,cy,scale*i*(zoom?.55:.31),null,i%5===0?"#70a69b55":"#ffffff95",1.05);
+  }
+  if(zoom){
+    disk(g,cx,cy,radiusAt(.8)*scale,null,"#286658",1.6);
+    label(g,"Target",cx,cy,"#144736",12);
+  }
+  const bodyPoint=(run,j,i=0)=>{
+    const idx=2*(j*run.body.N+i);
+    const [x,y]=pos(run.body.B[idx],run.body.B[idx+1]);
+    const offset=!zoom&&H.cut?(run===base?-1:1)*Math.min(30,h*.099):0;
+    return [x,y+offset];
+  };
+  const crossed=t>=27 && t<28.95;
+  const delta=t-27;
+  const list=H.cut?[base,trials.cut]:[base];
+  if(!zoom){
+    const [px,py]=focusXY(x0,y0);
+    const v=limit((t-26.9)*6)*limit((29-t)*1.5);
+    g.save();
+    g.globalAlpha=.4+.55*v;
+    line(g,[[px,py+(H.cut?29:-13)],[px,py-(H.cut?54:37)]],RED,1.2,[2,3]);
+    label(g,"Touch",px,py-(H.cut?65:48),RED,13,"center",600);
+    g.restore();
+    if(crossed){
+      for(let i=0;i<2;i++){
+        let m=(delta*1.15+i*.5)%1;
+        g.globalAlpha=1-m;
+        disk(g,px,py,10+40*m,"#db563319",RED,1.4);
+      }
+      g.globalAlpha=1;
+    }
+    disk(g,px,py,5.5,"#ca4732","#fff",1.6);
+  }
+  list.forEach((run,i)=>{
+    const col=i?"#037563":"#234e85";
+    const path=[];
+    for(let j=H.wide?440:495;j<=f;j+=2)path.push(bodyPoint(run,j));
+    if(path.length>1)line(g,path,col,zoom?1.7:2.3,zoom?[]:[5,5]);
+  });
+  list.forEach((run,i)=>{
+    const col=i?"#037563":"#234e85";
+    // The close-up follows the measured nose and heading. The taper and body wave are illustrative.
+    const pts=[];
+    if(zoom){
+      for(let n=0;n<run.body.N;n++)pts.push(bodyPoint(run,f,n));
+    }else{
+      const start=Math.floor(t*20), sub=t*20-start;
+      const p=bodyPoint(run,start), q=bodyPoint(run,start+1);
+      const angle=blend(run.th[start],run.th[start+1],sub)-a;
+      let x=blend(p[0],q[0],sub), y=blend(p[1],q[1],sub);
+      pts.push([x,y]);
+      for(let j=0;j<55;j++){
+        const u=j/55;
+        const lag=Math.round(u*13);
+        const past=blend(run.th[start-lag],run.th[start-lag+1],sub)-a;
+        const theta=blend(angle,past,u)+run.phi[f]*Math.exp(-u*6)
+          +(.28+.31*u)*Math.sin(t*4.1-u*8.5);
+        x-=Math.cos(theta)*k*.021;
+        y+=Math.sin(theta)*k*.021;
+        pts.push([x,y]);
+      }
+    }
+    const z=zoom?.48:Math.min(1.25, w/470);
+    const width=z*9;
+    // Interpolate between simulated body positions to draw the tapered centerline.
+    g.lineCap="round";g.lineJoin="round";
+    for(const pad of [2.4,0]){
+      for(let j=pts.length-2;j>=0;j--){
+        line(g,[pts[j],pts[j+1]],pad?"#ffffff":col,2*pad+width*(.32+1.55*Math.sin(Math.PI*(.32+.68*j/(pts.length-1)))));
+      }
+      disk(g,...pts[0],width*1.03+pad,pad?"#ffffff":col);
+    }
+    const [x,y]=pts[0],angle=Math.atan2(y-pts[1][1],x-pts[1][0]);
+    g.save();g.translate(x,y);g.rotate(angle);
+    for(const sign of [-1,1])disk(g,2*z,sign*width*.39,1.55*z,"white");
+    g.restore();
+  });
+  $("time").textContent=t.toFixed(1)+" s";
+  const during=t>27.12 && t<29.8;
+  const message=zoom?(t>55?(H.cut?"Both find the remembered target.":"The navigator finds the remembered target."):"Following the remembered cue…"):
+    during?(H.cut?"Original reverses. Edited navigator keeps going.":"The navigator backs away."):
+    H.cut?"Same touch, one connection removed.":"Watch the front touch at 27 s.";
+  if($("outcome").textContent!==message)$("outcome").textContent=message;
+}
+function drawFirst(){
+  if (!trials.cut) return;
+  paintReflex(reflex);paintSwim(swimmer);
+  $("scrub").value=H.t;
+  $("motion").textContent=H.playing?"Pause":"Play";
+  $("motion").setAttribute("aria-label",H.playing?"Pause simulation":"Play simulation");
+}
+function go(wide, t, playing=true){
+  H.wide=wide;H.t=t;H.playing=playing;
+  $("scrub").min=wide?22:24.7;$("scrub").max=wide?63.95:28.9;
+  $("follow").textContent=wide?"Return to touch ↩":"Follow to target →";
+  drawFirst();
+}
+function setupFirst(){
+  reflex=canvas("reflex",paintReflex);swimmer=canvas("swim",paintSwim);
+  $("wire").onclick=$("cut").onclick=()=>{
+    if(!trials.cut)return;
+    H.cut=!H.cut;
+    const caption=H.cut?"Restore synapse":"Cut synapse";
+    $("wire").setAttribute("aria-label",caption+" between AS5 and AS7");
+    $("cut").querySelector("span").textContent=caption;
+    $("cut").setAttribute("aria-pressed",H.cut);
+    document.querySelector(".swim").classList.toggle("paired",H.cut);
+    go(false,calm?27.62:26.02,!calm);
+  };
+  $("expand").onclick=()=>{
+    H.full=!H.full;
+    $("diagramName").textContent=H.full?"196 neurons":"Reflex schematic";
+    $("expand").textContent=H.full?"Show reflex ↙":"Full circuit ↗";
+    $("expand").setAttribute("aria-pressed",H.full);
+    $("wire").hidden=H.full;
+    $("neuron").textContent=H.full?"Point to a neuron to see its name and activity.":"";
+    drawFirst();
+  };
+  $("reflex").onpointermove=e=>{
+    if(!H.full||!trials.cut)return;
+    const key=H.cut?"cut":"base",at=place(layouts[key],reflex);
+    let best=18,id=null;
+    for(const [i,[x,y]] of Object.entries(at)){
+      const r=Math.hypot(e.offsetX-x,e.offsetY-y);
+      if(r<best){best=r;id=i;}
+    }
+    $("neuron").textContent=id?D.names[id]+" · activity "+stateAt(key,H.t,id).toFixed(2):"Point to a neuron to see its name and activity.";
+  };
+  $("motion").onclick=()=>go(H.wide,H.t>=+($("scrub").max)-.02?+$("scrub").min:H.t,!H.playing);
+  $("restart").onclick=()=>go(H.wide,H.wide?22:24.7);
+  $("scrub").oninput=e=>go(H.wide,+e.target.value,false);
+  $("follow").onclick=()=>go(!H.wide,H.wide?25:27.1);
+}
+
+
+/* The method diagram grows with the scroll, using the navigator's real memory cells. */
+let progress=0;
+function buildDiagram(o){
+  if(!o.w||!trials.base)return;
+  const {w,h,g}=o,z=Math.min(1,w/530,h/315);
+  const step=progress;
+  const layout0=layouts.base, locations=place(layout0,o);
+  const t=step<1.36?1.6:blend(2,31,limit((step-1.36)/.64));
+  const shown=ease((step-1.04)/.96), loop=ease((step-.04)/.83);
+  const grow=ease((step-1.05)/.64);
+  const val=id=>stateAt("base",t,id);
+  g.clearRect(0,0,w,h);
+  if (grow>0){
+    g.globalAlpha=grow;
+    drawNetwork(o,layout0,val,{labels:false,ring:D.memory});
+    g.globalAlpha=1;
+    g.fillStyle="rgba(240,244,243,"+(1-shown)+")";
+    g.fillRect(0,0,w,h);
+  }
+  const py=h*.5;
+  if(shown<1){
+    g.save();g.globalAlpha=1-shown;
+    const a=w*.21,b=w*.55;
+    label(g,"“Remember the high target.”",w*.5,h*.17,INK,Math.max(15,20*z));
+    for(const dy of [-1,1]){
+      const y=py+dy*45*z;
+      g.beginPath();curve(g,[a,py],[b,y]);g.strokeStyle="#607e99";g.lineWidth=2;g.stroke();arrow(g,b-16*z,y,"#607e99",z);
+      if(loop>0){
+        g.lineWidth=2.5;g.strokeStyle=EDIT;
+        g.beginPath();g.moveTo(b,y);g.bezierCurveTo(b+dy*52*z,y,b+dy*52*z,py-dy*45*z,b,py-dy*45*z);g.stroke();
+        disk(g,b+dy*39*z,py,4.5*z,EDIT);
+      }
+      cell(g,b,y,z*(12+5*loop),loop*.96,EDIT);
+      label(g,D.names[D.memory[dy<0?0:1]],b+61*z,y,INK,12);
+    }
+    cell(g,a,py,16*z,1);label(g,"Cue",a,py+43*z,INK,13);
+    label(g,"Memory",b,py+92*z,EDIT,13);
+    g.restore();
+  }
+  const labelText=step<.55?"A brief cue identifies the target.":step<1.6?"The two neurons keep each other active.":"196 neurons · 278 synapses · 6 gap junctions";
+  if($("buildLabel").textContent!==labelText)$("buildLabel").textContent=labelText;
+}
+const Q={playing:!calm, reward:0, age:0, high:true,t:22,visible:false};
+function drawOdor({w,h,g}){
+  if(!w)return;
+  g.clearRect(0,0,w,h);
+  for(let i=0;i<2;i++){
+    const x=w*(i?.72:.28),y=h*.5,k=w/325;
+    const col=i?"#754f99":"#b36410",fill=i?"#e3d4ec":"#ffdfab";
+    g.save();g.translate(x,y);g.scale(k,k);
+    for(let j=0;j<12;j++){
+      const p=(j/12+Q.age*.47)%1;
+      g.globalAlpha=Math.sin(p*Math.PI)*.86;
+      const sx=Math.cos(j*2.4+Q.age)*p*33;
+      if (!i)disk(g,sx,-48-p*83,3+j%3,col);
+      else{g.save();g.translate(sx,-48-p*83);g.rotate(.785);g.fillStyle=col;g.fillRect(-3,-3,6,6);g.restore();}
+    }
+    g.globalAlpha=1;
+    const path=new Path2D("M-15 -38 L-15 -20 Q-15 -17 -27 -11 Q-36 -8 -36 2 V35 Q-36 45 -26 45 H26 Q36 45 36 35 V2 Q36 -8 27 -11 Q15 -17 15 -20 V-38 Z");
+    g.fillStyle="#fff";g.fill(path);g.strokeStyle=INK;g.lineWidth=2;g.stroke(path);
+    g.fillStyle=fill;g.fill(new Path2D("M-32 4 q15 -5 32 0 t32 0 V34 Q32 41 24 41 H-24 Q-32 41 -32 34Z"));
+    g.fillStyle="#fff";g.fillRect(-20,-42,40,8);g.strokeRect(-20,-42,40,8);
+    label(g,"AB"[i],0,23,col,24,"center",600);
+    if(i===Q.reward){
+      disk(g,0,73,13,EDIT);
+      if(Q.age<1.4){line(g,[[-7,73],[7,73]],"#fff",2);line(g,[[0,66],[0,80]],"#fff",2);}
+      else line(g,[[-7,72],[-2,77],[7,68]],"#fff",2.6);
+    }
+    g.restore();
+  }
+  const msg=(Q.age<1.4?"Rewarding ":"Chose ")+"AB"[Q.reward];
+  if($("choice").textContent!==msg)$("choice").textContent=msg;
+}
+function drawMap({w,h,g}){
+  const q=trials[Q.high?"high":"low"];if(!w||!q)return;
+  const k=w/20.8, f=atFrame(Q.t), center=w/2;
+  const grad=g.createRadialGradient(center,center,0,center,center,w*.64);
+  grad.addColorStop(0,"#91cfb8");grad.addColorStop(1,"#eaf3f8");g.fillStyle=grad;g.fillRect(0,0,w,h);
+  for(let i=1;i<20;i++)disk(g,center,center,k*.8*i,null,"#ffffff8c");
+  for(const [c,on,name] of [[.8,Q.high,"High"],[.2,!Q.high,"Low"]]){
+    const r=radiusAt(c)*k;
+    if(!on)g.setLineDash([3,5]);
+    disk(g,center,center,r,null,on?"#144d44":"#819699",on?2:1);
+    g.setLineDash([]);label(g,name,center,center+r-17,on?"#154f4a":"#435869",13);
+  }
+  const pos=(i,j=0)=>[center+k*q.body.B[2*(i*q.body.N+j)],center-k*q.body.B[2*(i*q.body.N+j)+1]];
+  const path=[];
+  for(let i=440;i<=f;i+=2)path.push(pos(i));
+  if(path.length>1)line(g,path,ORIG,2.3,[4,3]);
+  const pts=Array.from({length:12},(_,j)=>pos(f,j));
+  g.lineCap="round";g.lineJoin="round";
+  line(g,pts,"white",12);line(g,pts,ORIG,8);
+  disk(g,...pts[0],6,ORIG,"white",1.6);
+}
+function playFly(){
+  if(Q.playing&&Q.visible&&!document.querySelector("dialog[open]"))$("walk").play().catch(()=>{});
+  else $("walk").pause();
+  $("allPlay").textContent=Q.playing?"Pause motion":"Play motion";
+}
+function setupTasks(){
+  assembly=canvas("assembly",buildDiagram);
+  smell=canvas("smell",drawOdor);map=canvas("map",drawMap);
+  $("allPlay").onclick=()=>{Q.playing=!Q.playing; playFly();};
+  $("reverse").onclick=()=>{Q.reward=1-Q.reward;Q.age=Q.playing?0:2;drawOdor(smell);};
+  $("changeCue").onclick=()=>{
+    Q.high=!Q.high; Q.t=Q.playing?22:61;
+    $("changeCue").textContent=Q.high?"Cue low target":"Cue high target";
+    drawMap(map);
+  };
+  $("switchFly").onclick=()=>{
+    const after=$("fly").classList.toggle("after");
+    $("switchFly").textContent=after?"Restore pathway":"Cut pause pathway";
+    if($("walk").readyState>0)$("walk").currentTime=0;
+    if(!Q.playing){Q.playing=true;playFly();}
+  };
+  // The final shot is a synchronized split screen. Each half fills the square exactly.
+  for(const [button,dialog,video,close] of [
+    ["film","movie","teaser","hideFilm"], ["fly","comparison","both","hideComparison"]
+  ]){
+    $(button).onclick=()=>{
+      $(dialog).showModal();
+      $("walk").pause();
+      if(video==="both")$(video).currentTime=0;
+      $(video).play().catch(()=>{});
+    };
+    $(dialog).onclose=()=>{$(video).pause();playFly();};
+    $(close).onclick=()=>$(dialog).close();
+  }
+  observe($("tasks"),v=>{Q.visible=v;playFly();});
+}
+
+
+/* Recompute both score views from the public per-network records. */
+const tasks = {
+  odor: ["Odor learning", 0, 0, 34600000],
+  nav: ["Navigation", 1013, 600, 1400000],
+  walk: ["Walking", 624, 680, null]
+};
+const series = {gpt:"NSP · GPT", gemini:"NSP · Gemini", trained:"Trained", trained_gpt:"BPTT · GPT cases", trained_gemini:"BPTT · Gemini cases"};
+const seriesLabel = (domain,key) => key==="trained" ? domain==="walk"?"Trained · PPO":"Trained · BPTT" : series[key];
+const pct = n => (100*n+1e-9).toFixed(1)+"%";
+function inspectRuns(domain, key, runs) {
+  $("scoreTitle").textContent=tasks[domain][0]+" / "+seriesLabel(domain,key);
+  $("scoreBody").replaceChildren(...runs.map(([name,acc,ok])=>el("tr",{},
+    ...[name,pct(acc),ok?"Yes":"No"].map(t=>el("td",{textContent:t})))));
+  $("raw").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/"+(key.startsWith("trained")?"results/baselines/"+domain+".json":"networks/index.csv");
+  $("scores").showModal();
+  $("scores").querySelector(".scroll").scrollTop=0;
+}
+function setupResults(data) {
+  const buttons=[...document.querySelectorAll("[data-metric]")];
+  const definitions={
+    acc:"Mean accuracy on each task’s main test of combined behaviors. Failed builds score zero.",
+    pass:"Networks that passed every behavior, step size and control test, out of all attempts.",
+    sims:"Mean simulations per network before testing, on a logarithmic scale up to 100 million. PPO reports 10 ms control steps, shown separately."
+  };
+  function show(metric){
+    buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.metric===metric));
+    $("definition").textContent=definitions[metric];
+    $("plots").replaceChildren();
+    for(const [domain,group] of Object.entries(data)){
+      const [name,gpt,gem,trained]=tasks[domain];
+      const plot=el("div",{},el("h3",{className:"plotLabel",textContent:name}));
+      for(const [key,runs] of Object.entries(group)){
+        const n=runs.length, passed=runs.filter(r=>r[2]).length;
+        const accuracy=runs.reduce((sum,r)=>sum+r[1],0)/n;
+        const count=key==="gpt"?gpt:key==="gemini"?gem:trained;
+        const size={acc:accuracy,pass:passed/n,sims:Math.log10(1+count)/8}[metric];
+        const value={acc:pct(accuracy),pass:passed+" / "+n,sims:count===null?"468M control steps":count>=1e6?(count/1e6).toFixed(1)+"M":count.toLocaleString("en-US")}[metric];
+        const button=el("button",{className:"bar",onclick:()=>inspectRuns(domain,key,runs)},
+          el("span",{className:"row"},seriesLabel(domain,key),el("b",{textContent:value})));
+        button.setAttribute("aria-label",name+", "+seriesLabel(domain,key)+", "+value+". Open individual scores");
+        if(metric!=="sims"||count!==null){
+          const bar=el("i",{className:key==="gpt"?"gpt":key==="gemini"?"gem":""});
+          bar.style.width=(100*size)+"%";
+          button.append(el("span",{className:"line"},bar));
+        }
+        plot.append(button);
+      }
+      $("plots").append(plot);
+    }
+  }
+  buttons.forEach(b=>b.onclick=()=>show(b.dataset.metric));
+  $("hideScores").onclick=()=>$("scores").close();
+  show("acc");
+}
+
+
+const compact=matchMedia("(max-width:970px), (max-height:610px)");
+const chapters=[...document.querySelectorAll("[data-lab]")];
+const method=[...document.querySelectorAll("#how article")];
+let pendingStart=null;
+function observe(node,fn){
+  new IntersectionObserver(([e])=>fn(e.isIntersecting)).observe(node);
+}
+function showExplanation(tab){
+  const article=chapters.find(a=>a.dataset.lab===tab);
+  chapters.forEach(a=>a.classList.toggle("active",a===article));
+  const [heading,body,result,source]=[...article.children].map(n=>n.cloneNode(true));
+  $("explanation").replaceChildren(heading,body,el("details",{},el("summary",{textContent:"See the finding"}),result,source));
+}
+function onScroll(){
+  const point=innerHeight*(innerWidth<=780?.66:.48);
+  const [a,b,c]=method.map(node=>node.getBoundingClientRect().top+node.offsetHeight*.32);
+  const value=limit((point-a)/(b-a))+limit((point-b)/(c-b));
+  if(value!==progress){
+    progress=value;
+    buildDiagram(assembly);
+  }
+  if(compact.matches)return;
+  const bounds=$("demo").parentElement.getBoundingClientRect();
+  if(bounds.top>innerHeight*.65 || bounds.bottom<innerHeight*.25)return;
+  const article=chapters.filter(n=>n.getBoundingClientRect().top<=point).at(-1)||chapters[0];
+  if(S.tab!==article.dataset.lab)open(article.dataset.lab);
+}
+function navigate(tab,at=null){
+  pendingStart=at;
+  open(tab);
+  const target=compact.matches?$("demo"):chapters.find(a=>a.dataset.lab===tab);
+  target.scrollIntoView({block:"start",behavior:"instant"});
+}
+function deepLink(){
+  const m=location.hash.match(/^#try-(run|cut|rule|reuse)(?:@(\d+(?:\.\d+)?))?$/);
+  if(!m)return false;
+  navigate(m[1],m[2]?Math.min(END-.05,+m[2]):null);
+  return true;
+}
+function animate(now){
+  const dt=Math.min(.08,(now-styleTime)/1000);
+  styleTime=now;
+  if(H.playing && H.visible && trials.cut){
+    H.t+=dt*(H.wide?4.5:H.t>26.85&&H.t<28.1?.53:1.1);
+    if(H.wide && H.t>=END-.05){H.t=END-.05; H.playing=false;}
+    else if(!H.wide && H.t>=28.9)H.t=24.7;
+    drawFirst();
+  }
+  if(Q.visible&&Q.playing){
+    Q.age+=dt; Q.t+=dt*4;
+    if(Q.t>=END-.05)Q.t=22;
+    drawOdor(smell);
+    drawMap(map);
+  }
+  requestAnimationFrame(animate);
+}
+function setupLab(){
+  arena=canvas("arena",drawArena);
+  trace=canvas("trace",drawTrace);
+  graph=canvas("graph",drawGraph);
+  const tabs=[...document.querySelectorAll("[data-tab]")];
+  tabs.forEach((b,i)=>{
+    b.onclick=()=>navigate(b.dataset.tab);
+    b.onkeydown=e=>{
+      const k={ArrowRight:1,ArrowLeft:-1}[e.key];
+      if(!k)return;
+      e.preventDefault();
+      const n=tabs[(i+k+tabs.length)%tabs.length];
+      n.focus();n.click();
+    };
+  });
+  $("play").onclick=()=>{
+    if(S.t>=END-.06){S.t=0; S.playing=true;}
+    else S.playing=!S.playing;
+    render();
+  };
+  $("again").onclick=()=>{
+    S.angle=Math.random()*6.283; S.turn=(Math.random()-.5)*6;
+    S.seed=1+Math.floor(Math.random()*1e6); S.extra=[];
+    S.playing=!calm; simulate();
+  };
+  $("seek").oninput=e=>{S.t=Math.min(END-.05,+e.target.value); S.playing=false; render();};
+  observe($("demo"),v=>S.seen=v);
+  if(!deepLink())open("run");
+  addEventListener("hashchange",deepLink);
+  addEventListener("resize",onScroll);
+  addEventListener("scroll",onScroll,{passive:true});
+  onScroll();
+}
+function reportError(err){
+  console.error(err);
+  $("outcome").textContent="The simulation could not start. Reload to try again.";
+  $("story").hidden=false;
+  $("story").textContent=$("outcome").textContent;
+}
+function start(data){
+  D=data;
+  worker=new Worker("worker.js");
+  worker.onerror=reportError;
+  worker.onmessage=e=>{
+    const m=e.data;
+    if(m.key!=="intro")return received(e);
+    trials[m.slot]=Object.assign(m.run,{body:body(m.run)});
+    if(m.slot==="base")buildDiagram(assembly);
+    if(m.slot==="cut"){$("wire").disabled=$("cut").disabled=false; drawFirst();}
+    if(m.slot==="high"||m.slot==="low")drawMap(map);
+  };
+  worker.postMessage({data:D});
+  for(const key of ["base","cut"]){
+    const L=layouts[key]=layout(D.nets[key],D);
+    L.index=Object.fromEntries(D.nets[key].cells.map((c,i)=>[c[0],i]));
+  }
+  if(calm){Q.age=2;Q.t=61;}
+  setupFirst();
+  setupTasks();
+  observe($("first"),v=>H.visible=v);
+  const direct=location.hash.startsWith("#try");
+  if(direct)setupLab();
+  for(const slot of ["base","cut","high","low"]){
+    const episode={...NSP.start(2.28,2.23),cues:[[0,2,slot==="low"?"low":"high"]],
+      touches:slot==="base"||slot==="cut"?[[27,"anterior",1,.5]]:[]};
+    worker.postMessage({key:"intro",slot,net:slot==="cut"?"cut":"base",episode,seed:30});
+  }
+  if(!direct)setupLab();
   requestAnimationFrame(tick);
-}).catch(() => { $("story").textContent = "The demo could not load. Please reload the page."; });
+  requestAnimationFrame(animate);
+}
+document.querySelector(".institutions").onclick=e=>{
+  const reveal=document.querySelector(".mast").classList.toggle("reveal");
+  e.target.setAttribute("aria-expanded",reveal);
+  e.target.textContent="Affiliations "+(reveal?"−":"+");
+};
+document.querySelector(".copy").onclick=async e=>{
+  const b=e.target;
+  try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent="Copied";}
+  catch{
+    const r=document.createRange(); r.selectNodeContents(b.nextElementSibling);
+    getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Text selected";
+  }
+  setTimeout(()=>b.textContent="Copy",1500);
+};
+fetch("scores.json").then(r=>r.json()).then(setupResults).catch(()=>{
+  $("definition").textContent="Scores could not load. The full results are linked below.";
+});
+fetch("nets.json").then(r=>r.json()).then(start).catch(reportError);
 })();
