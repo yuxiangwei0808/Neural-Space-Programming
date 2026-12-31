@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Print the NSP results of the paper's tables from the recorded scores in results/, without simulating anything.
+"""Summarize NSP and trained baselines from the recorded scores without running simulations.
 
     python scripts/tables.py          # all six tables
     python scripts/tables.py 1        # only Table 1
 
-`scripts/rescore.py` simulates the networks again to check these records. The trained baselines are in baselines/.
+Use scripts/rescore.py to check NSP scores. See baselines/ to train and score the baselines.
 """
 import csv
 import json
@@ -36,12 +36,30 @@ def percent(value):
 
 def table_1():
     """Task accuracy and share of networks that pass every requirement"""
-    yield "Task", "Model", "Task accuracy", "Full pass"
-    rows = list(csv.DictReader(open(ROOT / "networks/index.csv")))
+    yield "Task", "Method", "Task accuracy", "Full pass"
+    with open(ROOT / "networks/index.csv") as f:
+        rows = list(csv.DictReader(f))
+
     for task, title in TASKS.items():
         for model, name in MODELS.items():
             r = [x for x in rows if x["domain"] == task and x["model"].startswith(model)]
-            yield title, name, percent(mean(float(x["task_accuracy"]) for x in r)), share(x["passed"] == "True" for x in r)
+            accuracy = percent(mean(float(x["task_accuracy"]) for x in r))
+            yield title, f"NSP ({name})", accuracy, share(x["passed"] == "True" for x in r)
+
+        record = read(f"results/baselines/{task}.json")
+        runs = record["networks"].values()
+        method = record["method"]
+        if task == "nav":
+            # The same trained networks were scored on two sets of cases.
+            for panel, name in MODELS.items():
+                scores = [run["panels"][panel] for run in runs]
+                yield title, f"{method} ({name} cases)", *baseline_scores(scores)
+        else:
+            yield title, method, *baseline_scores(runs)
+
+
+def baseline_scores(runs):
+    return percent(mean(r["task_accuracy"] for r in runs)), share(r["passed"] for r in runs)
 
 
 def table_2():

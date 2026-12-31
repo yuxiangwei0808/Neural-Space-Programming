@@ -27,7 +27,7 @@ def test_index_matches_results():
 
 @pytest.mark.parametrize("domain, model, passed, total, accuracy", [
     ("odor", "gpt", 14, 16, 89.0), ("odor", "gemini", 16, 16, 100.0), ("nav", "gpt", 19, 30, 97.3),
-    ("nav", "gemini", 6, 10, 97.0), ("walk", "gpt", 8, 20, 75.2), ("walk", "gemini", 2, 10, 30.0)])
+    ("nav", "gemini", 6, 10, 97.0), ("walk", "gpt", 8, 20, 75.3), ("walk", "gemini", 2, 10, 30.0)])
 def test_paper_table(domain, model, passed, total, accuracy):
     rows = [r for r in csv.DictReader(open(NETWORKS / "index.csv"))
             if r["domain"] == domain and r["model"].startswith(model)]
@@ -145,8 +145,12 @@ def tables():
 
 
 @pytest.mark.parametrize("number, rows", [
-    (1, [["89.0%", "87.5% (14/16)"], ["100.0%", "100.0% (16/16)"], ["97.3%", "63.3% (19/30)"], ["97.0%", "60.0% (6/10)"],
-         ["75.3%", "40.0% (8/20)"], ["30.0%", "20.0% (2/10)"]]),
+    (1, [["NSP (GPT)", "89.0%", "87.5% (14/16)"], ["NSP (Gemini)", "100.0%", "100.0% (16/16)"],
+         ["BPTT", "42.4%", "0.0% (0/16)"],
+         ["NSP (GPT)", "97.3%", "63.3% (19/30)"], ["NSP (Gemini)", "97.0%", "60.0% (6/10)"],
+         ["BPTT (GPT cases)", "0.0%", "0.0% (0/30)"], ["BPTT (Gemini cases)", "0.0%", "0.0% (0/30)"],
+         ["NSP (GPT)", "75.3%", "40.0% (8/20)"], ["NSP (Gemini)", "30.0%", "20.0% (2/10)"],
+         ["PPO", "11.0%", "0.0% (0/15)"]]),
     (2, [["98.4%", "50.0%"], ["50.0%", "100.0%"]]),
     (3, [["100.0% (30/30)", "100.0% (30/30)", "96.7% (29/30)"], ["92.0% (46/50)", "88.0% (44/50)", "20.0% (10/50)"],
          ["62.5% (5/8)"] * 3]),
@@ -158,6 +162,32 @@ def tables():
 def test_tables_match_the_paper(number, rows):
     _, *mine = getattr(tables(), f"table_{number}")()
     assert [list(r)[-len(want):] for r, want in zip(mine, rows)] == rows and len(mine) == len(rows)
+
+
+def test_baseline_records():
+    odor = read(RESULTS / "baselines/odor.json")["networks"]
+    for run in odor.values():
+        context = run["context_joint"] >= 48 and run["declined_ties"] >= .75
+        assert run["passed"] == (run["learning"] and context)
+
+    nav = read(RESULTS / "baselines/nav.json")["networks"]
+    for run in nav.values():
+        assert set(run["panels"]) == {"gpt", "gemini"}
+        for panel in run["panels"].values():
+            assert panel["task_accuracy"] == panel["passes"]["G2"] / 20
+            assert panel["passed"] == (min(panel["passes"].values()) >= 15)
+
+    walk = read(RESULTS / "baselines/walk.json")["networks"]
+    assert sum(name.endswith("_continued") for name in walk) == 5
+    for run in walk.values():
+        assert run["task_accuracy"] == run["tests"]["H4"]["nominal"] / 20
+        walks = all(min(split.values()) >= 16 for split in run["tests"].values())
+        remembers = run["memory"]["reset"] <= 24 and run["memory"]["recue"] >= 32
+        assert run["passed"] == (walks and remembers)
+
+    noisy = read(RESULTS / "baselines/odor_noisy.json")["networks"].values()
+    assert len(noisy) == 16 and not any(r["passed"] for r in noisy)
+    assert 100 * np.mean([r["task_accuracy"] for r in noisy]) == pytest.approx(76.9, abs=.05)
 
 
 # ------------------------------------------------------------------------------------------------------ circuits, transplants

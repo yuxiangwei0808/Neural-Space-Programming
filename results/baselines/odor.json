@@ -1,0 +1,23 @@
+{
+  "method": "BPTT",
+  "task": "Odor context switching",
+  "metric": "Paired choice accuracy at 50 ms",
+  "networks": {
+    "seed_00": {"selected_update": 25000, "passed": false, "task_accuracy": 0.243408203125, "task_accuracy_25ms": 0.244140625, "learning": false, "context_joint": 0, "declined_ties": 0.572265625},
+    "seed_01": {"selected_update": 20000, "passed": false, "task_accuracy": 0.56591796875, "task_accuracy_25ms": 0.565673828125, "learning": false, "context_joint": 0, "declined_ties": 0.58984375},
+    "seed_02": {"selected_update": 15000, "passed": false, "task_accuracy": 0.5810546875, "task_accuracy_25ms": 0.5810546875, "learning": false, "context_joint": 0, "declined_ties": 0.546875},
+    "seed_03": {"selected_update": 10000, "passed": false, "task_accuracy": 0.341064453125, "task_accuracy_25ms": 0.341552734375, "learning": false, "context_joint": 0, "declined_ties": 0.59375},
+    "seed_04": {"selected_update": 10000, "passed": false, "task_accuracy": 0.387939453125, "task_accuracy_25ms": 0.387939453125, "learning": false, "context_joint": 0, "declined_ties": 0.412109375},
+    "seed_05": {"selected_update": 20000, "passed": false, "task_accuracy": 0.219482421875, "task_accuracy_25ms": 0.21923828125, "learning": false, "context_joint": 0, "declined_ties": 0.798828125},
+    "seed_06": {"selected_update": 15000, "passed": false, "task_accuracy": 0.53271484375, "task_accuracy_25ms": 0.532470703125, "learning": false, "context_joint": 0, "declined_ties": 0.615234375},
+    "seed_07": {"selected_update": 20000, "passed": false, "task_accuracy": 0.48486328125, "task_accuracy_25ms": 0.485107421875, "learning": false, "context_joint": 0, "declined_ties": 0.48828125},
+    "seed_08": {"selected_update": 20000, "passed": false, "task_accuracy": 0.445556640625, "task_accuracy_25ms": 0.446044921875, "learning": false, "context_joint": 0, "declined_ties": 0.419921875},
+    "seed_09": {"selected_update": 20000, "passed": false, "task_accuracy": 0.51806640625, "task_accuracy_25ms": 0.521240234375, "learning": false, "context_joint": 0, "declined_ties": 0.48046875},
+    "seed_10": {"selected_update": 15000, "passed": false, "task_accuracy": 0.388427734375, "task_accuracy_25ms": 0.386962890625, "learning": false, "context_joint": 0, "declined_ties": 0.5078125},
+    "seed_11": {"selected_update": 15000, "passed": false, "task_accuracy": 0.530029296875, "task_accuracy_25ms": 0.531494140625, "learning": false, "context_joint": 0, "declined_ties": 0.48046875},
+    "seed_12": {"selected_update": 25000, "passed": false, "task_accuracy": 0.425537109375, "task_accuracy_25ms": 0.426513671875, "learning": false, "context_joint": 0, "declined_ties": 0.421875},
+    "seed_13": {"selected_update": 10000, "passed": false, "task_accuracy": 0.3154296875, "task_accuracy_25ms": 0.31103515625, "learning": false, "context_joint": 0, "declined_ties": 0.6796875},
+    "seed_14": {"selected_update": 10000, "passed": false, "task_accuracy": 0.43896484375, "task_accuracy_25ms": 0.439697265625, "learning": false, "context_joint": 0, "declined_ties": 0.658203125},
+    "seed_15": {"selected_update": 10000, "passed": false, "task_accuracy": 0.373291015625, "task_accuracy_25ms": 0.37255859375, "learning": false, "context_joint": 0, "declined_ties": 0.52734375}
+  }
+}

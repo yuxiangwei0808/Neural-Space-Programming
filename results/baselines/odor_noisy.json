@@ -1,0 +1,23 @@
+{
+  "method": "BPTT",
+  "task": "Odor recognition with noisy cues",
+  "metric": "Altered-odor choice accuracy at 50 ms",
+  "networks": {
+    "seed_00": {"selected_update": 36000, "passed": false, "task_accuracy": 0.5999348958333334, "intact_accuracy": 0.646484375, "min_joint": 0},
+    "seed_01": {"selected_update": 40000, "passed": false, "task_accuracy": 0.8102213541666666, "intact_accuracy": 0.8857421875, "min_joint": 1},
+    "seed_02": {"selected_update": 40000, "passed": false, "task_accuracy": 0.728515625, "intact_accuracy": 0.8037109375, "min_joint": 0},
+    "seed_03": {"selected_update": 40000, "passed": false, "task_accuracy": 0.8125, "intact_accuracy": 0.8916015625, "min_joint": 3},
+    "seed_04": {"selected_update": 40000, "passed": false, "task_accuracy": 0.7652994791666666, "intact_accuracy": 0.85546875, "min_joint": 0},
+    "seed_05": {"selected_update": 34000, "passed": false, "task_accuracy": 0.7333984375, "intact_accuracy": 0.8203125, "min_joint": 4},
+    "seed_06": {"selected_update": 26000, "passed": false, "task_accuracy": 0.7991536458333334, "intact_accuracy": 0.87109375, "min_joint": 5},
+    "seed_07": {"selected_update": 40000, "passed": false, "task_accuracy": 0.7884114583333334, "intact_accuracy": 0.8408203125, "min_joint": 5},
+    "seed_08": {"selected_update": 40000, "passed": false, "task_accuracy": 0.8121744791666666, "intact_accuracy": 0.9296875, "min_joint": 0},
+    "seed_09": {"selected_update": 36000, "passed": false, "task_accuracy": 0.7350260416666666, "intact_accuracy": 0.8037109375, "min_joint": 3},
+    "seed_10": {"selected_update": 22000, "passed": false, "task_accuracy": 0.6389973958333334, "intact_accuracy": 0.6845703125, "min_joint": 0},
+    "seed_11": {"selected_update": 38000, "passed": false, "task_accuracy": 0.748046875, "intact_accuracy": 0.81640625, "min_joint": 1},
+    "seed_12": {"selected_update": 34000, "passed": false, "task_accuracy": 0.8375651041666666, "intact_accuracy": 0.9189453125, "min_joint": 8},
+    "seed_13": {"selected_update": 30000, "passed": false, "task_accuracy": 0.8157552083333334, "intact_accuracy": 0.8798828125, "min_joint": 2},
+    "seed_14": {"selected_update": 34000, "passed": false, "task_accuracy": 0.8587239583333334, "intact_accuracy": 0.9375, "min_joint": 13},
+    "seed_15": {"selected_update": 36000, "passed": false, "task_accuracy": 0.8134765625, "intact_accuracy": 0.8740234375, "min_joint": 2}
+  }
+}
