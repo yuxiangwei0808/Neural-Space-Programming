@@ -6,9 +6,9 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-b31b1b)](#citation) [![License: MIT](https://img.shields.io/badge/License-MIT-0f766e)](LICENSE) [![Python 3.9+](https://img.shields.io/badge/Python-3.9+-1d4ed8)](pyproject.toml)
 
-<img src="assets/teaser.gif" width="100%" alt="A written description, the wiring code a language model wrote from it, and a simulated fly driven by the resulting network">
+<img src="assets/teaser.gif" width="100%" alt="NSP builds circuits for odor learning, navigation and walking. Cutting the pause connection lets one walker pass a threat while the original stops.">
 
-<sub>Excerpts from one held-out trial of a network written by GPT-6 Astra. The traces show its own memory and pause neurons.</sub>
+<sub>This animation illustrates how to read, edit and reuse neural circuits. Watch what happens when we cut the walker’s pause pathway.</sub>
 
 </div>
 
