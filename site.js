@@ -65,7 +65,7 @@ const curve = (g, [ax, ay], [bx, by]) => { const m = (bx - ax) * .45; g.moveTo(a
 function drawNetwork(o, L, value, marks = {}) {
   const {g, w, h} = o; if (!w || !L) return;
   g.clearRect(0, 0, w, h);
-  const at = place(L, o), gone = new Set((marks.cut || []).map(String)), r = w < 420 ? 2.6 : 3.7;
+  const at = marks.at || place(L, o), r = w < 420 ? 2.6 : 3.7;
   g.lineWidth = .8;
   for (const [a, b, s] of L.pack.chem) {
     const v = value ? value(a) : .25; g.beginPath(); curve(g, at[a], at[b]);
@@ -209,9 +209,11 @@ function choice(label, options, get, set) {
   return box;
 }
 function open(tab) {
+  const adjusting=tab==="cut"&&S.tab===tab&&!$("instruments").hidden;
   S.tab = tab; S.extra = []; const T = TABS[tab], C = $("controls"); C.replaceChildren();
   for (const b of document.querySelectorAll("[data-tab]")) { b.setAttribute("aria-pressed", b.dataset.tab === tab); }
   showExplanation(tab);
+  setInstruments(tab !== "cut" || pendingStart !== null || adjusting);
   C.append(choice(T.second ? "First cue" : "Cue", [["high", "High"], ["low", "Low"]], () => T.cue, v => T.cue = v));
   if (T.second) C.append(choice("New cue while waiting", [["brief", "Brief, 0.3 s"], ["long", "Long, 3 s"]], () => T.second, v => T.second = v));
   if (T.donor) { const s = el("select", {}, ...D.donors.map(d => el("option", {value: d, textContent: nice(d), selected: d === T.donor}))); s.onchange = () => { T.donor = s.value; open(tab); $("controls").querySelector("select").focus(); }; C.append(el("label", {}, "Memory from", s)); }
@@ -227,10 +229,10 @@ function open(tab) {
 }
 
 
-/* The intro is a short window into two simulated trials. Noise and stimuli are identical. */
-const H = {cut:false, t:calm ? 27.52 : 24.7, full:false, playing:!calm, wide:false, visible:true};
+/* The Edit experiment compares two simulated trials. Noise and stimuli are identical. */
+const H = {cut:false, t:calm ? 27.52 : 24.7, full:false, playing:!calm, wide:false, visible:false};
 const trials = {};
-let reflex, swimmer, assembly, smell, map, styleTime = 0;
+let reflex, swimmer, assembly, circuit, behavior, styleTime = 0;
 const limit = t => Math.max(0, Math.min(1, t));
 const ease = t => limit(t)**2 * (3 - 2*limit(t));
 const blend = (a,b,t) => a+(b-a)*t;
@@ -450,54 +452,194 @@ function setupFirst(){
 }
 
 
-/* The method diagram grows with the scroll, using the navigator's real memory cells. */
-let progress=0;
-function buildDiagram(o){
-  if(!o.w||!trials.base)return;
-  const {w,h,g}=o,z=Math.min(1,w/530,h/315);
-  const step=progress;
-  const layout0=layouts.base, locations=place(layout0,o);
-  const t=step<1.36?1.6:blend(2,31,limit((step-1.36)/.64));
-  const shown=ease((step-1.04)/.96), loop=ease((step-.04)/.83);
-  const grow=ease((step-1.05)/.64);
-  const val=id=>stateAt("base",t,id);
+// Scroll selects a complete picture. A short timed transition always finishes, even if scrolling stops.
+const M={step:0,previous:0,changed:-1000};
+function selectStep(step){
+  if(M.step===step)return;
+  M.previous=M.step;
+  M.step=step;
+  M.changed=performance.now();
+  buildDiagram(assembly);
+}
+function buildDiagram({w,h,g}){
+  if(!w||!h||!trials.base)return;
+  const z=Math.min(w/565,h/355,1.1), mid=h/2;
+  const [left,right]=[w*.19,w*.52], gap=49*z, memory=D.memory.slice(0,2);
+  const fade=calm?1:ease((performance.now()-M.changed)/200);
+  M.painting=fade<1;
+  const level=stage=>blend(+(M.previous>=stage),+(M.step>=stage),fade);
+  const full=level(2), loop=level(1), radius=z*(13+5*loop-5*full);
+  const points=memory.map((id,i)=>[right,mid+gap*(2*i-1)]);
   g.clearRect(0,0,w,h);
-  if (grow>0){
-    g.globalAlpha=grow;
-    drawNetwork(o,layout0,val,{labels:false,ring:D.memory});
-    g.globalAlpha=1;
-    g.fillStyle="rgba(240,244,243,"+(1-shown)+")";
-    g.fillRect(0,0,w,h);
-  }
-  const py=h*.5;
-  if(shown<1){
-    g.save();g.globalAlpha=1-shown;
-    const a=w*.21,b=w*.55;
-    label(g,"“Remember the high target.”",w*.5,h*.17,INK,Math.max(15,20*z));
-    for(const dy of [-1,1]){
-      const y=py+dy*45*z;
-      g.beginPath();curve(g,[a,py],[b,y]);g.strokeStyle="#607e99";g.lineWidth=2;g.stroke();arrow(g,b-16*z,y,"#607e99",z);
-      if(loop>0){
-        g.lineWidth=2.5;g.strokeStyle=EDIT;
-        g.beginPath();g.moveTo(b,y);g.bezierCurveTo(b+dy*52*z,y,b+dy*52*z,py-dy*45*z,b,py-dy*45*z);g.stroke();
-        disk(g,b+dy*39*z,py,4.5*z,EDIT);
-      }
-      cell(g,b,y,z*(12+5*loop),loop*.96,EDIT);
-      label(g,D.names[D.memory[dy<0?0:1]],b+61*z,y,INK,12);
+  if(full>0){
+    // Keep the two memory cells fixed and open a column for them in the full network.
+    const L=layouts.base, at=place(L,{w,h});
+    for(const p of Object.values(at))p[0]=p[0]<w*.5?p[0]*.78:w-(w-p[0])*.73;
+    memory.forEach((id,i)=>at[id]=points[i]);
+    drawNetwork({w,h,g},L,id=>stateAt("base",25,id),{at,labels:w>=480});
+    if(full<1){
+      g.fillStyle="rgba(240,244,243,"+(1-full)+")";
+      g.fillRect(0,0,w,h);
     }
-    cell(g,a,py,16*z,1);label(g,"Cue",a,py+43*z,INK,13);
-    label(g,"Memory",b,py+92*z,EDIT,13);
+  }
+  if(full<1){
+    g.save();
+    g.globalAlpha=1-full;
+    label(g,"“Remember the high target.”",w*.5,h*.155,INK,Math.max(15,21*z));
+    for(const [x,y] of points){
+      g.beginPath();curve(g,[left,mid],[x-radius-2,y]);g.strokeStyle="#6083a6";g.lineWidth=2;g.stroke();
+      arrow(g,x-radius-2,y,"#6083a6",z);
+    }
+    cell(g,left,mid,17*z,1);
+    label(g,"Cue",left,mid+43*z,INK,13);
     g.restore();
   }
-  const labelText=step<.55?"A brief cue identifies the target.":step<1.6?"The two neurons keep each other active.":"196 neurons · 278 synapses · 6 gap junctions";
-  if($("buildLabel").textContent!==labelText)$("buildLabel").textContent=labelText;
+  const arc=45*z;
+  if(loop>0){
+    g.save();g.globalAlpha=loop;
+    for(const sign of [-1,1]){
+      const y=mid+sign*gap, x=right+sign*arc;
+      g.lineWidth=2.4*z;g.strokeStyle=EDIT;
+      g.beginPath();g.moveTo(right,y);g.bezierCurveTo(x,y,x,2*mid-y,right,2*mid-y);g.stroke();
+      g.save();g.translate(right+sign*.75*arc,mid);g.rotate(-sign*Math.PI/2);arrow(g,5*z,0,EDIT,1.2*z);g.restore();
+    }
+    g.restore();
+  }
+  points.forEach(([x,y],i)=>{
+    cell(g,x,y,radius,loop,EDIT);
+    if(full<1){
+      g.save();g.globalAlpha=1-full;
+      label(g,D.names[memory[i]],x+64*z,y,INK,Math.max(11,13*z));
+      g.restore();
+    }
+  });
+  g.fillStyle="#f0f4f3";g.fillRect(right-29,mid+gap+44*z-9,58,18);
+  label(g,"Memory",right,mid+gap+44*z,"#086656",Math.max(11,13*z),"center",600);
+  const captions=["A brief cue identifies the target.","The two cells keep each other active after the cue ends.","The same two cells guide a 196-neuron navigator."];
+  $("buildLabel").textContent=captions[M.step];
 }
-const Q={playing:!calm, reward:0, age:0, high:true,t:22,visible:false};
+
+
+// Each population is a schematic. The fly's six leg groups and pause cells follow
+// the clock of the recorded trajectory. Navigation uses the simulator frames.
+const examples={
+  walk:{
+    lines:["Walk toward the goal.", "Pause when a threat approaches."],
+    prompt:"walking_turn1", code:"walk/gpt-6-astra_07",
+    kind:"Recorded simulation", button:"Compare walks ↗",
+    groups:[["Goal memory",.145,.26,11,ORIG],["Pause",.145,.72,9,RED],["Gait",.52,.47,20,"#197d70"],["Legs",.882,.47,6,ORIG]],
+    links:[[0,2],[1,2],[2,3]]
+  },
+  nav:{
+    lines:["Remember the target.", "Wait 20 seconds, then find it."],
+    prompt:"navigation_turn1",code:"nav_one_cue/gpt-6-astra_08",
+    kind:"Live simulation",button:"Cue low target",
+    groups:[["Cue",.105,.26,2,ORIG],["Memory",.466,.26,4,"#197d70"],["Sensors",.105,.72,6,ORIG],["Steering",.466,.72,11,ORIG],["Motion",.871,.49,9,"#197d70"]],
+    links:[[0,1],[1,3],[2,3],[3,4]]
+  },
+  odor:{
+    lines:["Learn which odor earns a reward.", "Adapt when it changes."],
+    prompt:"odor",code:"odor/gemini-4-neon_01",
+    kind:"Illustration",button:"Swap reward ↔",
+    groups:[["Odor A",.12,.26,7,"#b16a17"],["Odor B",.12,.72,7,"#815799"],["Reward",.478,.48,15,ORIG],["Pick A",.861,.26,4,"#b16a17"],["Pick B",.861,.72,4,"#815799"]],
+    links:[[0,2],[1,2],[2,3],[2,4]]
+  }
+};
+const Q={key:"walk",clock:0,visible:false,playing:!calm,high:true,swap:false,age:0,reward:0,t:0,rates:[],running:false};
+const introTime=1.65, sequenceTime=introTime+7.2;
+const buttons=[...document.querySelectorAll("[data-task]")];
+function signals(){
+  const sec=Math.max(0,Q.clock-introTime);
+  if(Q.key==="walk"){
+    const frame=Q.rates[Math.min(Q.rates.length-1,Math.floor(sec*30))];
+    const stop=frame?frame[6]/255:limit(1-Math.abs(4-sec));
+    const legs=frame?frame.slice(0,6).map(v=>v/255):[.55,.25,.55,.25,.55,.25];
+    return [.85,stop,legs.reduce((a,b)=>a+b)/6*(1-.86*stop),legs];
+  }
+  if(Q.key==="nav"){
+    const run=trials[Q.high?"high":"low"];
+    if(!run)return [1,.75,0,0,0];
+    const val=id=>run.s[atFrame(Q.t)*run.n+layouts.base.index[id]]||0;
+    return [D.groups.cue.map(val),D.memory.map(val),D.groups.salt.map(val),D.groups.motor_dorsal.map(val),D.groups.motor_fwd.map(val)];
+  }
+  const a=Q.reward===0;
+  return [a?.95:.08,a?.08:.95,Q.age<1.4?1:.46,a&&Q.age>=1.4?1:.08,!a&&Q.age>=1.4?1:.08];
+}
+function drawCircuit({w,h,g}){
+  if(!w||!h)return;
+  g.clearRect(0,0,w,h);
+  const {groups,links}=examples[Q.key], vals=signals();
+  const z=Math.min(w/365,h/230), small=w<250;
+  const at=groups.map(([name,u,v,n,color],i)=>{
+    const x=w*u,y=h*v;
+    const leg=name==="Legs";
+    const nodes=Array.from({length:n},(_,j)=>{
+      const a=j*2.39996+i*1.4, r=z*8.25*Math.sqrt(j+.15);
+      const dx=leg?0:r*Math.cos(a)*1.08;
+      const dy=leg?(j-2.5)*22*z:r*Math.sin(a);
+      const value=Array.isArray(vals[i])?vals[i][j%vals[i].length]:vals[i];
+      return {x:x+dx,y:y+dy,value:limit(value||0),r:z*(leg?5.2:3.4+1.3*Math.cos(j*1.7)**2)};
+    });
+    const reveal=ease((Q.clock-.26-.83*u)/.43);
+    return {name,x,y,color,nodes,reveal,leg,v};
+  });
+  g.save();g.lineCap="round";
+  // Fan bundles into the individual cells. Traveling pulses follow each active pathway.
+  for(const [source,target] of links){
+    const a=at[source],b=at[target];
+    const alpha=Math.min(a.reveal,b.reveal);
+    if(alpha<=0)continue;
+    const count=b.leg?12:Math.max(6,Math.min(13,a.nodes.length*2));
+    for(let j=0;j<count;j++){
+      const p=a.nodes[j%a.nodes.length], q=b.nodes[(j*7+1)%b.nodes.length];
+      const bend=2*z*(j-count/2);
+      const u=(p.x+q.x)*.5+bend;
+      const strength=b.leg?Math.abs(q.value-.5)*1.7:p.value;
+      const col=a.color;
+      g.beginPath();g.moveTo(p.x,p.y);
+      g.bezierCurveTo(u,p.y+bend,u,q.y-bend,q.x,q.y);
+      g.strokeStyle=col;g.lineWidth=Math.max(.72,z*1.13);
+      g.globalAlpha=alpha*(.15+.33*strength);g.stroke();
+      if(j%3===0&&strength>.10){
+        const m=(Q.clock*.83+j*.241+source*.17)%1;
+        const f=1-m;
+        const x=f*f*f*p.x+3*m*f*u+m*m*m*q.x;
+        const y=f*f*f*p.y+3*m*f*(f*(p.y+bend)+m*(q.y-bend))+m*m*m*q.y;
+        g.globalAlpha=alpha*(.53+.47*strength);
+        disk(g,x,y,Math.max(1.45,2.65*z),col,"white",.7);
+      }
+    }
+  }
+  for(const a of at){
+    const {x,y,color,nodes,reveal,leg}=a;
+    if(!reveal)continue;
+    for(let j=0;j<nodes.length;j++){
+      const p=nodes[j];
+      g.globalAlpha=reveal*.22;
+      if(j>0&&!leg)line(g,[[p.x,p.y],[nodes[j-1].x,nodes[j-1].y]],color,1.05*z);
+    }
+    for(const [idx,p] of nodes.entries()){
+      const activity=p.value;
+      const r=Math.max(1.55,p.r)*(.71+.29*reveal)*(1+.28*activity);
+      g.globalAlpha=reveal;
+      disk(g,p.x,p.y,r*(1.48+.66*activity),color+"1c");
+      disk(g,p.x,p.y,r,mix("#f5f8f7",color,.16+.84*activity),color,Math.max(.7,1.02*z));
+      if(!small&&idx%3===0)disk(g,p.x,p.y,r*.35,"#ffffffba");
+    }
+    g.globalAlpha=reveal;
+    const dy=leg?78*z:Math.sqrt(nodes.length)*8*z+18*z;
+    const size=Math.min(13,Math.max(small?9:11,13*z));
+    const name=small&&a.name==="Goal memory"?"Goal":a.name;
+    label(g,name,x,a.v<.46?Math.max(size,y-dy):Math.min(h-size,y+dy),INK,size,"center",500);
+  }
+  g.restore();
+}
+
 function drawOdor({w,h,g}){
   if(!w)return;
   g.clearRect(0,0,w,h);
   for(let i=0;i<2;i++){
-    const x=w*(i?.72:.28),y=h*.5,k=w/325;
+    const x=w*(i?.70:.30),y=h*.56,k=Math.min(w/300,h/238);
     const col=i?"#754f99":"#b36410",fill=i?"#e3d4ec":"#ffdfab";
     g.save();g.translate(x,y);g.scale(k,k);
     for(let j=0;j<12;j++){
@@ -514,73 +656,173 @@ function drawOdor({w,h,g}){
     g.fillStyle="#fff";g.fillRect(-20,-42,40,8);g.strokeRect(-20,-42,40,8);
     label(g,"AB"[i],0,23,col,24,"center",600);
     if(i===Q.reward){
+      g.strokeStyle=EDIT;g.lineWidth=2;g.globalAlpha=.35;
+      g.beginPath();g.ellipse(0,47,46,8,0,0,2*Math.PI);g.stroke();
+      g.globalAlpha=1;
       disk(g,0,73,13,EDIT);
       if(Q.age<1.4){line(g,[[-7,73],[7,73]],"#fff",2);line(g,[[0,66],[0,80]],"#fff",2);}
       else line(g,[[-7,72],[-2,77],[7,68]],"#fff",2.6);
     }
     g.restore();
   }
-  const msg=(Q.age<1.4?"Rewarding ":"Chose ")+"AB"[Q.reward];
-  if($("choice").textContent!==msg)$("choice").textContent=msg;
 }
-function drawMap({w,h,g}){
-  const q=trials[Q.high?"high":"low"];if(!w||!q)return;
-  const k=w/20.8, f=atFrame(Q.t), center=w/2;
-  const grad=g.createRadialGradient(center,center,0,center,center,w*.64);
-  grad.addColorStop(0,"#91cfb8");grad.addColorStop(1,"#eaf3f8");g.fillStyle=grad;g.fillRect(0,0,w,h);
-  for(let i=1;i<20;i++)disk(g,center,center,k*.8*i,null,"#ffffff8c");
+function drawTarget({w,h,g}){
+  if(!w||!h)return;
+  g.clearRect(0,0,w,h);
+  const q=trials[Q.high?"high":"low"];if(!q)return;
+  const k=Math.min(w,h)/20.1, f=atFrame(Q.t), x=w/2,y=h/2;
+  const grad=g.createRadialGradient(x,y,0,x,y,k*10.2);
+  grad.addColorStop(0,"#8bceba");grad.addColorStop(1,"#e3eeef");
+  disk(g,x,y,k*9.8,grad,"#c1dad4");
+  for(let i=1;i<=12;i++)disk(g,x,y,k*.8*i,null,"#ffffff99");
+  const size=w<260?10:12;
   for(const [c,on,name] of [[.8,Q.high,"High"],[.2,!Q.high,"Low"]]){
     const r=radiusAt(c)*k;
-    if(!on)g.setLineDash([3,5]);
-    disk(g,center,center,r,null,on?"#144d44":"#819699",on?2:1);
-    g.setLineDash([]);label(g,name,center,center+r-17,on?"#154f4a":"#435869",13);
+    if(!on)g.setLineDash([3,4]);
+    disk(g,x,y,r,null,on?"#124d40":"#6d8990",on?1.8:1);
+    g.setLineDash([]);label(g,name,x,c===.8?y:y+r-size,on?"#134f42":"#4e6777",size);
   }
-  const pos=(i,j=0)=>[center+k*q.body.B[2*(i*q.body.N+j)],center-k*q.body.B[2*(i*q.body.N+j)+1]];
+  const pos=(i,j=0)=>[x+k*q.body.B[2*(i*q.body.N+j)],y-k*q.body.B[2*(i*q.body.N+j)+1]];
   const path=[];
   for(let i=440;i<=f;i+=2)path.push(pos(i));
-  if(path.length>1)line(g,path,ORIG,2.3,[4,3]);
-  const pts=Array.from({length:12},(_,j)=>pos(f,j));
+  if(path.length>1)line(g,path,ORIG,1.85,[4,3]);
+  const pts=Array.from({length:q.body.N},(_,j)=>pos(f,j));
   g.lineCap="round";g.lineJoin="round";
-  line(g,pts,"white",12);line(g,pts,ORIG,8);
-  disk(g,...pts[0],6,ORIG,"white",1.6);
+  line(g,pts,"white",9);line(g,pts,ORIG,6);
+  disk(g,...pts[0],4.4,ORIG,"white",1.2);
 }
-function playFly(){
-  if(Q.playing&&Q.visible&&!document.querySelector("dialog[open]"))$("walk").play().catch(()=>{});
-  else $("walk").pause();
-  $("allPlay").textContent=Q.playing?"Pause motion":"Play motion";
-}
-function setupTasks(){
-  assembly=canvas("assembly",buildDiagram);
-  smell=canvas("smell",drawOdor);map=canvas("map",drawMap);
-  $("allPlay").onclick=()=>{Q.playing=!Q.playing; playFly();};
-  $("reverse").onclick=()=>{Q.reward=1-Q.reward;Q.age=Q.playing?0:2;drawOdor(smell);};
-  $("changeCue").onclick=()=>{
-    Q.high=!Q.high; Q.t=Q.playing?22:61;
-    $("changeCue").textContent=Q.high?"Cue low target":"Cue high target";
-    drawMap(map);
-  };
-  $("switchFly").onclick=()=>{
-    const after=$("fly").classList.toggle("after");
-    $("switchFly").textContent=after?"Restore pathway":"Cut pause pathway";
-    if($("walk").readyState>0)$("walk").currentTime=0;
-    if(!Q.playing){Q.playing=true;playFly();}
-  };
-  // The final shot is a synchronized split screen. Each half fills the square exactly.
-  for(const [button,dialog,video,close] of [
-    ["film","movie","teaser","hideFilm"], ["fly","comparison","both","hideComparison"]
-  ]){
-    $(button).onclick=()=>{
-      $(dialog).showModal();
-      $("walk").pause();
-      if(video==="both")$(video).currentTime=0;
-      $(video).play().catch(()=>{});
-    };
-    $(dialog).onclose=()=>{$(video).pause();playFly();};
-    $(close).onclick=()=>$(dialog).close();
-  }
-  observe($("tasks"),v=>{Q.visible=v;playFly();});
+function drawBehavior(o){
+  if(Q.key==="odor")drawOdor(o);
+  if(Q.key==="nav")drawTarget(o);
 }
 
+
+function say(id,word){
+  if($(id).textContent!==word)$(id).textContent=word;
+}
+function paintSequence(){
+  if(!circuit||!behavior)return;
+  const sec=Math.max(0,Q.clock-introTime);
+  const changed=sec>=3.6;
+  Q.age=sec%3.6;Q.reward=Number(changed!==Q.swap);
+  Q.t=sec<1?sec*2:sec<2.25?2+(sec-1)*16:Math.min(63.95,22+(sec-2.25)*9);
+  const paused=sec>=3.15&&sec<4.76;
+  const target=Q.high?"high":"low";
+  const odor="AB"[Q.reward];
+  const response={
+    walk:paused?"Pausing for the threat":sec>4.76?"Walking again":"Walking",
+    nav:Q.t<2?"Cue · "+target:Q.t<22?"Remembering the target":Q.t<52?"Following the gradient":"At the "+target+" target",
+    odor:Q.age<1.4?"Rewarding odor "+odor:"Chooses odor "+odor
+  };
+  const building=Q.clock<introTime;
+  say("action",building?"":Q.key==="walk"&&Q.unavailable?"Walking simulation":response[Q.key]);
+  const active=Q.key==="walk"?+paused:Q.key==="nav"?+(Q.t>=2):+changed;
+  [...$("request").children].forEach((span,i)=>span.classList.toggle("spoken",!building&&active===i));
+  $("tasks").style.setProperty("--played",limit(Q.clock/sequenceTime));
+  drawCircuit(circuit);
+  drawBehavior(behavior);
+}
+function playAnimation(on){
+  Q.playing=on;
+  const button=$("autoplay");
+  button.setAttribute("aria-label",on?"Pause animation":"Play animation");
+  button.querySelector("span").textContent=on?"Pause":"Play";
+  button.querySelector("path").setAttribute("d",on?"M6 4v12M14 4v12":"M5 3l11 7-11 7Z");
+  syncMovie();
+}
+function syncMovie(){
+  const on=Q.key==="walk"&&Q.running&&Q.playing&&Q.clock>=introTime;
+  const movie=$("gait");
+  if(!on){movie.pause();return;}
+  if(!movie.paused||movie.ended||Q.blocked)return;
+  movie.play().catch(e=>{
+    if(e.name==="NotAllowedError"){Q.blocked=true;playAnimation(false);}
+    if(e.name==="NotSupportedError")Q.unavailable=true;
+  });
+}
+function updateVisibility(){
+  Q.running=Q.visible&&!document.hidden&&!$("movie").open&&!$("comparison").open;
+  syncMovie();
+}
+function chooseTask(key,reset=true){
+  if(reset){Q.high=true;Q.swap=false;}
+  Q.key=key;
+  Q.blocked=false;
+  const task=examples[key];
+  Q.clock=Q.playing?0:introTime+(key==="nav"?6.4:2.3);
+  const movie=$("gait");movie.pause();
+  movie.hidden=key!=="walk";$("behavior").hidden=!movie.hidden;
+  if(key==="walk"&&movie.readyState)movie.currentTime=Math.max(0,Q.clock-introTime);
+  buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.task===key));
+  $("request").replaceChildren(el("span",{},"“"+task.lines[0])," ",el("span",{},task.lines[1]+"”"));
+  if(!calm&&Q.playing)$("request").animate([{opacity:.1,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:335});
+  $("prompt").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/"+task.prompt+".txt";
+  $("source").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/"+task.code+"/code.py";
+  $("circuit").setAttribute("aria-label","Circuit schematic showing "+task.groups.map(g=>g[0].toLowerCase()).join(", "));
+  $("behavior").setAttribute("aria-label",key==="nav"?"The navigator follows the remembered cue to the target.":"The chosen odor switches when the reward changes.");
+  say("kind","Circuit schematic · "+task.kind);
+  say("variant",key==="nav"&&!Q.high?"Cue high target":task.button);
+  paintSequence();
+}
+function advance(now){
+  const dt=Math.min(.1,(now-(Q.last||now))/1000);
+  Q.last=now;
+  if(Q.running&&Q.playing){
+    const movie=$("gait");
+    if(Q.key==="walk"&&Q.clock>=introTime&&!Q.unavailable){
+      Q.clock=movie.ended?sequenceTime:introTime+movie.currentTime;
+      if(movie.paused&&!movie.ended)syncMovie();
+    }else Q.clock+=dt;
+    if(Q.clock>=sequenceTime){
+      const next={walk:"nav",nav:"odor",odor:"walk"};
+      chooseTask(next[Q.key]);
+    }else paintSequence();
+  }
+  requestAnimationFrame(advance);
+}
+function setupTasks(){
+  const movie=$("gait");
+  movie.addEventListener("error",()=>Q.unavailable=true,true);
+  Q.unavailable=!!movie.error;
+  fetch("assets/gait.json").then(r=>r.json()).then(rows=>{Q.rates=rows;paintSequence();}).catch(()=>{Q.rates=[];});
+  circuit=canvas("circuit",drawCircuit);
+  behavior=canvas("behavior",drawBehavior);
+  buttons.forEach((b,i)=>{
+    b.onclick=()=>chooseTask(b.dataset.task);
+    b.onkeydown=e=>{
+      const step={ArrowLeft:-1,ArrowRight:1}[e.key];if(!step)return;
+      e.preventDefault();const n=buttons[(i+step+3)%3];n.focus();n.click();
+    };
+  });
+  $("autoplay").onclick=()=>{Q.blocked=false;playAnimation(!Q.playing);};
+  $("replay").onclick=()=>{Q.playing=true;Q.blocked=false;chooseTask(Q.key,false);playAnimation(true);};
+  $("variant").onclick=()=>{
+    if(Q.key==="walk"){
+      $("comparison").showModal();updateVisibility();
+      $("both").currentTime=0;$("both").play().catch(()=>{});
+    }else{
+      if(Q.key==="nav")Q.high=!Q.high;
+      else Q.swap=Q.reward===0;
+      chooseTask(Q.key,false);
+      if(Q.playing)Q.clock=introTime;
+      paintSequence();
+    }
+  };
+  $("film").onclick=()=>{$("movie").showModal();updateVisibility();$("teaser").play().catch(()=>{});};
+  for(const [dialog,video,close] of [["movie","teaser","hideFilm"],["comparison","both","hideComparison"]]){
+    $(dialog).onclose=()=>{$(video).pause();updateVisibility();};
+    $(close).onclick=()=>$(dialog).close();
+  }
+  const linkedTask=()=>({"#walk":"walk","#navigation":"nav","#odor":"odor"})[location.hash];
+  chooseTask(linkedTask()||"walk");
+  addEventListener("hashchange",()=>{
+    if(linkedTask()){chooseTask(linkedTask());$("tasks").scrollIntoView({block:"center"});}
+  });
+  playAnimation(!calm);
+  observe($("tasks"),v=>{Q.visible=v;updateVisibility();});
+  document.addEventListener("visibilitychange",updateVisibility);
+  requestAnimationFrame(advance);
+}
 
 /* Recompute both score views from the public per-network records. */
 const tasks = {
@@ -645,6 +887,15 @@ let pendingStart=null;
 function observe(node,fn){
   new IntersectionObserver(([e])=>fn(e.isIntersecting)).observe(node);
 }
+function setInstruments(visible){
+  const editing=S.tab==="cut";
+  $("first").hidden=!editing||visible;
+  $("instruments").hidden=!visible;
+  $("inspect").hidden=!editing;
+  $("inspect").textContent=visible?"← Back to the synapse":"Change the cue or touch →";
+  if(editing && !visible && trials.cut)drawFirst();
+  if(visible && S.runs.length)render();
+}
 function showExplanation(tab){
   const article=chapters.find(a=>a.dataset.lab===tab);
   chapters.forEach(a=>a.classList.toggle("active",a===article));
@@ -654,11 +905,7 @@ function showExplanation(tab){
 function onScroll(){
   const point=innerHeight*(innerWidth<=780?.66:.48);
   const [a,b,c]=method.map(node=>node.getBoundingClientRect().top+node.offsetHeight*.32);
-  const value=limit((point-a)/(b-a))+limit((point-b)/(c-b));
-  if(value!==progress){
-    progress=value;
-    buildDiagram(assembly);
-  }
+  selectStep(point<(a+b)*.5?0:point<(b+c)*.5?1:2);
   if(compact.matches)return;
   const bounds=$("demo").parentElement.getBoundingClientRect();
   if(bounds.top>innerHeight*.65 || bounds.bottom<innerHeight*.25)return;
@@ -686,12 +933,7 @@ function animate(now){
     else if(!H.wide && H.t>=28.9)H.t=24.7;
     drawFirst();
   }
-  if(Q.visible&&Q.playing){
-    Q.age+=dt; Q.t+=dt*4;
-    if(Q.t>=END-.05)Q.t=22;
-    drawOdor(smell);
-    drawMap(map);
-  }
+  if(!calm && M.painting)buildDiagram(assembly);
   requestAnimationFrame(animate);
 }
 function setupLab(){
@@ -720,7 +962,8 @@ function setupLab(){
     S.playing=!calm; simulate();
   };
   $("seek").oninput=e=>{S.t=Math.min(END-.05,+e.target.value); S.playing=false; render();};
-  observe($("demo"),v=>S.seen=v);
+  $("inspect").onclick=()=>setInstruments($("instruments").hidden);
+  observe($("instruments"),v=>S.seen=v);
   if(!deepLink())open("run");
   addEventListener("hashchange",deepLink);
   addEventListener("resize",onScroll);
@@ -743,16 +986,15 @@ function start(data){
     trials[m.slot]=Object.assign(m.run,{body:body(m.run)});
     if(m.slot==="base")buildDiagram(assembly);
     if(m.slot==="cut"){$("wire").disabled=$("cut").disabled=false; drawFirst();}
-    if(m.slot==="high"||m.slot==="low")drawMap(map);
+    if(m.slot==="high"||m.slot==="low")paintSequence();
   };
   worker.postMessage({data:D});
   for(const key of ["base","cut"]){
     const L=layouts[key]=layout(D.nets[key],D);
     L.index=Object.fromEntries(D.nets[key].cells.map((c,i)=>[c[0],i]));
   }
-  if(calm){Q.age=2;Q.t=61;}
   setupFirst();
-  setupTasks();
+  assembly=canvas("assembly",buildDiagram);
   observe($("first"),v=>H.visible=v);
   const direct=location.hash.startsWith("#try");
   if(direct)setupLab();
@@ -779,6 +1021,7 @@ document.querySelector(".copy").onclick=async e=>{
   }
   setTimeout(()=>b.textContent="Copy",1500);
 };
+setupTasks();
 fetch("scores.json").then(r=>r.json()).then(setupResults).catch(()=>{
   $("definition").textContent="Scores could not load. The full results are linked below.";
 });
