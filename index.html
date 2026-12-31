@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neural Space Programming</title>
+<meta name="description" content="Describe a behavior, and a language model writes the wiring code for a simulated neural circuit. Run one in your browser, edit it, and watch its behavior change.">
+<link rel="canonical" href="https://yuxiangwei0808.github.io/Neural-Space-Programming/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Neural Space Programming">
+<meta property="og:description" content="Compiling natural language into biological neural systems. Run and edit a neural circuit in your browser.">
+<meta property="og:url" content="https://yuxiangwei0808.github.io/Neural-Space-Programming/">
+<meta property="og:image" content="https://yuxiangwei0808.github.io/Neural-Space-Programming/assets/teaser.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b6b57'/%3E%3Cpath d='M9 22 16 10l7 12' fill='none' stroke='%23faf9f5' stroke-width='2'/%3E%3Cg fill='%23faf9f5'%3E%3Ccircle cx='9' cy='22' r='3.6'/%3E%3Ccircle cx='16' cy='10' r='3.6'/%3E%3Ccircle cx='23' cy='22' r='3.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="wrap hero">
+  <h1>Neural Space Programming</h1>
+  <p class="sub">Compiling Natural Language into Biological Neural Systems</p>
+  <p class="authors"><span>Yuxiang Wei<sup>1,2</sup></span> <span>Zundong Wu<sup>1,2</sup></span> <span>Weiyu Sun<sup>1</sup></span> <span>Qizhen Lan<sup>3</sup></span> <span>Yanteng Zhang<sup>2</sup></span> <span>Vince D. Calhoun<sup>2</sup></span></p>
+  <p class="affil"><span><sup>1</sup>Georgia Institute of Technology</span> <span><sup>2</sup>Center for Translational Research in Neuroimaging and Data Science</span> <span><sup>3</sup>University of Texas Health Science Center at Houston</span></p>
+  <nav class="buttons" aria-label="Links">
+    <a class="primary" href="#try">Try a network</a>
+    <span class="soon">Paper <small>coming soon</small></span>
+    <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming">Code</a>
+    <a href="#cite">BibTeX</a>
+  </nav>
+  <video class="film" autoplay muted loop playsinline controls preload="metadata" poster="assets/teaser.jpg" width="1600" height="800" aria-label="Three descriptions become three neural circuits for odor learning, navigation and walking. The circuits are then read, edited, extended and reused.">
+    <source src="assets/teaser.mp4" type="video/mp4">
+  </video>
+  <p class="lead"><strong>Describe a behavior, and a language model writes the wiring code for a simulated neural circuit.</strong> The code runs once. The circuit then senses and acts on its own, without training or further model calls.</p>
+</header>
+
+<main>
+<section class="wrap" id="how">
+  <h2>From a sentence to a circuit</h2>
+  <div class="steps">
+    <article>
+      <h3><i>1</i>Describe</h3>
+      <blockquote>Remember which target the cue named. Wait 20 seconds, then find it. Back away from a touch on the front, speed up after one on the back.</blockquote>
+      <p class="note">In short. The <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/navigation_turn1.txt">full prompt</a> also gives the neuron model, the limits and the tests.</p>
+    </article>
+    <article>
+      <h3><i>2</i>Write</h3>
+<pre><code><b>def latch</b>(trigger, reset=-1):
+    first = cell()
+    second = cell()
+    wire(first, second, 1.0)
+    wire(second, first, 1.0)
+    …
+highmemory = latch(highcue)
+lowmemory = latch(lowcue)</code></pre>
+      <p class="note">GPT-6 Astra stores each target in two neurons that keep each other active. <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/nav_one_cue/gpt-6-astra_08/code.py">All of its code</a></p>
+    </article>
+    <article>
+      <h3><i>3</i>Run</h3>
+      <canvas id="still" role="img" aria-label="The compiled network, from sensors on the left to muscles on the right"></canvas>
+      <p class="note">The compiled network has 196 neurons, 278 synapses and 6 gap junctions. Its weights never change.</p>
+    </article>
+  </div>
+</section>
+
+<section class="wide" id="try">
+  <h2>Try it yourself</h2>
+  <p class="intro">These are networks from the paper, simulated live in your browser.</p>
+  <div class="demo" id="demo">
+    <div class="tabs" role="tablist" aria-label="Demo">
+      <button role="tab" data-tab="run">Run</button>
+      <button role="tab" data-tab="cut">Cut a reflex</button>
+      <button role="tab" data-tab="rule">Add a rule</button>
+      <button role="tab" data-tab="reuse">Reuse a memory</button>
+    </div>
+    <div class="panel" role="tabpanel">
+      <p id="story"></p>
+      <div class="controls" id="controls"></div>
+      <div class="stage">
+        <figure><canvas id="arena" role="img" aria-label="Arena with the moving navigator"></canvas><figcaption id="key"></figcaption></figure>
+        <figure><canvas id="graph" role="img" aria-label="Activity of every neuron in the network"></canvas><figcaption id="graphkey"></figcaption></figure>
+      </div>
+      <div class="timeline">
+        <canvas id="trace" role="img" aria-label="The navigator over time: concentration at its nose, or its speed when a reflex is cut"></canvas>
+        <input type="range" id="seek" min="0" max="64" step="0.05" value="0" aria-label="Time in the episode">
+      </div>
+      <div class="transport"><button id="play" class="round">Pause</button><button id="again">New start</button><output id="status"></output></div>
+    </div>
+  </div>
+</section>
+
+<section class="wide dark" id="walk">
+  <div>
+    <h2>The same edit on six legs</h2>
+    <p>This network drives 42 joints of a simulated fly. It stops when a threat approaches. We cut the synapses leaving its pause neurons, and the fly walks on.</p>
+    <p class="note">Both walks are recorded simulations of one GPT-6 Astra network with the same inputs. The neuron clouds and the red threat are drawn for illustration.</p>
+  </div>
+  <video class="film" muted loop playsinline controls preload="none" data-auto poster="assets/walker.jpg" width="1536" height="768" aria-label="A fly walks, pauses for a threat, and after the pause pathway is cut keeps walking past it."><source src="assets/walker.mp4" type="video/mp4"></video>
+</section>
+
+<section class="wrap" id="results">
+  <h2>What we found</h2>
+  <div class="facts">
+    <div><b>92.0%</b><h3>Read</h3><p>of working networks, a language model located the memory neurons and control synapses from the weights alone.</p></div>
+    <div><b>100%</b><h3>Extend</h3><p>of 40 first-try edits added a new navigation rule and kept all six original behaviors. Rebuilding from scratch did so 20% of the time.</p></div>
+    <div><b>80.2%</b><h3>Reuse</h3><p>of compatible module transplants between separate networks worked without retraining.</p></div>
+  </div>
+  <figure class="chart">
+    <figcaption><strong>Networks written by language models outperform trained ones under the same limits</strong><span>Task accuracy on held-out cases, averaged over all runs</span></figcaption>
+    <div class="legend"><span><i class="gpt"></i>NSP, GPT</span><span><i class="gem"></i>NSP, Gemini</span><span><i class="base"></i>Trained network</span></div>
+    <div id="bars"></div>
+    <details><summary>Table</summary><div class="scroll"><table id="table"></table></div></details>
+  </figure>
+</section>
+
+<section class="wrap" id="start">
+  <h2>Build your own</h2>
+  <p>The repository has the simulators, the prompts, every network in the paper and its scores.</p>
+<pre class="shell"><button class="copy">Copy</button><code>git clone https://github.com/yuxiangwei0808/Neural-Space-Programming.git
+cd Neural-Space-Programming
+python -m pip install -e .
+python -m nsp build nav networks/nav/gpt-6-astra_01/code.py -o my_network.npz
+python -m nsp score nav my_network.npz --jobs 4</code></pre>
+  <h2 id="cite">Citation</h2>
+<pre class="shell"><button class="copy">Copy</button><code>@article{wei2026neural,
+  title  = {Neural Space Programming: Compiling Natural Language into Biological Neural Systems},
+  author = {Wei, Yuxiang and Wu, Zundong and Sun, Weiyu and Lan, Qizhen and Zhang, Yanteng and Calhoun, Vince D.},
+  year   = {2026}
+}</code></pre>
+</section>
+</main>
+<footer class="wrap">The fly body comes from <a href="https://github.com/NeLy-EPFL/flygym">FlyGym</a>, and the neuron names from <a href="https://openworm.org">OpenWorm</a>.</footer>
+<script src="sim.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
