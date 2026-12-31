@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>What NSP enables · Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
+<link rel="stylesheet" href="../site.css?v=6">
+<link rel="stylesheet" href="preview.css">
+<script defer src="../sim.js"></script>
+<script defer src="preview.js"></script>
+</head>
+<body>
+<nav class="top wrap" aria-label="Project">
+
+  <a class="brand" href="../" aria-label="Neural Space Programming home">
+    <svg width="37" height="29" viewBox="0 0 38 30" aria-hidden="true"><path d="M5 23L15 6 24 22 33 8M5 23L24 22" stroke="currentColor" fill="none" stroke-width="2.2"/><circle cx="5" cy="23" r="4.5"/><circle cx="15" cy="6" r="4.5"/><circle fill="var(--red)" cx="24" cy="22" r="5"/><circle cx="33" cy="8" r="4"/></svg>NSP
+  </a>
+
+  <span class="preview">Preview</span>
+  <a id="original" class="code" href="../#try" target="_blank" rel="noopener">View original ↗</a>
+</nav>
+<main class="wrap" id="try">
+  <h1>What NSP enables</h1>
+  <div class="modes" role="group" aria-label="Choose a demonstration">
+    <button data-mode="read" aria-pressed="true">
+      <svg viewBox="0 0 28 24"><circle cx="11" cy="10" r="8"/><path d="m17 16 6 6M7 12l4-5 4 5"/><circle cx="7" cy="12" r="1"/><circle cx="15" cy="12" r="1"/></svg>
+      <span>Read the wiring</span><b>Read</b>
+    </button>
+    <button data-mode="edit" aria-pressed="false">
+      <svg viewBox="0 0 28 24"><circle cx="4" cy="12" r="3"/><circle cx="24" cy="12" r="3"/><path d="M7 12h4m6 0h4M14 6l-4 12m8-12-4 12"/></svg>
+      <span>Cut a synapse</span><b>Cut</b>
+    </button>
+    <button data-mode="extend" aria-pressed="false">
+      <svg viewBox="0 0 28 24"><path d="M1 15h5V7h5v8h6V7h9M5 21h18"/></svg>
+      <span>Add a rule</span><b>Extend</b>
+    </button>
+    <button data-mode="reuse" aria-pressed="false">
+      <svg viewBox="0 0 28 24"><circle cx="4" cy="6" r="2.5"/><circle cx="4" cy="18" r="2.5"/><circle cx="13" cy="12" r="2.5"/><path d="M6 7l5 4m-5 6 5-4m5-1h10m-4-4 4 4-4 4"/></svg>
+      <span>Transfer memory</span><b>Reuse</b>
+    </button>
+  </div>
+  <div class="lead">
+    <p id="intro"></p>
+    <div id="duration" class="switch" role="group" aria-label="Second cue duration" hidden>
+      <button data-length="brief" aria-pressed="true">Brief · 0.3 s</button>
+      <button data-length="long" aria-pressed="false">Long · 3 s</button>
+    </div>
+  </div>
+  <section id="stage" aria-label="Synchronized circuit and behavior comparison">
+    <div class="columns" aria-hidden="true"><span id="heading"></span><span>Neural circuit</span><span class="flow">⟶</span><span>Behavior</span></div>
+    <div id="rows"></div>
+    <div class="transport" id="player">
+      <button id="play" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path/></svg><span>Play</span></button>
+      <button id="replay" type="button" title="Replay" aria-label="Replay"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></svg></button>
+      <input id="position" aria-label="Animation progress" type="range" min="0" max="1000" value="0">
+      <output id="phase" aria-live="off">Loading…</output>
+    </div>
+  </section>
+  <section class="finding" aria-label="Study result">
+    <p id="result"></p>
+    <a id="source" target="_blank" rel="noopener">Source ↗</a>
+  </section>
+  <details id="explore">
+    <summary>Explore simulation</summary>
+    <div class="instruments">
+      <div class="options">
+        <div class="switch" id="view" role="group" aria-label="Inspect a circuit"><button data-view="0" aria-pressed="true"></button><button data-view="1" aria-pressed="false"></button></div>
+        <label id="direction">First cue <select id="cue"><option value="high">High salt</option><option value="low">Low salt</option></select></label>
+        <label id="transplant">Memory donor <select id="donor"></select></label>
+        <label>Speed <select id="rate"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+      </div>
+      <div class="detail-grid">
+        <figure><canvas id="network" role="img" aria-label="Connections and activity of the selected circuit"></canvas><figcaption id="networkLabel"></figcaption></figure>
+        <figure><canvas id="chart" role="img" aria-label="Measured behavior over simulation time for both runs"></canvas><figcaption id="chartLabel"></figcaption></figure>
+      </div>
+      <div id="timeControls" class="transport">
+        <button id="playDetail">Play</button><input type="range" id="simulation" aria-label="Simulation time in seconds" step=".01"><output id="time"></output>
+      </div>
+      <p id="note"></p>
+    </div>
+  </details>
+  <noscript>Enable JavaScript to run the comparison.</noscript>
+</main>
+<template id="row">
+  <div class="lane">
+    <h2></h2>
+    <figure><canvas class="circuit" role="img"></canvas><figcaption></figcaption></figure>
+    <span class="flow" aria-hidden="true">→</span>
+    <figure><canvas class="motion" role="img"></canvas><figcaption></figcaption></figure>
+  </div>
+</template>
+</body>
+</html>
