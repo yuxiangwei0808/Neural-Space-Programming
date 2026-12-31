@@ -1,0 +1,218 @@
+{
+ "chem_edits": [
+  {
+   "dst": 30,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 31,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 32,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 33,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.8
+  },
+  {
+   "dst": 1,
+   "src": 0,
+   "weight": 0.8
+  },
+  {
+   "dst": 2,
+   "src": 1,
+   "weight": 0.8
+  },
+  {
+   "dst": 3,
+   "src": 2,
+   "weight": 0.8
+  },
+  {
+   "dst": 30,
+   "src": 3,
+   "weight": 4
+  },
+  {
+   "dst": 31,
+   "src": 3,
+   "weight": 4
+  },
+  {
+   "dst": 289,
+   "src": 3,
+   "weight": 5
+  },
+  {
+   "dst": 32,
+   "src": 289,
+   "weight": 20
+  },
+  {
+   "dst": 33,
+   "src": 289,
+   "weight": 20
+  },
+  {
+   "dst": 4,
+   "src": 77,
+   "weight": 0.8
+  },
+  {
+   "dst": 5,
+   "src": 4,
+   "weight": 0.8
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 0.8
+  },
+  {
+   "dst": 7,
+   "src": 6,
+   "weight": 0.8
+  },
+  {
+   "dst": 32,
+   "src": 7,
+   "weight": 4
+  },
+  {
+   "dst": 33,
+   "src": 7,
+   "weight": 4
+  },
+  {
+   "dst": 294,
+   "src": 7,
+   "weight": 5
+  },
+  {
+   "dst": 30,
+   "src": 294,
+   "weight": 20
+  },
+  {
+   "dst": 31,
+   "src": 294,
+   "weight": 20
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_12, cue valence is stored by two mutually independent bistable latches: (AS11, AS2) for HIGH (driven directly by AWCL, routing via RIS->RMEL to enable high-target chemotaxis IL2DR) and (AS3, AS4) for LOW (driven directly by AWCR, routing via DVB->RMER to enable low-target IL2L and RMEL to silence IL2DR), while (AS5, AS6) handles F5 burst aversion. Direct cue-to-latch synapses cause immediate latching on brief distractors and lack cross-reset. This patch removes the 4 direct AWCL/AWCR->latch edges and inserts two symmetric 4-stage slow excitatory duration-filter cascades (ADAL->ADAR->ADEL->ADER for HIGH; ADFL->ADFR->ADLL->ADLR for LOW; tau_m=250 ms, e_leak=-75 mV, theta=-48 mV, beta=0.8, w=0.8). High threshold placement shrinks pulse width by ~180 ms per stage, rejecting <=0.45 s distractors (stages 3-4 stay >20 mV below threshold) while cleanly triggering at ~1.0 s for 2.0 s initial cues and 2.5-3.5 s overrides, and decaying completely within ~2 s of offset. Each filter output sets its target latch (+4) and drives a fast GABAergic reset neuron (VD1 for HIGH->resets AS3/AS4; VD2 for LOW->resets AS11/AS2; -20) for clean bidirectional overwrite while leaving F1-F6 pathways untouched.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.5,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 289,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -35
+  },
+  {
+   "beta": 0.5,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 294,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -35
+  }
+ ]
+}

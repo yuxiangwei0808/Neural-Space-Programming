@@ -1,0 +1,27 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 76,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -15.0,
+   "beta": 0.8,
+   "bias": 4.0,
+   "input_gain": 60.0
+  },
+  {
+   "idx": 77,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -15.0,
+   "beta": 0.8,
+   "bias": 4.0,
+   "input_gain": 60.0
+  }
+ ],
+ "chem_edits": [],
+ "gap_edits": [],
+ "mechanism": "AINL/AINR form the recurrent cue-enabled latch; AIYL/AIYR form the recurrent low-valence latch. AWCR activates both pairs, while AWCL activates AINL/AINR and recruits DVB to inhibit and reset AIYL/AIYR. The patch makes both cue cells duration filters while preserving their existing outputs. Their resting equilibrium becomes -71 mV and cue-on equilibrium -11 mV, with a 250 ms membrane constant and release threshold -15 mV. A 450 ms distractor produces peak release approximately 0.009, insufficient to activate either latch or DVB. A 2 s initial cue produces release approximately 0.96, and sustained overrides provide longer activation. Sustained low cues therefore set the low-valence latch; sustained high cues reset it through DVB. Existing recurrence retains the selected state throughout the subsequent delay. Touch, burst, navigation, and motor pathways remain unchanged."
+}

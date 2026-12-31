@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "neural-space-programming"
+version = "1.0.0"
+description = "Language models write the wiring code of neural systems that run on their own"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+dependencies = ["numpy>=1.22", "scipy>=1.9"]
+
+[project.optional-dependencies]
+walk = ["mujoco==3.9.0"]
+baselines = ["mujoco==3.9.0", "jax>=0.12", "optax>=0.2.9", "torch"]
+test = ["pytest"]
+
+[project.urls]
+Repository = "https://github.com/yuxiangwei0808/Neural-Space-Programming"
+
+[project.scripts]
+nsp = "nsp.command:main"
+
+[tool.setuptools]
+packages = ["nsp", "nsp.odor", "nsp.nav", "nsp.walk"]
+
+[tool.setuptools.package-data]
+"nsp.odor" = ["stepping.c"]
+"nsp.nav" = ["cells.csv"]
+"nsp.walk" = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

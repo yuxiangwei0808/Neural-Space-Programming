@@ -1,0 +1,248 @@
+{
+ "chem_edits": [
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 25,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.8
+  },
+  {
+   "dst": 2,
+   "src": 0,
+   "weight": 0.8
+  },
+  {
+   "dst": 4,
+   "src": 2,
+   "weight": 0.8
+  },
+  {
+   "dst": 6,
+   "src": 4,
+   "weight": 0.8
+  },
+  {
+   "dst": 8,
+   "src": 6,
+   "weight": 0.8
+  },
+  {
+   "dst": 17,
+   "src": 8,
+   "weight": 3
+  },
+  {
+   "dst": 18,
+   "src": 8,
+   "weight": 3
+  },
+  {
+   "dst": 289,
+   "src": 8,
+   "weight": 3
+  },
+  {
+   "dst": 19,
+   "src": 289,
+   "weight": 10
+  },
+  {
+   "dst": 25,
+   "src": 289,
+   "weight": 10
+  },
+  {
+   "dst": 1,
+   "src": 77,
+   "weight": 0.8
+  },
+  {
+   "dst": 3,
+   "src": 1,
+   "weight": 0.8
+  },
+  {
+   "dst": 5,
+   "src": 3,
+   "weight": 0.8
+  },
+  {
+   "dst": 7,
+   "src": 5,
+   "weight": 0.8
+  },
+  {
+   "dst": 9,
+   "src": 7,
+   "weight": 0.8
+  },
+  {
+   "dst": 19,
+   "src": 9,
+   "weight": 3
+  },
+  {
+   "dst": 25,
+   "src": 9,
+   "weight": 3
+  },
+  {
+   "dst": 294,
+   "src": 9,
+   "weight": 3
+  },
+  {
+   "dst": 17,
+   "src": 294,
+   "weight": 10
+  },
+  {
+   "dst": 18,
+   "src": 294,
+   "weight": 10
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_20, cue valence is stored by two bistable excitatory latches: (17 AINR, 18 AIYL) for HIGH (driven directly by 76 AWCL) and (19 AIYR, 25 ALNL) for LOW (driven directly by 77 AWCR), which gate steering via 36 AS7/37 AS8 and suppress default chemotaxis (35 AS6) via 106 DD3/107 DD4. To add F7 without disturbing F1-F6, we remove the 4 direct cue-to-latch edges and insert two symmetric 5-stage slow thresholded delay cascades (HIGH: 76->0->2->4->6->8; LOW: 77->1->3->5->7->9; tau_m=250 ms, e_leak=-75 mV, theta=-49 mV, beta=0.8, bias=0, w=0.8). Each stage rises across threshold in ~225 ms and falls in ~62 ms, creating a ~0.9-1.1 s duration threshold invariant across dt=10/5 ms and current noise: <=0.45 s distractors die out by stage 3 (stage 5 stays at -75 mV), while 2.0 s initial cues and 2.5-3.5 s overrides drive stage 5 (8 or 9) strongly ON for >=1.0 s. Stage 5 sets its target latch (+3) and excites a dedicated GABAergic reset interneuron (289 VD1 for HIGH, 294 VD2 for LOW) that inhibits the opposite latch (-10), cleanly executing bidirectional memory overwrite.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -49
+  },
+  {
+   "beta": 0.5,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 289,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.5,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 294,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  }
+ ]
+}

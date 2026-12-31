@@ -1,0 +1,218 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 4,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 6,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 8,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 9,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 10,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 11,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 16,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 17,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 0.9
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 0.9
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 0.9
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 0.9
+  },
+  {
+   "src": 3,
+   "dst": 10,
+   "weight": 1.6
+  },
+  {
+   "src": 3,
+   "dst": 11,
+   "weight": 1.6
+  },
+  {
+   "src": 3,
+   "dst": 4,
+   "weight": 1.3
+  },
+  {
+   "src": 4,
+   "dst": 16,
+   "weight": 3.0
+  },
+  {
+   "src": 4,
+   "dst": 17,
+   "weight": 3.0
+  },
+  {
+   "src": 77,
+   "dst": 5,
+   "weight": 0.9
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 0.9
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "weight": 0.9
+  },
+  {
+   "src": 7,
+   "dst": 8,
+   "weight": 0.9
+  },
+  {
+   "src": 8,
+   "dst": 16,
+   "weight": 1.6
+  },
+  {
+   "src": 8,
+   "dst": 17,
+   "weight": 1.6
+  },
+  {
+   "src": 8,
+   "dst": 9,
+   "weight": 1.3
+  },
+  {
+   "src": 9,
+   "dst": 10,
+   "weight": 3.0
+  },
+  {
+   "src": 9,
+   "dst": 11,
+   "weight": 3.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The existing high and low memories are the mutually excitatory pairs AIAL/AIAR (10/11) and AINL/AINR (16/17), feeding AS6 and AS5 respectively. Replace direct cue access with symmetric four-stage duration filters using previously disconnected cells. Each stage has a 250 ms membrane constant and requires strong upstream release; brief pulses attenuate through the cascade, whereas sustained cues activate its final stage. The final stage excites both cells of the corresponding existing memory and recruits an inhibitory relay that extinguishes both cells of the opposite memory. After cue offset, the original recurrent pair retains the selected valence. This provides bidirectional overwrite without a wall-clock timer. Existing memory recurrence, steering outputs, touch pathways, burst-state circuitry, and posterior reset connections remain unchanged. The patch touches 16 neurons and edits 22 synapses. Behavioral performance has not been simulated."
+}

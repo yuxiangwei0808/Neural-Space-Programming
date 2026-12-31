@@ -1,0 +1,278 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 13,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 14,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 15,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 20,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 21,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 22,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 27,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 41,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 42,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 43,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 44,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 45,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 46,
+   "sign": -1,
+   "tau_m": 40.0,
+   "e_leak": -70.0,
+   "theta": -38.0,
+   "beta": 0.5,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 47,
+   "sign": -1,
+   "tau_m": 40.0,
+   "e_leak": -70.0,
+   "theta": -38.0,
+   "beta": 0.5,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 10,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 11,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 16,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 17,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 13,
+   "weight": 1.1
+  },
+  {
+   "src": 13,
+   "dst": 14,
+   "weight": 1.1
+  },
+  {
+   "src": 14,
+   "dst": 15,
+   "weight": 1.1
+  },
+  {
+   "src": 15,
+   "dst": 20,
+   "weight": 1.1
+  },
+  {
+   "src": 20,
+   "dst": 21,
+   "weight": 1.1
+  },
+  {
+   "src": 21,
+   "dst": 22,
+   "weight": 1.1
+  },
+  {
+   "src": 77,
+   "dst": 27,
+   "weight": 1.1
+  },
+  {
+   "src": 27,
+   "dst": 41,
+   "weight": 1.1
+  },
+  {
+   "src": 41,
+   "dst": 42,
+   "weight": 1.1
+  },
+  {
+   "src": 42,
+   "dst": 43,
+   "weight": 1.1
+  },
+  {
+   "src": 43,
+   "dst": 44,
+   "weight": 1.1
+  },
+  {
+   "src": 44,
+   "dst": 45,
+   "weight": 1.1
+  },
+  {
+   "src": 22,
+   "dst": 10,
+   "weight": 3.0
+  },
+  {
+   "src": 22,
+   "dst": 11,
+   "weight": 3.0
+  },
+  {
+   "src": 45,
+   "dst": 16,
+   "weight": 3.0
+  },
+  {
+   "src": 45,
+   "dst": 17,
+   "weight": 3.0
+  },
+  {
+   "src": 22,
+   "dst": 46,
+   "weight": 3.0
+  },
+  {
+   "src": 45,
+   "dst": 47,
+   "weight": 3.0
+  },
+  {
+   "src": 46,
+   "dst": 16,
+   "weight": 8.0
+  },
+  {
+   "src": 46,
+   "dst": 17,
+   "weight": 8.0
+  },
+  {
+   "src": 47,
+   "dst": 10,
+   "weight": 8.0
+  },
+  {
+   "src": 47,
+   "dst": 11,
+   "weight": 8.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "Existing high memory is the recurrent AIAL/AIAR pair (10/11), driving DD2; low memory is AINL/AINR (16/17), driving AVL. The separate AIYL/AIYR burst latch also drives AVL. Replace direct cue writes with symmetric six-stage duration filters using previously disconnected cells. Their slow membranes, steep release curves and weak excitation progressively attenuate brief pulses while transmitting sustained cues. Each final stage writes its corresponding original memory pair and activates an inhibitory relay that clears both cells of the opposite pair, enabling bidirectional overwrite. After cue removal, the original recurrent pairs retain the selected state. Burst/reset, touch, navigation and motor circuitry remain unchanged. The patch touches 20 neurons and changes 26 synapses. Behavioral performance has not been simulated."
+}

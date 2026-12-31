@@ -1,0 +1,378 @@
+{
+ "chem_edits": [
+  {
+   "dst": 16,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 111,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 41,
+   "src": 76,
+   "weight": 2.5
+  },
+  {
+   "dst": 42,
+   "src": 41,
+   "weight": 3
+  },
+  {
+   "dst": 43,
+   "src": 76,
+   "weight": 0.85
+  },
+  {
+   "dst": 44,
+   "src": 43,
+   "weight": 0.85
+  },
+  {
+   "dst": 45,
+   "src": 44,
+   "weight": 0.85
+  },
+  {
+   "dst": 46,
+   "src": 45,
+   "weight": 0.85
+  },
+  {
+   "dst": 47,
+   "src": 46,
+   "weight": 0.85
+  },
+  {
+   "dst": 48,
+   "src": 47,
+   "weight": 0.85
+  },
+  {
+   "dst": 43,
+   "src": 42,
+   "weight": 8
+  },
+  {
+   "dst": 44,
+   "src": 42,
+   "weight": 8
+  },
+  {
+   "dst": 45,
+   "src": 42,
+   "weight": 8
+  },
+  {
+   "dst": 46,
+   "src": 42,
+   "weight": 8
+  },
+  {
+   "dst": 47,
+   "src": 42,
+   "weight": 8
+  },
+  {
+   "dst": 48,
+   "src": 42,
+   "weight": 8
+  },
+  {
+   "dst": 16,
+   "src": 48,
+   "weight": 1.2
+  },
+  {
+   "dst": 17,
+   "src": 48,
+   "weight": 1.2
+  },
+  {
+   "dst": 111,
+   "src": 48,
+   "weight": 1.33333
+  },
+  {
+   "dst": 49,
+   "src": 77,
+   "weight": 2.5
+  },
+  {
+   "dst": 50,
+   "src": 49,
+   "weight": 3
+  },
+  {
+   "dst": 51,
+   "src": 77,
+   "weight": 0.85
+  },
+  {
+   "dst": 52,
+   "src": 51,
+   "weight": 0.85
+  },
+  {
+   "dst": 53,
+   "src": 52,
+   "weight": 0.85
+  },
+  {
+   "dst": 54,
+   "src": 53,
+   "weight": 0.85
+  },
+  {
+   "dst": 55,
+   "src": 54,
+   "weight": 0.85
+  },
+  {
+   "dst": 56,
+   "src": 55,
+   "weight": 0.85
+  },
+  {
+   "dst": 51,
+   "src": 50,
+   "weight": 8
+  },
+  {
+   "dst": 52,
+   "src": 50,
+   "weight": 8
+  },
+  {
+   "dst": 53,
+   "src": 50,
+   "weight": 8
+  },
+  {
+   "dst": 54,
+   "src": 50,
+   "weight": 8
+  },
+  {
+   "dst": 55,
+   "src": 50,
+   "weight": 8
+  },
+  {
+   "dst": 56,
+   "src": 50,
+   "weight": 8
+  },
+  {
+   "dst": 16,
+   "src": 56,
+   "weight": 1.2
+  },
+  {
+   "dst": 17,
+   "src": 56,
+   "weight": 1.2
+  },
+  {
+   "dst": 18,
+   "src": 56,
+   "weight": 1.2
+  },
+  {
+   "dst": 19,
+   "src": 56,
+   "weight": 1.2
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_09, valence memory is stored by two gap+excitatory bistable latches: AINL/AINR (16/17, cue-seen, set by either AWCL or AWCR) and AIYL/AIYR (18/19, low-target valence, set by AWCR and reset by AWCL via inhibitory DVB 111). At hold concentration c=0.50, toggling AIYL/AIYR automatically updates the downstream set-point latch AS5/AS6 via ADAR (high) and IL2VL/VD5/MCL (low), so bidirectional overwrite already works once cues are duration-filtered. The patch disconnects direct AWCL/AWCR synapses to AINL/R, AIYL/R, and DVB, and inserts two identical temporal duration filters using 16 disconnected interneurons: ASGL-ASJR (41-48) for AWCL and ASKL-AVBR (49-56) for AWCR. Each filter pairs a 6-stage slow excitatory delay chain (tau_m=250 ms, e_leak=-75 mV, theta=-50 mV, w=0.85, ~185 ms/stage, total threshold ~1.14 s) with a fast normally-ON inhibitory clamp (42/50, turned off during cue presence via inverter 41/49). Brief distractors (<=0.45 s) terminate before stage 3 fires, and the clamp immediately shunts all stages back to -79.4 mV, leaving the output stage completely silent. Sustained cues (2.0 s initial, 2.5-3.5 s override) fully activate the output stage (48/56) for >=0.85 s, cleanly writing or bidirectionally overwriting memory while preserving F1-F6 identically at 10 ms and 5 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 41,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 42,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 43,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 44,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 45,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 46,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 47,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 48,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 49,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 50,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 51,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 52,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 53,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 54,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 55,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 56,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  }
+ ]
+}

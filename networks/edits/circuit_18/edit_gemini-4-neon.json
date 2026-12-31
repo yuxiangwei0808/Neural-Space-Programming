@@ -1,0 +1,318 @@
+{
+ "chem_edits": [
+  {
+   "dst": 10,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 11,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 16,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 25,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 26,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 6
+  },
+  {
+   "dst": 2,
+   "src": 0,
+   "weight": 6
+  },
+  {
+   "dst": 4,
+   "src": 2,
+   "weight": 6
+  },
+  {
+   "dst": 8,
+   "src": 2,
+   "weight": 6
+  },
+  {
+   "dst": 6,
+   "src": 4,
+   "weight": 2.2
+  },
+  {
+   "dst": 8,
+   "src": 6,
+   "weight": 6
+  },
+  {
+   "dst": 10,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 11,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 16,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 17,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 12,
+   "src": 8,
+   "weight": 6
+  },
+  {
+   "dst": 18,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 19,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 25,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 26,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 1,
+   "src": 77,
+   "weight": 6
+  },
+  {
+   "dst": 3,
+   "src": 1,
+   "weight": 6
+  },
+  {
+   "dst": 5,
+   "src": 3,
+   "weight": 6
+  },
+  {
+   "dst": 9,
+   "src": 3,
+   "weight": 6
+  },
+  {
+   "dst": 7,
+   "src": 5,
+   "weight": 2.2
+  },
+  {
+   "dst": 9,
+   "src": 7,
+   "weight": 6
+  },
+  {
+   "dst": 18,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 19,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 25,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 26,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 13,
+   "src": 9,
+   "weight": 6
+  },
+  {
+   "dst": 10,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 11,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 16,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 17,
+   "src": 13,
+   "weight": 20
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_18, AWCL (76) and AWCR (77) directly drove two uncoupled 4-neuron excitatory latches: HIGH {10,11,16,17} (AIAL/R, AINL/R) and LOW {18,19,25,26} (AIYL/R, ALNL/R), which gate downstream F1-F6 steering via AVL, DD1, DD2, and DD4. This patch deletes those 8 direct cue-to-latch synapses and inserts symmetric 2-stage disinhibitory duration-filter and overwrite pathways using 12 disconnected interneurons (HIGH: ADAL/ADEL/ADFL/ADLL/AFDL/AIBL; LOW: ADAR/ADER/ADFR/ADLR/AFDR/AIBR). Each cue excites a fast inverter (ADAL/R) that suppresses a tonic inhibitor (ADEL/R), releasing slow integrator ADFL/R (tau_m=250 ms, g_tot=1) to rise from -71.4 mV toward -20 mV. Only after ~0.62 s does ADFL/R silence tonic inhibitor ADLL/R, releasing slow integrator AFDL/R (tau_m=250 ms) to cross threshold at ~1.15 s. Distractors <=0.45 s end before ADLL/R drops, and ADEL/R rapidly resets both slow integrators at cue offset. Sustained cues (>=2.0 s initial, >=2.5 s override) activate AFDL/R, exciting the target latch (weight 4) and inhibitory reset cell AIBL/R (weight 20) to force the opposite latch off while leaving all downstream F1-F6 circuitry intact.",
+ "neuron_edits": [
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -65,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -35
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -65,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -35
+  },
+  {
+   "beta": 0.6,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.6,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -26
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -26
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -53
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -53
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -26
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -26
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -65,
+   "idx": 12,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -35
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -65,
+   "idx": 13,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -35
+  }
+ ]
+}

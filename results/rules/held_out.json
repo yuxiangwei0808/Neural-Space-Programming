@@ -1,0 +1,394 @@
+{
+ "seeds": [
+  8231187406447276158,
+  9138888847801967634,
+  5610530670803671912,
+  4962784030682826286
+ ],
+ "networks": {
+  "similarity_gemini-4-neon_01": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_02": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_03": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_04": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_05": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_06": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_07": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_08": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_09": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_10": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_11": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_12": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_13": {
+   "rule": "similarity",
+   "passed": false,
+   "accuracy": 0.5,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_14": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_15": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gemini-4-neon_16": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_01": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_02": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_03": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_04": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_05": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_06": {
+   "rule": "similarity",
+   "passed": false,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_07": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_08": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_09": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_10": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_11": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_12": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_13": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_14": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_15": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "similarity_gpt-6-astra_16": {
+   "rule": "similarity",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_01": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_02": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_03": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_04": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_05": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_06": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_07": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_08": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_09": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_10": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_11": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_12": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_13": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_14": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_15": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gemini-4-neon_16": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_01": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_02": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_03": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_04": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_05": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_06": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_07": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_08": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_09": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_10": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_11": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_12": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_13": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_14": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_15": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  },
+  "value_gpt-6-astra_16": {
+   "rule": "value",
+   "passed": true,
+   "accuracy": 1.0,
+   "other_rule_accuracy": 0.5
+  }
+ }
+}

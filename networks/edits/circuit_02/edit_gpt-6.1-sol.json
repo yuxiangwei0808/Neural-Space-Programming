@@ -1,0 +1,53 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -65.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 76,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -15.0,
+   "beta": 0.8,
+   "bias": 2.0,
+   "input_gain": 60.0
+  },
+  {
+   "idx": 77,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -15.0,
+   "beta": 0.8,
+   "bias": 2.0,
+   "input_gain": 60.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 1.2
+  },
+  {
+   "src": 0,
+   "dst": 16,
+   "weight": 2.0
+  },
+  {
+   "src": 0,
+   "dst": 17,
+   "weight": 2.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "AIAL/AIAR form the recurrent cue-enable latch; AINL/AINR form the recurrent low-valence latch. Both cues enable AIAL/AIAR, while AWCR additionally sets AINL/AINR. The patch converts both cue cells into duration gates: their resting equilibrium is -73 mV and stimulated equilibrium -13 mV, with 250 ms membrane constants and steep release thresholds at -15 mV. A 450 ms distractor produces peak deterministic release below 0.002, whereas sustained cues produce strong release and engage the existing latches. Sustained AWCR retains its original low-memory setting pathway. Sustained AWCL additionally recruits inhibitory ADAL, which suppresses both AIN cells strongly enough to extinguish their recurrent low-memory state. After cue withdrawal, the existing recurrent latches retain the selected valence. The burst-state pathway, posterior reset pathway, sensory processing, and motor connections retain their original parameters and edges."
+}

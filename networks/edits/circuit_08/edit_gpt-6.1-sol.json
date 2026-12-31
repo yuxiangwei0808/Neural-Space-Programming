@@ -1,0 +1,158 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 6,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 7,
+   "sign": -1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -45.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 77,
+   "dst": 16,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 17,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 0,
+   "weight": 0.5
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 0.5
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 0.5
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 0.5
+  },
+  {
+   "src": 3,
+   "dst": 16,
+   "weight": 1.0
+  },
+  {
+   "src": 3,
+   "dst": 17,
+   "weight": 1.0
+  },
+  {
+   "src": 76,
+   "dst": 4,
+   "weight": 0.5
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 0.5
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 0.5
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "weight": 0.5
+  },
+  {
+   "src": 7,
+   "dst": 16,
+   "weight": 3.0
+  },
+  {
+   "src": 7,
+   "dst": 17,
+   "weight": 3.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "AIAL/AIAR retain the common cue latch. AINL/AINR form the recurrent low-valence latch, acting through AS11/DD4; its inactive state represents high valence. Replace direct low-cue writes with a four-stage, 250-ms threshold cascade. A matching high-cue cascade ends in an inhibitory neuron that resets both AIN cells. Weak interstage excitation makes brief pulses attenuate, while sustained cues propagate to write or erase the latch. Recurrent AIN excitation retains low memory after filtered input ends; high-driven inhibition returns it to its inactive attractor. The existing AIYL/AIYR burst-state pathway, posterior reset, sensory processing, and motor connections remain intact. This patch touches 12 neurons and changes 14 synapses. Performance has not been simulated."
+}

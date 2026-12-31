@@ -1,0 +1,218 @@
+{
+ "chem_edits": [
+  {
+   "dst": 16,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.8
+  },
+  {
+   "dst": 1,
+   "src": 0,
+   "weight": 0.8
+  },
+  {
+   "dst": 2,
+   "src": 1,
+   "weight": 0.8
+  },
+  {
+   "dst": 3,
+   "src": 2,
+   "weight": 0.8
+  },
+  {
+   "dst": 16,
+   "src": 3,
+   "weight": 0.9
+  },
+  {
+   "dst": 17,
+   "src": 3,
+   "weight": 0.9
+  },
+  {
+   "dst": 111,
+   "src": 3,
+   "weight": 1
+  },
+  {
+   "dst": 18,
+   "src": 111,
+   "weight": 3.5
+  },
+  {
+   "dst": 19,
+   "src": 111,
+   "weight": 3.5
+  },
+  {
+   "dst": 4,
+   "src": 77,
+   "weight": 0.8
+  },
+  {
+   "dst": 5,
+   "src": 4,
+   "weight": 0.8
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 0.8
+  },
+  {
+   "dst": 7,
+   "src": 6,
+   "weight": 0.8
+  },
+  {
+   "dst": 18,
+   "src": 7,
+   "weight": 0.9
+  },
+  {
+   "dst": 19,
+   "src": 7,
+   "weight": 0.9
+  },
+  {
+   "dst": 204,
+   "src": 7,
+   "weight": 1
+  },
+  {
+   "dst": 16,
+   "src": 204,
+   "weight": 3.5
+  },
+  {
+   "dst": 17,
+   "src": 204,
+   "weight": 3.5
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_05, cue valence memory is stored by two independent reciprocal excitatory bistable latches: AWCL (76) directly drives the HIGH latch AINL/AINR (16/17), and AWCR (77) directly drives the LOW latch AIYL/AIYR (18/19), which downstream control the cue-mode switch DD4/DD5 and valence router AS5/DD2/DD3 without mutual reset. To add F7 while keeping F1-F6 intact, we delete the four direct AWCL->AINL/R and AWCR->AIYL/R synapses and insert symmetric 4-stage feedforward pulse-shrinking cascades using disconnected excitatory interneurons: ADAL->ADAR->ADEL->ADER (0->1->2->3) for HIGH and ADFL->ADFR->ADLL->ADLR (4->5->6->7) for LOW (tau_m=250 ms, e_leak=-75 mV, theta=-47.5 mV, beta=0.8, w=0.8). Each stage rises in ~270 ms and falls in ~47 ms, shrinking pulses by ~220 ms/stage (~1.0 s total cutoff): brief distractors (<=0.45 s) extinguish by stage 2-3 (stage 4 stays at -75 mV), whereas 2.0 s initial cues and >=2.5 s overrides saturate stage 4 (s~0.99) by ~1.1 s for >=1.0 s. Stage 4 excites its target latch (w=0.9) and drives a disconnected GABAergic reset cell\u2014DVB (111) for HIGH, RIS (204) for LOW\u2014that strongly inhibits the opposite latch (w=3.5, effective -3.5), cleanly overwriting memory bidirectionally at both dt=10 ms and dt=5 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -47.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -60,
+   "idx": 111,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -40
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -60,
+   "idx": 204,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -40
+  }
+ ]
+}

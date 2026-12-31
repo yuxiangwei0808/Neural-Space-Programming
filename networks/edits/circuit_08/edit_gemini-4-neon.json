@@ -1,0 +1,158 @@
+{
+ "chem_edits": [
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 77,
+   "weight": 0.7
+  },
+  {
+   "dst": 1,
+   "src": 0,
+   "weight": 0.7
+  },
+  {
+   "dst": 2,
+   "src": 1,
+   "weight": 0.7
+  },
+  {
+   "dst": 3,
+   "src": 2,
+   "weight": 0.7
+  },
+  {
+   "dst": 16,
+   "src": 3,
+   "weight": 1
+  },
+  {
+   "dst": 17,
+   "src": 3,
+   "weight": 1
+  },
+  {
+   "dst": 4,
+   "src": 76,
+   "weight": 0.7
+  },
+  {
+   "dst": 5,
+   "src": 4,
+   "weight": 0.7
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 0.7
+  },
+  {
+   "dst": 297,
+   "src": 6,
+   "weight": 0.7
+  },
+  {
+   "dst": 16,
+   "src": 297,
+   "weight": 3
+  },
+  {
+   "dst": 17,
+   "src": 297,
+   "weight": 3
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_08, both AWCL (76, HIGH) and AWCR (77, LOW) latch the cue-mode pair AIAL/AIAR (10/11) ON (preserved untouched so standard chemotaxis and cue-mode gating remain intact), while AWCR directly latched the LOW-valence memory pair AINL/AINR (16/17) ON (driving AS11->DD4-|DD5 to switch steering from c=0.80 to c=0.20, separate from F5's AIYL/AIYR burst latch). This patch removes the direct AWCR->AINL/AINR edges and inserts two symmetric 4-stage duration-filter cascades using previously disconnected neurons (tau_m=250 ms, e_leak=-75 mV, bias=-15 mV, theta=-60 mV, beta=0.8, inter-stage weight 0.7): (1) LOW-set chain AWCR->ADAL(0)->ADAR(1)->ADEL(2)->ADER(3)->AINL/AINR (+1.0), and (2) HIGH-reset chain AWCL->ADFL(4)->ADFR(5)->ADLL(6)->VD5(297, GABA -1)-|AINL/AINR (-3.0). Each stage rests at -90 mV and rises toward -52.94 mV (tau_eff=147 ms), taking ~244 ms to cross -60 mV but decaying below -60 mV in ~53 ms when input stops. Thus each stage shrinks pulse duration by ~191 ms, completely extinguishing <=0.45 s distractors before stage 3 while cleanly activating stage 4 at ~1.05 s for 2.0 s initial cues and 2.5-3.5 s overrides to bidirectionally set or reset AINL/AINR well before release.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -60
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 297,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -60
+  }
+ ]
+}

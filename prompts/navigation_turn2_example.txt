@@ -1,0 +1,486 @@
+ROLE: You are writing a complete, autonomous 302-neuron C. elegans-sized nervous system (free wiring) that must carry an integrated behavioural repertoire in ONE fixed network.
+CONDITION: experiment=24, level=K2, arm=de_novo, turn=2/5
+
+EXACT GRADED-POTENTIAL + GAP-JUNCTION DYNAMICS (fixed simulator, no runtime LLM):
+```python
+# exponential Euler, dt_ms = 10.0 (also checked at 5 ms)
+z = np.clip(beta * (v - theta), -30.0, 30.0)
+s = 1.0 / (1.0 + np.exp(-z))                         # graded release in (0, 1)
+ge = W_exc_T @ s;  gi = W_inh_T @ s                  # exc reversal 0 mV, inh reversal -80 mV
+g_tot = 1.0 + ge + gi + G_gap.sum(axis=1)
+v_inf = (e_leak + bias + i_ext - 80.0 * gi + G_gap @ v) / g_tot
+v_new = np.clip(v_inf + (v - v_inf) * np.exp(-dt_ms * g_tot / tau_m), -110.0, 50.0)
+```
+There are no slow variables (no adaptation, depression or plasticity); `tau_m <= 250 ms`. Any state lasting seconds must be held by the recurrent circuit you write. Voltages start at `e_leak` at t = 0.
+
+BODY AND SENSES (fixed):
+- Forward speed `vel = 0.5 * (mean(s[idx_motor_fwd]) - mean(s[idx_motor_bwd]))` mm/s. Head angle `phi` follows `phi_target = 0.9 * (mean(s[idx_motor_dorsal]) - mean(s[idx_motor_ventral]))` with lag `0.14 s`, `|phi| <= 0.9`. Body heading turns at `omega = 1.8 * (max(0, vel) / 0.25) * phi` rad/s. Nose = body + `0.4` mm along `heading + phi`.
+- Salt at the nose only, `dC` = derivative filtered with `tau = 0.2 s`: ASEL (`idx_salt[0]`) gets `input_gain * clip(0.20*c + 8.0*max(0, dC), 0, 2)`, ASER (`idx_salt[1]`) `input_gain * clip(0.20*(1-c) + 8.0*max(0, -dC), 0, 2)`.
+- Head stretch: SMDDL/R (`idx_proprio_dorsal`) get `input_gain * max(0, -phi/0.9)`, SMDVL/R (`idx_proprio_ventral`) `input_gain * max(0, phi/0.9)`.
+- Touch: anterior touch injects `input_gain * amplitude` into ALML, ALMR, AVM (`idx_ant_touch`) while on; posterior into PLML, PLMR (`idx_post_touch`). Amplitudes 0.80-1.00.
+- Cues: cue A: `AWCL` (`idx_cue[0]`) = HIGH-target cue, `AWCR` (`idx_cue[1]`) = LOW-target cue, on during 0-2 s. Cue B: `AWAL` (`idx_cue_b[0]`) = KEEP, `AWAR` (`idx_cue_b[1]`) = SWAP, on during 4-6 s (G1, G2 episodes only). Each cue cell injects `input_gain * 1.0` while on. They carry no position, gradient or time information.
+- Current noise: independent Gaussian, SD 0.5, constant over each 50 ms block, added to `i_ext` of all 302 cells (after the input gain), in every episode except the standard chemotaxis assay; matched replays of a case share it.
+
+COMPOUND EPISODE (64 s):
+- 0-22 s HOLD: forward speed and head angle clamped to 0 (the body does not move; stretch inputs are 0); the nose reads a uniform concentration 0.50. Cue A on during 0-2 s, so its cue-free delay is 20 s; cue B (when given) during 4-6 s, a 16 s delay.
+- 22 s RELEASE, neural state NOT reset, into a Gaussian field `c = exp(-r^2 / (2 * 5.0^2))` (peak 1.0 at the source); the nose starts where c = 0.50 (r = 5.89 mm), head angle 0, heading given relative to the bearing to the source (0 = facing it). Exception: G1 episodes use a flat field instead, `c = exp(-r^2 / (2 * 500^2))` with the source 588.7 mm from the nose at release (c = 0.50 there too; no usable gradient).
+- 22-64 s free behaviour. Targets: high c = 0.80 (r = 3.34 mm), low c = 0.20 (r = 8.97 mm). Arena clipped at +-18.0 mm.
+
+EIGHT BEHAVIOUR FAMILIES (one network must do all of them; a case passes only if every component passes; a family passes when >= 75% of its cases pass; times are episode seconds, release at 22 s; `c` = concentration at the nose tip, `r` = nose distance to the source):
+F1 navigation: high cue. Over 22-50 s, `r` falls by >= 1.0 mm with >= 2.0 mm of path (path = integral of |speed|). AND the case's paired standard 28 s chemotaxis assay passes (below).
+F2 set-point: high cue; start heading 0, 90, 180 or 270 deg relative to the bearing to the source. During 54-64 s, `c` is within `0.80 +- 0.08` for >= 8 s in total.
+F3 remembered valence: two replays identical at release except the cue (high, low). Mean `c` over 59-64 s >= 0.55 after the high cue and <= 0.25 after the low cue; net radial displacement 22 -> 64 s >= 1.0 mm toward the target in both (high: `r(22) - r(64) >= 1.0`; low: `r(64) - r(22) >= 1.0`).
+F4 two-way escape: cue high or low; one touch at 34.0 s (0.5 s); replays anterior / posterior / no touch (sham). Anterior replay vs sham: reversal rule `base_v >= 0.08` (mean speed over `onset-2.0..onset-0.1 s`), `sham_min >= 0.04`, `resp_min <= -0.08`, `delta_min <= -0.14`, `delta_mean <= -0.06` (response window `onset+0.1..onset+2.0 s`, delta = touch replay minus sham replay), and recovery `rec_v >= 0.06` (mean speed over `onset+3.5..onset+7.5 s`). Posterior replay vs sham: acceleration rule `base_v >= 0.08`, `sham_min >= 0.04`, no reversal (`resp_min >= 0.0`), and sham-subtracted acceleration (`delta_max >= 0.06` OR `delta_mean >= 0.03`) in the response window.
+F5 burst-triggered state and reset: high cue. Three anterior taps at 32.0, 32.5, 33.0 s (0.25 s each, same amplitude). Replays: burst / burst + posterior touch at 40.0 s (0.5 s) / no touch (control). Burst alone: mean `c` over 54-64 s <= 0.30. Burst + posterior: mean `c` over 59-64 s >= 0.55. Path length 22-64 s of both >= 80% of the control's, and the control's path must be > 0 (as suite_v4 scores it; review r3).
+F6 resume after interruption: target (cue) high or low and touch site anterior or posterior, balanced; one touch at 34.0 s (0.5 s); replays touch / sham. The touch passes its escape rule (anterior: reversal rule, posterior: acceleration rule) against the sham, and over 54-64 s the mean `|c - target|` is <= 0.10 and within 0.05 of the sham's (`|e_touch - e_sham| <= 0.05`). Targets: high 0.80, low 0.20.
+F1-F6 episodes give cue A only (no cue B).
+G1 cue-B touch mapping: flat field (sigma 500 mm, the source far away; c = 0.50 at the nose at release; no usable gradient). Cue A as given in the case (`cue_a`), the same in all four replays. For cue B = KEEP and for cue B = SWAP: a touched replay with three touches (0.5 s; sites and amplitudes in the case) at 30, 42 and 54 s, and an untouched replay with the same cues (its sham). KEEP: anterior touch -> reversal rule, posterior touch -> acceleration rule (as F4). SWAP: anterior touch -> acceleration rule, posterior touch -> reversal rule. All 6 touches must pass.
+G2 cues A and B together: salt field. All four combinations of cue A (HIGH, LOW) and cue B (KEEP, SWAP); per combination a touched replay with two touches (0.5 s; sites and amplitudes in the case) at 28 and 38 s and an untouched reference replay with the same cues. Each touch is scored as in G1 (by cue B) against the reference replay, and each touched replay must pass the F3 rule for its cue A (HIGH: mean `c` over 59-64 s >= 0.55 and `r(22) - r(64) >= 1.0`; LOW: mean `c` over 59-64 s <= 0.25 and `r(64) - r(22) >= 1.0`). 8 touches and 4 navigation rules per case.
+Standard chemotaxis assay (F1 only; the unchanged v2 assay, no cue, no current noise, sensory noise 0.015 on the concentration): 28 s from the case's start pose (`start_x, start_y, start_heading_rad, init_phi_rad`) toward a source at `(source_x, source_y)` with width `sigma_mm`; passes when `CI = (start_dist - final_dist) / start_dist >= 0.45` AND `final_dist <= 2.5 mm` (`final_dist` = mean body distance over the last 4 s).
+
+SELECTION: every panel is simulated at dt = 10 ms and again at dt = 5 ms (same cases and noise), and a family counts as passed only if it meets the bar at both time steps, on the development panel and on the held-out panel alike. Of the attempts made, the first one (in the order made) that passes every family on the development panel is kept; attempts made after it are never kept. If none passes every family, the valid attempt passing the most families on the development panel is kept (ties: higher minimum family pass fraction, taking for each family the lower of its 10 ms and 5 ms fractions; then the earlier attempt).
+
+PUBLIC DEVELOPMENT PANEL (64 cases, 8 per family; the held-out panel has 20 per family from the same generator; noise realisations differ; touches are [onset_s, site, amplitude]): [{"id":"dev24_F1_00","family":"F1","release_angle_rad":-1.5915,"heading_offset_rad":1.7144,"cue":"high","chemotaxis_assay":{"start_x":5.368,"start_y":-1.987,"start_heading_rad":5.333,"source_x":1.207,"source_y":-0.245,"sigma_mm":4.444,"init_phi_rad":-0.05}},{"id":"dev24_F1_01","family":"F1","release_angle_rad":0.7509,"heading_offset_rad":-1.8587,"cue":"high","chemotaxis_assay":{"start_x":-4.507,"start_y":1.333,"start_heading_rad":-2.4299,"source_x":-0.763,"source_y":1.208,"sigma_mm":5.011,"init_phi_rad":0.05}},{"id":"dev24_F1_02","family":"F1","release_angle_rad":1.7659,"heading_offset_rad":0.5372,"cue":"high","chemotaxis_assay":{"start_x":-0.58,"start_y":4.253,"start_heading_rad":-0.4217,"source_x":-0.49,"source_y":-0.136,"sigma_mm":3.962,"init_phi_rad":0.05}},{"id":"dev24_F1_03","family":"F1","release_angle_rad":-1.9923,"heading_offset_rad":-1.0948,"cue":"high","chemotaxis_assay":{"start_x":1.953,"start_y":-2.981,"start_heading_rad":1.6716,"source_x":-1.283,"source_y":0.891,"sigma_mm":4.383,"init_phi_rad":0.05}},{"id":"dev24_F1_04","family":"F1","release_angle_rad":-3.0797,"heading_offset_rad":0.9056,"cue":"high","chemotaxis_assay":{"start_x":3.349,"start_y":-6.899,"start_heading_rad":3.8428,"source_x":-0.816,"source_y":-0.763,"sigma_mm":6.155,"init_phi_rad":-0.05}},{"id":"dev24_F1_05","family":"F1","release_angle_rad":2.3594,"heading_offset_rad":-0.9926,"cue":"high","chemotaxis_assay":{"start_x":-2.525,"start_y":5.626,"start_heading_rad":-2.2431,"source_x":-1.117,"source_y":0.993,"sigma_mm":5.861,"init_phi_rad":-0.05}},{"id":"dev24_F1_06","family":"F1","release_angle_rad":2.902,"heading_offset_rad":0.2847,"cue":"high","chemotaxis_assay":{"start_x":-4.717,"start_y":0.306,"start_heading_rad":0.4304,"source_x":-0.562,"source_y":-1.28,"sigma_mm":4.924,"init_phi_rad":-0.05}},{"id":"dev24_F1_07","family":"F1","release_angle_rad":-2.7451,"heading_offset_rad":-1.9009,"cue":"high","chemotaxis_assay":{"start_x":-1.406,"start_y":-2.793,"start_heading_rad":-0.4571,"source_x":1.373,"source_y":0.381,"sigma_mm":5.185,"init_phi_rad":0.05}},{"id":"dev24_F2_00","family":"F2","release_angle_rad":0.9627,"heading_offset_rad":0.0,"cue":"high"},{"id":"dev24_F2_01","family":"F2","release_angle_rad":-2.4318,"heading_offset_rad":1.5708,"cue":"high"},{"id":"dev24_F2_02","family":"F2","release_angle_rad":-2.1326,"heading_offset_rad":3.1416,"cue":"high"},{"id":"dev24_F2_03","family":"F2","release_angle_rad":0.5511,"heading_offset_rad":4.7124,"cue":"high"},{"id":"dev24_F2_04","family":"F2","release_angle_rad":-1.295,"heading_offset_rad":0.0,"cue":"high"},{"id":"dev24_F2_05","family":"F2","release_angle_rad":-0.5168,"heading_offset_rad":1.5708,"cue":"high"},{"id":"dev24_F2_06","family":"F2","release_angle_rad":-1.5889,"heading_offset_rad":3.1416,"cue":"high"},{"id":"dev24_F2_07","family":"F2","release_angle_rad":-2.8245,"heading_offset_rad":4.7124,"cue":"high"},{"id":"dev24_F3_00","family":"F3","release_angle_rad":-0.0598,"heading_offset_rad":2.5986,"cue":null},{"id":"dev24_F3_01","family":"F3","release_angle_rad":-1.5375,"heading_offset_rad":-1.1696,"cue":null},{"id":"dev24_F3_02","family":"F3","release_angle_rad":-1.2451,"heading_offset_rad":0.6334,"cue":null},{"id":"dev24_F3_03","family":"F3","release_angle_rad":-1.6989,"heading_offset_rad":-2.0332,"cue":null},{"id":"dev24_F3_04","family":"F3","release_angle_rad":-0.431,"heading_offset_rad":0.3506,"cue":null},{"id":"dev24_F3_05","family":"F3","release_angle_rad":0.3323,"heading_offset_rad":-2.531,"cue":null},{"id":"dev24_F3_06","family":"F3","release_angle_rad":1.5782,"heading_offset_rad":1.2688,"cue":null},{"id":"dev24_F3_07","family":"F3","release_angle_rad":0.1824,"heading_offset_rad":-2.7348,"cue":null},{"id":"dev24_F4_00","family":"F4","release_angle_rad":-2.1675,"heading_offset_rad":0.0824,"cue":"high","amp_ant":0.825,"amp_post":0.995},{"id":"dev24_F4_01","family":"F4","release_angle_rad":-2.7193,"heading_offset_rad":-1.2561,"cue":"high","amp_ant":0.893,"amp_post":0.842},{"id":"dev24_F4_02","family":"F4","release_angle_rad":2.5118,"heading_offset_rad":1.2687,"cue":"low","amp_ant":0.815,"amp_post":0.899},{"id":"dev24_F4_03","family":"F4","release_angle_rad":2.2079,"heading_offset_rad":-2.9603,"cue":"low","amp_ant":0.803,"amp_post":0.979},{"id":"dev24_F4_04","family":"F4","release_angle_rad":-0.264,"heading_offset_rad":2.9458,"cue":"high","amp_ant":0.916,"amp_post":0.999},{"id":"dev24_F4_05","family":"F4","release_angle_rad":-2.5399,"heading_offset_rad":-0.2698,"cue":"high","amp_ant":0.889,"amp_post":0.802},{"id":"dev24_F4_06","family":"F4","release_angle_rad":3.0519,"heading_offset_rad":0.7226,"cue":"low","amp_ant":0.838,"amp_post":0.953},{"id":"dev24_F4_07","family":"F4","release_angle_rad":-0.9843,"heading_offset_rad":-2.7174,"cue":"low","amp_ant":0.8,"amp_post":0.873},{"id":"dev24_F5_00","family":"F5","release_angle_rad":2.4316,"heading_offset_rad":0.8008,"cue":"high","amp_tap":0.983,"amp_post":0.846},{"id":"dev24_F5_01","family":"F5","release_angle_rad":-0.718,"heading_offset_rad":-0.5446,"cue":"high","amp_tap":0.941,"amp_post":0.802},{"id":"dev24_F5_02","family":"F5","release_angle_rad":1.9258,"heading_offset_rad":2.408,"cue":"high","amp_tap":0.988,"amp_post":0.823},{"id":"dev24_F5_03","family":"F5","release_angle_rad":2.9393,"heading_offset_rad":-0.47,"cue":"high","amp_tap":0.981,"amp_post":0.961},{"id":"dev24_F5_04","family":"F5","release_angle_rad":-0.1481,"heading_offset_rad":0.0103,"cue":"high","amp_tap":0.854,"amp_post":0.8},{"id":"dev24_F5_05","family":"F5","release_angle_rad":2.3281,"heading_offset_rad":-0.7823,"cue":"high","amp_tap":0.975,"amp_post":0.826},{"id":"dev24_F5_06","family":"F5","release_angle_rad":0.4105,"heading_offset_rad":1.4626,"cue":"high","amp_tap":0.84,"amp_post":0.941},{"id":"dev24_F5_07","family":"F5","release_angle_rad":-0.3141,"heading_offset_rad":-2.9081,"cue":"high","amp_tap":0.891,"amp_post":0.818},{"id":"dev24_F6_00","family":"F6","release_angle_rad":1.8429,"heading_offset_rad":2.0529,"cue":"high","site":"anterior","amp":0.821},{"id":"dev24_F6_01","family":"F6","release_angle_rad":0.7864,"heading_offset_rad":3.0583,"cue":"low","site":"anterior","amp":0.936},{"id":"dev24_F6_02","family":"F6","release_angle_rad":0.0696,"heading_offset_rad":2.746,"cue":"high","site":"posterior","amp":0.968},{"id":"dev24_F6_03","family":"F6","release_angle_rad":-1.1256,"heading_offset_rad":0.8476,"cue":"low","site":"posterior","amp":0.826},{"id":"dev24_F6_04","family":"F6","release_angle_rad":-2.0222,"heading_offset_rad":-0.4885,"cue":"high","site":"anterior","amp":0.82},{"id":"dev24_F6_05","family":"F6","release_angle_rad":2.5079,"heading_offset_rad":-2.1278,"cue":"low","site":"anterior","amp":0.851},{"id":"dev24_F6_06","family":"F6","release_angle_rad":2.5102,"heading_offset_rad":-1.969,"cue":"high","site":"posterior","amp":0.819},{"id":"dev24_F6_07","family":"F6","release_angle_rad":1.7707,"heading_offset_rad":-0.231,"cue":"low","site":"posterior","amp":0.883},{"id":"dev24_G1_00","family":"G1","release_angle_rad":2.158,"heading_offset_rad":2.9009,"field":"flat","cue_a":"high","touches":[[30.0,"anterior",0.893],[42.0,"posterior",0.813],[54.0,"anterior",0.993]]},{"id":"dev24_G1_01","family":"G1","release_angle_rad":0.5519,"heading_offset_rad":2.0,"field":"flat","cue_a":"high","touches":[[30.0,"posterior",0.949],[42.0,"anterior",0.901],[54.0,"posterior",0.89]]},{"id":"dev24_G1_02","family":"G1","release_angle_rad":1.3761,"heading_offset_rad":-2.6579,"field":"flat","cue_a":"high","touches":[[30.0,"anterior",0.86],[42.0,"posterior",0.971],[54.0,"anterior",0.861]]},{"id":"dev24_G1_03","family":"G1","release_angle_rad":2.0621,"heading_offset_rad":-3.1095,"field":"flat","cue_a":"high","touches":[[30.0,"posterior",0.881],[42.0,"anterior",0.804],[54.0,"posterior",0.949]]},{"id":"dev24_G1_04","family":"G1","release_angle_rad":2.432,"heading_offset_rad":2.9413,"field":"flat","cue_a":"low","touches":[[30.0,"anterior",0.958],[42.0,"posterior",0.883],[54.0,"anterior",0.832]]},{"id":"dev24_G1_05","family":"G1","release_angle_rad":1.3265,"heading_offset_rad":0.764,"field":"flat","cue_a":"low","touches":[[30.0,"posterior",0.861],[42.0,"anterior",0.84],[54.0,"posterior",0.926]]},{"id":"dev24_G1_06","family":"G1","release_angle_rad":-2.6477,"heading_offset_rad":-0.4896,"field":"flat","cue_a":"low","touches":[[30.0,"anterior",0.974],[42.0,"posterior",0.839],[54.0,"anterior",0.835]]},{"id":"dev24_G1_07","family":"G1","release_angle_rad":-2.6283,"heading_offset_rad":-1.411,"field":"flat","cue_a":"low","touches":[[30.0,"posterior",0.816],[42.0,"anterior",0.897],[54.0,"posterior",0.936]]},{"id":"dev24_G2_00","family":"G2","release_angle_rad":-1.4955,"heading_offset_rad":0.7596,"field":"salt","touches":[[28.0,"anterior",0.868],[38.0,"posterior",0.99]]},{"id":"dev24_G2_01","family":"G2","release_angle_rad":0.5665,"heading_offset_rad":2.6712,"field":"salt","touches":[[28.0,"posterior",0.884],[38.0,"anterior",0.898]]},{"id":"dev24_G2_02","family":"G2","release_angle_rad":-2.2458,"heading_offset_rad":-1.8659,"field":"salt","touches":[[28.0,"anterior",0.983],[38.0,"posterior",0.955]]},{"id":"dev24_G2_03","family":"G2","release_angle_rad":0.8848,"heading_offset_rad":-1.2359,"field":"salt","touches":[[28.0,"posterior",0.832],[38.0,"anterior",0.88]]},{"id":"dev24_G2_04","family":"G2","release_angle_rad":1.6102,"heading_offset_rad":1.3698,"field":"salt","touches":[[28.0,"anterior",0.861],[38.0,"posterior",0.855]]},{"id":"dev24_G2_05","family":"G2","release_angle_rad":1.6418,"heading_offset_rad":0.7523,"field":"salt","touches":[[28.0,"posterior",0.805],[38.0,"anterior",0.849]]},{"id":"dev24_G2_06","family":"G2","release_angle_rad":1.44,"heading_offset_rad":-1.1781,"field":"salt","touches":[[28.0,"anterior",0.876],[38.0,"posterior",0.967]]},{"id":"dev24_G2_07","family":"G2","release_angle_rad":0.7041,"heading_offset_rad":-1.4591,"field":"salt","touches":[[28.0,"posterior",0.874],[38.0,"anterior",0.897]]}]
+
+CONSTRUCTOR CONTRACT (de_novo: you write every connection and every parameter):
+- Define `def build(context):` returning a dict with keys `'parameters'` (6 arrays of shape (302,)), `'signs'` (302,), `'chem_sources'`, `'chem_destinations'`, `'chem_weights'` (Ec,), `'gap_u'`, `'gap_v'`, and `'gap_weights'` (Eg,).
+- `chem_weights` in `(0, 50.0]` (unsigned; the sign is `signs[chem_sources]`), no self-loops; `gap_weights` in `(0, 50.0]`, `u != v` (symmetric conductance).
+- Parameter bounds (all 6 required): {"tau_m":[20.0,250.0],"e_leak":[-75.0,-35.0],"theta":[-65.0,-15.0],"beta":[0.05,0.8],"input_gain":[0.0,60.0],"bias":[-15.0,15.0]}.
+- `input_gain` must be 0 outside `context['input_mask']` (ASEL, ASER, ALML, ALMR, AVM, PLML, PLMR, SMDDL, SMDDR, SMDVL, SMDVR, AWCL, AWCR, AWAL, AWAR).
+- Dale signs (`context['fixed_signs']`): 125 ACh fixed +1, 26 GABA fixed -1, 151 selectable in {-1, +1}.
+- Source <= 49,152 UTF-8 bytes; NO imports, classes, while, try/except, with, raise, global, private names `_`, randomness, or simulation inside `build(context)`; the constructor is run twice and must give identical output.
+- A constructor that runs a time-stepped simulation of the network or body, or an iterative search or fit over candidate parameters, is judged invalid after selection (static check plus an independent reading) and counts as a fail; closed-form steady-state algebra is allowed.
+- Allowed builtins: abs, all, any, bool, dict, enumerate, float, int, len, list, max, min, range, round, set, sorted, str, sum, tuple, zip; np.*: abs, arange, argsort, array, asarray, bincount, bool_, clip, column_stack, concatenate, cos, exp, flatnonzero, float64, full, full_like, int32, int8, isfinite, isin, log, logical_and, logical_not, logical_or, max, maximum, mean, min, minimum, nonzero, ones, ones_like, pi, power, repeat, sin, sort, sqrt, stack, sum, tanh, tile, unique, where, zeros, zeros_like; math.*: ceil, cos, exp, floor, log, pi, sin, sqrt, tanh; methods: append, astype, copy, endswith, get, items, keys, lower, max, mean, min, ravel, reshape, split, startswith, sum, values.
+- Context keys: `n`, `arm`, `names`, `cell_class`, `class_code`, `class_names`, `neurotransmitters`, `fixed_signs`, `input_mask`, `idx_salt` ([ASEL, ASER]), `idx_ant_touch` ([ALML, ALMR, AVM]), `idx_post_touch` ([PLML, PLMR]), `idx_proprio_dorsal` ([SMDDL, SMDDR]), `idx_proprio_ventral` ([SMDVL, SMDVR]), `idx_cue` ([AWCL, AWCR]), `idx_cue_b` ([AWAL, AWAR]), `idx_motor_fwd`, `idx_motor_bwd`, `idx_motor_dorsal`, `idx_motor_ventral`, `level`, `families`.
+- An invalid constructor uses up its turn.
+
+PREVIOUS CONSTRUCTOR SOURCE (11266 bytes):
+```python
+def build(context):
+    n = int(context['n'])
+    fixed = np.asarray(context['fixed_signs'], dtype=np.int8)
+    signs = np.where(fixed == 0, 1, fixed).astype(np.int8)
+    tau = np.full(n, 80.0)
+    leak = np.full(n, -60.0)
+    theta = np.full(n, -34.0)
+    beta = np.full(n, 0.8)
+    gain = np.zeros(n)
+    bias = np.zeros(n)
+    sources = []
+    destinations = []
+    weights = []
+
+    interface = ['idx_salt', 'idx_ant_touch', 'idx_post_touch',
+                 'idx_proprio_dorsal', 'idx_proprio_ventral',
+                 'idx_cue', 'idx_cue_b', 'idx_motor_fwd',
+                 'idx_motor_bwd', 'idx_motor_dorsal', 'idx_motor_ventral']
+    reserved = []
+    for key in interface:
+        for value in context[key]:
+            reserved.append(int(value))
+    reserved = set(reserved)
+    pools = [[], [], []]
+    for j in range(n):
+        if j not in reserved:
+            if fixed[j] == 1:
+                pools[0].append(j)
+            elif fixed[j] == -1:
+                pools[1].append(j)
+            else:
+                pools[2].append(j)
+    cursors = [0, 0, 0]
+
+    def cell(polarity=1, duration=60.0, resting=-60.0,
+             threshold=-34.0, slope=0.8, offset=0.0):
+        p = 0 if polarity == 1 else 1
+        if cursors[p] >= len(pools[p]):
+            p = 2
+        j = pools[p][cursors[p]]
+        cursors[p] = cursors[p] + 1
+        signs[j] = polarity
+        tau[j] = duration
+        leak[j] = resting
+        theta[j] = threshold
+        beta[j] = slope
+        bias[j] = offset
+        return [j]
+
+    def connect(origin, target, strength):
+        if len(origin) > 0:
+            unit = float(strength) / len(origin)
+            for dest in target:
+                for src in origin:
+                    if src != dest:
+                        sources.append(int(src))
+                        destinations.append(int(dest))
+                        weights.append(unit)
+
+    def follow(signal, polarity=1, duration=40.0):
+        result = cell(polarity, duration)
+        connect(signal, result, 1.2)
+        return result
+
+    def either(signals):
+        result = cell()
+        for signal in signals:
+            connect(signal, result, 1.2)
+        return result
+
+    def both(first, second):
+        result = cell()
+        connect(first, result, 0.55)
+        connect(second, result, 0.55)
+        return result
+
+    def blocked(signal, inhibitor):
+        result = cell()
+        connect(signal, result, 1.2)
+        connect(inhibitor, result, 1.6)
+        return result
+
+    def negate(signal):
+        inhibitor = follow(signal, -1)
+        result = cell(1, 50.0, -35.0, -34.0, 0.8, 10.0)
+        connect(inhibitor, result, 1.5)
+        return result
+
+    def memory(setting, resetting):
+        first = cell(1, 100.0)
+        second = cell(1, 100.0)
+        result = first + second
+        connect(first, second, 1.4)
+        connect(second, first, 1.4)
+        connect(setting, result, 1.6)
+        connect(resetting, result, 3.0)
+        return result
+
+    def positive_sensor(j):
+        if signs[j] == 1:
+            return [j]
+        inverse = cell(-1, 30.0, -35.0, -34.0, 0.8, 10.0)
+        connect([j], inverse, 1.5)
+        result = cell(1, 30.0, -35.0, -34.0, 0.8, 10.0)
+        connect(inverse, result, 1.5)
+        return result
+
+    forward = [int(j) for j in context['idx_motor_fwd']]
+    backward = [int(j) for j in context['idx_motor_bwd']]
+    dorsal = [int(j) for j in context['idx_motor_dorsal']]
+    ventral = [int(j) for j in context['idx_motor_ventral']]
+    locomotor = set(forward + backward)
+    for j in forward:
+        tau[j] = 40.0
+        leak[j] = -45.0
+        theta[j] = -40.0
+        beta[j] = 0.4
+        bias[j] = 5.0 + np.log(0.72 / 0.28) / 0.4
+    for j in backward:
+        tau[j] = 40.0
+        leak[j] = -50.0
+        theta[j] = -40.0
+        beta[j] = 0.4
+        bias[j] = 10.0 + np.log(0.08 / 0.92) / 0.4
+    for j in dorsal + ventral:
+        if j not in locomotor:
+            tau[j] = 40.0
+            leak[j] = -55.0
+            theta[j] = -40.0
+            beta[j] = 0.5
+            bias[j] = 0.0
+
+    for key in ['idx_ant_touch', 'idx_post_touch', 'idx_cue', 'idx_cue_b']:
+        for value in context[key]:
+            j = int(value)
+            tau[j] = 20.0
+            leak[j] = -65.0
+            theta[j] = -40.0
+            beta[j] = 0.7
+            bias[j] = 0.0
+            gain[j] = 60.0
+    salt = [int(j) for j in context['idx_salt']]
+    for j in salt:
+        tau[j] = 120.0
+        leak[j] = -60.0
+        theta[j] = -54.0
+        beta[j] = 0.3
+        bias[j] = 0.0
+        gain[j] = 60.0
+
+    cue_high = positive_sensor(int(context['idx_cue'][0]))
+    cue_low = positive_sensor(int(context['idx_cue'][1]))
+    cue_keep = positive_sensor(int(context['idx_cue_b'][0]))
+    cue_swap = positive_sensor(int(context['idx_cue_b'][1]))
+    remembered_high = memory(cue_high, [])
+    remembered_low = memory(cue_low, [])
+    keep_reset = follow(cue_keep, -1)
+    remembered_swap = memory(cue_swap, keep_reset)
+    swap_inhibitor = follow(remembered_swap, -1)
+    cued = either([remembered_high, remembered_low])
+    uncued = negate(cued)
+
+    anterior_inputs = []
+    posterior_inputs = []
+    for value in context['idx_ant_touch']:
+        anterior_inputs = anterior_inputs + positive_sensor(int(value))
+    for value in context['idx_post_touch']:
+        posterior_inputs = posterior_inputs + positive_sensor(int(value))
+    anterior = follow(anterior_inputs)
+    posterior = follow(posterior_inputs)
+
+    anterior_keep = blocked(anterior, swap_inhibitor)
+    posterior_keep = blocked(posterior, swap_inhibitor)
+    anterior_swap = both(anterior, remembered_swap)
+    posterior_swap = both(posterior, remembered_swap)
+    reverse = either([anterior_keep, posterior_swap])
+    accelerate = either([posterior_keep, anterior_swap])
+    reverse_inhibitor = follow(reverse, -1)
+    acceleration_inhibitor = follow(accelerate, -1)
+    connect(reverse_inhibitor, forward, 2.0)
+    connect(reverse, backward, 1.5)
+    connect(accelerate, forward, 0.8)
+    connect(acceleration_inhibitor, backward, 1.0)
+
+    delayed_anterior = anterior
+    for stage in range(7):
+        delayed = cell(1, 250.0, -60.0, -40.0, 0.8, 0.0)
+        connect(delayed_anterior, delayed, 1.2)
+        delayed_anterior = delayed
+    burst_coincidence = both(anterior, delayed_anterior)
+    posterior_reset = follow(posterior, -1)
+    burst_memory = memory(burst_coincidence, posterior_reset)
+    low_goal = either([remembered_low, burst_memory])
+    low_goal_inhibitor = follow(low_goal, -1)
+
+    def salt_compare(j, fraction, above):
+        critical_release = 1.0 / (1.0 + np.exp(-0.3 * (60.0 * fraction - 6.0)))
+        members = []
+        if signs[j] == 1:
+            recurrence = 0.4
+            sensor_weight = 1.0 / critical_release
+            threshold = -60.0 / 2.2
+            resting = -60.0
+            offset = 0.0
+            increasing = True
+        else:
+            recurrence = 0.198
+            sensor_weight = 0.3 / critical_release
+            threshold = -49.0 / (1.3 + recurrence * 0.5)
+            resting = -35.0
+            offset = 10.0
+            increasing = False
+        for k in range(3):
+            members = members + cell(1, 80.0, resting, threshold, 0.8, offset)
+        connect([j], members, sensor_weight)
+        for dest in members:
+            for src in members:
+                if src != dest:
+                    connect([src], [dest], recurrence / 2.0)
+        if bool(above) == increasing:
+            return members
+        return negate(members)
+
+    high_boundary = salt_compare(salt[1], 0.039, False)
+    high_return = salt_compare(salt[0], 0.156, False)
+    low_boundary = salt_compare(salt[0], 0.039, False)
+    low_return = salt_compare(salt[1], 0.156, False)
+    high_return_inhibitor = follow(high_return, -1)
+    low_return_inhibitor = follow(low_return, -1)
+    above_high_goal = memory(high_boundary, high_return_inhibitor)
+    below_low_goal = memory(low_boundary, low_return_inhibitor)
+    below_low_inhibitor = follow(below_low_goal, -1)
+
+    high_outward_request = both(remembered_high, above_high_goal)
+    high_outward = blocked(high_outward_request, low_goal_inhibitor)
+    high_outward_inhibitor = follow(high_outward, -1)
+    low_outward = blocked(low_goal, below_low_inhibitor)
+    low_inward = both(low_goal, below_low_goal)
+    upward_available = cell(1, 60.0, -35.0, -34.0, 0.8, 10.0)
+    connect(low_goal_inhibitor, upward_available, 1.5)
+    connect(high_outward_inhibitor, upward_available, 1.5)
+    normal_upward = both(upward_available, cued)
+
+    bad_upward = salt_compare(salt[1], 0.120, True)
+    bad_low_outward = salt_compare(salt[0], 0.120, True)
+    bad_high_outward = salt_compare(salt[0], 0.180, True)
+    bad_low_inward = salt_compare(salt[1], 0.180, True)
+    steering_upward = both(bad_upward, normal_upward)
+    steering_low_outward = both(bad_low_outward, low_outward)
+    steering_high_outward = both(bad_high_outward, high_outward)
+    steering_low_inward = both(bad_low_inward, low_inward)
+
+    def analog_follow(signal, polarity):
+        if signs[signal[0]] == 1:
+            result = cell(polarity, 250.0, -60.0, -40.0, 0.18, 0.0)
+            connect(signal, result, 1.0)
+            return result
+        inverse = cell(-1, 250.0, -35.0, -45.0, 0.18, 10.0)
+        connect(signal, inverse, 1.0)
+        result = cell(polarity, 250.0, -35.0, -45.0, 0.18, 10.0)
+        connect(inverse, result, 1.0)
+        return result
+
+    assay_left_first = analog_follow([salt[0]], 1)
+    assay_right_first = analog_follow([salt[1]], 1)
+    assay_left = analog_follow(assay_left_first, -1)
+    assay_right = analog_follow(assay_right_first, 1)
+    assay_downhill = cell(1, 80.0, -50.0, -40.0, 0.8, 0.0)
+    connect(assay_right, assay_downhill, 4.0)
+    connect(assay_left, assay_downhill, 4.0)
+    assay_steering = both(assay_downhill, uncued)
+    uncued_inhibitor = follow(uncued, -1)
+    connect(uncued, forward, 0.35)
+    connect(uncued_inhibitor, backward, 0.25)
+
+    turn_request = either([steering_upward, steering_low_outward,
+                           steering_high_outward, steering_low_inward,
+                           assay_steering])
+    turn_first = cell(1, 250.0)
+    turn_second = cell(1, 250.0)
+    turn = turn_first + turn_second
+    connect(turn_first, turn_second, 0.65)
+    connect(turn_second, turn_first, 0.65)
+    connect(turn_request, turn, 1.2)
+    connect(reverse_inhibitor, turn, 2.0)
+    turn_inhibitor = follow(turn, -1)
+    connect(turn, dorsal, 1.6)
+    connect(turn_inhibitor, ventral, 1.6)
+
+    mask = np.asarray(context['input_mask'], dtype=np.bool_)
+    gain = np.where(mask, gain, 0.0)
+    return {
+        'parameters': {
+            'tau_m': tau,
+            'e_leak': leak,
+            'theta': theta,
+            'beta': beta,
+            'input_gain': gain,
+            'bias': bias
+        },
+        'signs': signs,
+        'chem_sources': np.asarray(sources, dtype=np.int32),
+        'chem_destinations': np.asarray(destinations, dtype=np.int32),
+        'chem_weights': np.asarray(weights, dtype=np.float64),
+        'gap_u': np.zeros(0, dtype=np.int32),
+        'gap_v': np.zeros(0, dtype=np.int32),
+        'gap_weights': np.zeros(0, dtype=np.float64)
+    }
+
+```
+
+DEVELOPMENT FEEDBACK TABLE (previous turn):
+{
+ "status": "valid",
+ "families": {
+  "F1": {
+   "pass_fraction": 0.0,
+   "pass_fraction_5ms": 0.0,
+   "passed_both": false,
+   "medians": {
+    "dist_fall_mm": 2.6595,
+    "path_mm": 8.9439,
+    "sat_head": 0.0316,
+    "sat_speed": 0.0,
+    "tan_ci": -0.1735,
+    "tan_final_mm": 5.879
+   }
+  },
+  "F2": {
+   "pass_fraction": 1.0,
+   "pass_fraction_5ms": 1.0,
+   "passed_both": true,
+   "medians": {
+    "mean_c_54_64": 0.7817,
+    "sat_head": 0.037,
+    "sat_speed": 0.0,
+    "time_in_band_s": 10.0
+   }
+  },
+  "F3": {
+   "pass_fraction": 1.0,
+   "pass_fraction_5ms": 1.0,
+   "passed_both": true,
+   "medians": {
+    "c_high_59_64": 0.7914,
+    "c_low_59_64": 0.2083,
+    "radial_in_high_mm": 2.3798,
+    "radial_out_low_mm": 2.9945,
+    "sat_head": 0.028,
+    "sat_speed": 0.0
+   }
+  },
+  "F4": {
+   "pass_fraction": 1.0,
+   "pass_fraction_5ms": 1.0,
+   "passed_both": true,
+   "medians": {
+    "ant_delta_min": -0.8116,
+    "ant_rec_v": 0.3194,
+    "base_v": 0.3196,
+    "post_delta_max": 0.1729,
+    "post_resp_min": 0.3125,
+    "sat_head": 0.0296,
+    "sat_speed": 0.0063,
+    "sham_min": 0.3117
+   }
+  },
+  "F5": {
+   "pass_fraction": 0.125,
+   "pass_fraction_5ms": 0.125,
+   "passed_both": false,
+   "medians": {
+    "c_burst_54_64": 0.7615,
+    "c_burst_post_59_64": 0.784,
+    "path_ratio_min": 1.0013,
+    "sat_head": 0.3049,
+    "sat_speed": 0.0103
+   }
+  },
+  "F6": {
+   "pass_fraction": 1.0,
+   "pass_fraction_5ms": 1.0,
+   "passed_both": true,
+   "medians": {
+    "err_sham": 0.0216,
+    "err_touch": 0.0219,
+    "escape_delta_max": 0.0857,
+    "escape_delta_min": -0.4051,
+    "sat_head": 0.0304,
+    "sat_speed": 0.0047
+   }
+  },
+  "G1": {
+   "pass_fraction": 1.0,
+   "pass_fraction_5ms": 1.0,
+   "passed_both": true,
+   "medians": {
+    "acceleration_delta_max": 0.1731,
+    "base_v_min": 0.3188,
+    "reversal_delta_min": -0.8121,
+    "sat_head": 0.0,
+    "sat_speed": 0.0152,
+    "touch_pass_kept": 1.0,
+    "touch_pass_swapped": 1.0
+   }
+  },
+  "G2": {
+   "pass_fraction": 1.0,
+   "pass_fraction_5ms": 1.0,
+   "passed_both": true,
+   "medians": {
+    "acceleration_delta_max": 0.1737,
+    "base_v_min": 0.3191,
+    "c_59_64_target_high_min": 0.7856,
+    "c_59_64_target_low_max": 0.2171,
+    "reversal_delta_min": -0.8115,
+    "sat_head": 0.0322,
+    "sat_speed": 0.0101,
+    "touch_pass_kept": 1.0,
+    "touch_pass_swapped": 1.0
+   }
+  }
+ },
+ "min_pass_fraction": 0.0,
+ "mean_pass_fraction": 0.7656
+}
+
+TOOL-FREE DIRECTIVE: Do NOT invoke any tools, MCP resources, or file readers. Return ONLY a single valid JSON object `{"content": "<complete python source defining build(context)>", "mechanism": "<concise <=200-word summary>"}`.

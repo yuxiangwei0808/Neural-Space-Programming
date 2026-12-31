@@ -1,0 +1,328 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 20,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 21,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 22,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 27,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 41,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 42,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 43,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 44,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 45,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 46,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 47,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 48,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 49,
+   "sign": -1,
+   "tau_m": 20,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 50,
+   "sign": -1,
+   "tau_m": 20,
+   "e_leak": -70,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 17,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 18,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 19,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 25,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 20,
+   "weight": 1
+  },
+  {
+   "src": 76,
+   "dst": 21,
+   "weight": 0.35
+  },
+  {
+   "src": 76,
+   "dst": 22,
+   "weight": 0.35
+  },
+  {
+   "src": 76,
+   "dst": 27,
+   "weight": 0.35
+  },
+  {
+   "src": 76,
+   "dst": 41,
+   "weight": 0.35
+  },
+  {
+   "src": 76,
+   "dst": 42,
+   "weight": 0.35
+  },
+  {
+   "src": 20,
+   "dst": 21,
+   "weight": 0.65
+  },
+  {
+   "src": 21,
+   "dst": 22,
+   "weight": 0.65
+  },
+  {
+   "src": 22,
+   "dst": 27,
+   "weight": 0.65
+  },
+  {
+   "src": 27,
+   "dst": 41,
+   "weight": 0.65
+  },
+  {
+   "src": 41,
+   "dst": 42,
+   "weight": 0.65
+  },
+  {
+   "src": 42,
+   "dst": 17,
+   "weight": 4
+  },
+  {
+   "src": 42,
+   "dst": 18,
+   "weight": 4
+  },
+  {
+   "src": 42,
+   "dst": 49,
+   "weight": 4
+  },
+  {
+   "src": 49,
+   "dst": 19,
+   "weight": 15
+  },
+  {
+   "src": 49,
+   "dst": 25,
+   "weight": 15
+  },
+  {
+   "src": 77,
+   "dst": 43,
+   "weight": 1
+  },
+  {
+   "src": 77,
+   "dst": 44,
+   "weight": 0.35
+  },
+  {
+   "src": 77,
+   "dst": 45,
+   "weight": 0.35
+  },
+  {
+   "src": 77,
+   "dst": 46,
+   "weight": 0.35
+  },
+  {
+   "src": 77,
+   "dst": 47,
+   "weight": 0.35
+  },
+  {
+   "src": 77,
+   "dst": 48,
+   "weight": 0.35
+  },
+  {
+   "src": 43,
+   "dst": 44,
+   "weight": 0.65
+  },
+  {
+   "src": 44,
+   "dst": 45,
+   "weight": 0.65
+  },
+  {
+   "src": 45,
+   "dst": 46,
+   "weight": 0.65
+  },
+  {
+   "src": 46,
+   "dst": 47,
+   "weight": 0.65
+  },
+  {
+   "src": 47,
+   "dst": 48,
+   "weight": 0.65
+  },
+  {
+   "src": 48,
+   "dst": 19,
+   "weight": 4
+  },
+  {
+   "src": 48,
+   "dst": 25,
+   "weight": 4
+  },
+  {
+   "src": 48,
+   "dst": 50,
+   "weight": 4
+  },
+  {
+   "src": 50,
+   "dst": 17,
+   "weight": 15
+  },
+  {
+   "src": 50,
+   "dst": 18,
+   "weight": 15
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The existing high-memory pair AINR/AIYL (17/18) and low-memory pair AIYR/ALNL (19/25) retain activity through reciprocal excitation and gap coupling. Replace their direct cue inputs with symmetric six-stage duration filters. Each later stage combines weak current-cue excitation with excitation from its predecessor; either input alone remains below its release threshold. The cascades are designed to reject 0.15\u20130.45 s pulses while responding within a 2 s cue. Each terminal stage excites its original memory pair and recruits a fast inhibitory neuron that resets both cells of the opposite pair, enabling bidirectional overwrite. Original recurrent memory connections and downstream navigation, touch, burst, and reset pathways remain intact. The patch touches 20 neurons and edits 36 synapses. Performance at both time steps requires simulation verification."
+}

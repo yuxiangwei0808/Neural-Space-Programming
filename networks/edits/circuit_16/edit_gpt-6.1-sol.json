@@ -1,0 +1,98 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -65.0,
+   "theta": -35.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 1,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -65.0,
+   "theta": -35.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 76,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -15.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 60.0
+  },
+  {
+   "idx": 77,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -15.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 60.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 4.0
+  },
+  {
+   "src": 77,
+   "dst": 1,
+   "weight": 4.0
+  },
+  {
+   "src": 0,
+   "dst": 19,
+   "weight": 12.0
+  },
+  {
+   "src": 0,
+   "dst": 25,
+   "weight": 12.0
+  },
+  {
+   "src": 0,
+   "dst": 26,
+   "weight": 12.0
+  },
+  {
+   "src": 0,
+   "dst": 28,
+   "weight": 12.0
+  },
+  {
+   "src": 1,
+   "dst": 11,
+   "weight": 12.0
+  },
+  {
+   "src": 1,
+   "dst": 16,
+   "weight": 12.0
+  },
+  {
+   "src": 1,
+   "dst": 17,
+   "weight": 12.0
+  },
+  {
+   "src": 1,
+   "dst": 18,
+   "weight": 12.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The existing high-memory quartet (11,16,17,18) and low-memory quartet (19,25,26,28) retain activity through recurrent excitation and gap coupling. Their original cue inputs and downstream connections are preserved. AWCL/AWCR now approach their release threshold with a 250 ms membrane constant and an on-cue equilibrium at threshold. Without noise, a 450 ms pulse produces only approximately 0.00036 peak release, whereas a 2 s pulse reaches approximately 0.496. Thus brief distractors provide negligible excitation, while sustained cues activate their corresponding memory quartet. Each sustained cue also recruits a previously disconnected cell configured as an inhibitory relay, suppressing all four cells of the opposite memory quartet. When the cue ends, relay activity decays and the selected quartet retains its state recurrently. The symmetric arrangement supports overwriting in either direction without a wall-clock timer. The patch touches 12 neurons and adds 10 chemical synapses."
+}

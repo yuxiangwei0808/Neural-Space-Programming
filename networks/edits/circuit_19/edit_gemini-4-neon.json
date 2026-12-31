@@ -1,0 +1,218 @@
+{
+ "chem_edits": [
+  {
+   "dst": 10,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 11,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 2,
+   "src": 76,
+   "weight": 0.9
+  },
+  {
+   "dst": 4,
+   "src": 2,
+   "weight": 0.9
+  },
+  {
+   "dst": 6,
+   "src": 4,
+   "weight": 0.9
+  },
+  {
+   "dst": 8,
+   "src": 6,
+   "weight": 0.9
+  },
+  {
+   "dst": 10,
+   "src": 8,
+   "weight": 5
+  },
+  {
+   "dst": 11,
+   "src": 8,
+   "weight": 5
+  },
+  {
+   "dst": 12,
+   "src": 8,
+   "weight": 5
+  },
+  {
+   "dst": 16,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 17,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 3,
+   "src": 77,
+   "weight": 0.9
+  },
+  {
+   "dst": 5,
+   "src": 3,
+   "weight": 0.9
+  },
+  {
+   "dst": 7,
+   "src": 5,
+   "weight": 0.9
+  },
+  {
+   "dst": 9,
+   "src": 7,
+   "weight": 0.9
+  },
+  {
+   "dst": 16,
+   "src": 9,
+   "weight": 5
+  },
+  {
+   "dst": 17,
+   "src": 9,
+   "weight": 5
+  },
+  {
+   "dst": 13,
+   "src": 9,
+   "weight": 5
+  },
+  {
+   "dst": 10,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 11,
+   "src": 13,
+   "weight": 20
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_19, cue memory resides in two mutually excitatory bistable latches: HIGH latch (10 AIAL, 11 AIAR) driven directly by 76 AWCL (+5), and LOW latch (16 AINL, 17 AINR) driven directly by 77 AWCR (+5), with no cross-reset pathway. This patch deletes the four direct cue-to-latch synapses and replaces each channel with a 4-stage slow pulse-shrinking duration filter (tau_m=250 ms, e_leak=-75 mV, theta=-46 mV, beta=0.8, bias=0, inter-stage weight 0.9): AWCL->ADEL(2)->ADFL(4)->ADLL(6)->AFDL(8) for HIGH and AWCR->ADER(3)->ADFR(5)->ADLR(7)->AFDR(9) for LOW. Each stage delays activation by ~250 ms and drops quickly when input ends, yielding a duration cutoff near ~1.0 s: distractors <=0.45 s die out before stage 3 (stage 4 stays at -75 mV), while 2.0 s initial cues and >=2.5 s overrides strongly activate stage 4 for >1.0 s. Stage 4 excites its target latch (+5) and drives a dedicated inhibitory reset neuron\u2014AIBL(12, sign=-1) for HIGH and AIBR(13, sign=-1) for LOW\u2014which strongly inhibits (-20) the opposite latch, cleanly overwriting stored valence in both directions while leaving F1-F6 and standard chemotaxis unchanged at dt=10 ms and dt=5 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 12,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -40
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 13,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -40
+  }
+ ]
+}

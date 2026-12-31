@@ -1,0 +1,173 @@
+{
+ "chem_edits": [
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 187,
+   "src": 77,
+   "weight": 0.8
+  },
+  {
+   "dst": 188,
+   "src": 187,
+   "weight": 0.8
+  },
+  {
+   "dst": 189,
+   "src": 188,
+   "weight": 0.8
+  },
+  {
+   "dst": 190,
+   "src": 189,
+   "weight": 0.8
+  },
+  {
+   "dst": 191,
+   "src": 190,
+   "weight": 0.8
+  },
+  {
+   "dst": 19,
+   "src": 191,
+   "weight": 2
+  },
+  {
+   "dst": 192,
+   "src": 76,
+   "weight": 0.8
+  },
+  {
+   "dst": 193,
+   "src": 192,
+   "weight": 0.8
+  },
+  {
+   "dst": 194,
+   "src": 193,
+   "weight": 0.8
+  },
+  {
+   "dst": 195,
+   "src": 194,
+   "weight": 0.8
+  },
+  {
+   "dst": 196,
+   "src": 195,
+   "weight": 0.8
+  },
+  {
+   "dst": 19,
+   "src": 196,
+   "weight": 3
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_07, both cues (76 AWCL high, 77 AWCR low) latch the compound-mode bistable unit (17 AINR, gap-coupled to 18 AIYL/108 DD5), while 77 AWCR directly latches the low-valence bistable memory (19 AIYR, gap-coupled to 25 ALNL/109 DD6), which drives 35 AS6/214 RMEL to shift the 78 BAGL/79 BAGR set-point from high (c=0.80) to low (c=0.20). We leave 17 AINR and all F1-F6 sensory, escape, and F5 burst-counter (33 AS4 -> 35 AS6) pathways untouched, delete the direct 77 AWCR -> 19 AIYR synapse, and insert two symmetric 5-stage slow feedforward duration-filter cascades using disconnected interneurons (tau_m=250 ms, e_leak=-75 mV, theta=-48 mV, beta=0.8, inter-stage weight=0.8; ~250 ms/stage propagation, ~1.05 s minimum pulse duration, ~170-sigma noise margin): (1) low-cue filter 77 AWCR -> 187 -> 188 -> 189 -> 190 -> 191 (+2.0) -> 19 AIYR to set low-valence memory; (2) high-cue filter 76 AWCL -> 192 -> 193 -> 194 -> 195 -> 196 (sign=-1, weight=3.0, effective -3.0) -> 19 AIYR to reset 19 AIYR to OFF. Brief 0.15-0.45 s distractors die out by stage 3 (stage 5 unperturbed), while 2.0 s initial cues and 2.5-3.5 s overrides drive stage 5 for >=1.0 s, reliably latching or resetting 19 AIYR at both dt=10 ms and dt=5 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 187,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 188,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 189,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 190,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 191,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 192,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 193,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 194,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 195,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -48
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 196,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -48
+  }
+ ]
+}

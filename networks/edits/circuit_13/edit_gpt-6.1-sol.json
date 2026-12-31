@@ -1,0 +1,278 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 6,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 8,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 9,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 12,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 13,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 14,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 15,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 29,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 30,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 31,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 32,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 1.2
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 1.2
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 1.2
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 1.2
+  },
+  {
+   "src": 3,
+   "dst": 4,
+   "weight": 1.2
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 1.2
+  },
+  {
+   "src": 5,
+   "dst": 29,
+   "weight": 4.0
+  },
+  {
+   "src": 5,
+   "dst": 30,
+   "weight": 4.0
+  },
+  {
+   "src": 5,
+   "dst": 14,
+   "weight": 4.0
+  },
+  {
+   "src": 14,
+   "dst": 31,
+   "weight": 10.0
+  },
+  {
+   "src": 14,
+   "dst": 32,
+   "weight": 10.0
+  },
+  {
+   "src": 77,
+   "dst": 6,
+   "weight": 1.2
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "weight": 1.2
+  },
+  {
+   "src": 7,
+   "dst": 8,
+   "weight": 1.2
+  },
+  {
+   "src": 8,
+   "dst": 9,
+   "weight": 1.2
+  },
+  {
+   "src": 9,
+   "dst": 12,
+   "weight": 1.2
+  },
+  {
+   "src": 12,
+   "dst": 13,
+   "weight": 1.2
+  },
+  {
+   "src": 13,
+   "dst": 31,
+   "weight": 4.0
+  },
+  {
+   "src": 13,
+   "dst": 32,
+   "weight": 4.0
+  },
+  {
+   "src": 13,
+   "dst": 15,
+   "weight": 4.0
+  },
+  {
+   "src": 15,
+   "dst": 29,
+   "weight": 10.0
+  },
+  {
+   "src": 15,
+   "dst": 30,
+   "weight": 10.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "AS10/AS11 and AS2/AS3 are reciprocal excitatory latches storing high and low valence. Replace their direct cue inputs with symmetric six-stage duration filters. Each relay has a 250 ms membrane constant, steep release threshold, and limited excitation: brief pulses progressively contract and attenuate, while sustained cues propagate through the chain. The final relay excites both cells of its corresponding original latch and activates a fast inhibitory neuron that extinguishes the opposite latch. Thus accepted cues write either valence and erase the previous one; recurrent excitation retains the result after cue offset. The AS4/AS5 burst latch, posterior reset pathway, escape outputs, and navigation circuitry remain unchanged. The patch touches 20 neurons and edits 26 synapses. Behavioral performance has not been simulated."
+}

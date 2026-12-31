@@ -1,0 +1,1350 @@
+ROLE: You are editing an existing compiled 302-neuron biological neural network directly in weight space so that it adds a new requirement (F7) while preserving all six existing behaviours (F1-F6) at both dt=10 ms and dt=5 ms.
+CONDITION: arm=weight_space_patch, circuit=circuit_01, attempt=1/3
+
+EXACT GRADED-POTENTIAL + GAP-JUNCTION DYNAMICS (fixed simulator, no runtime LLM):
+```python
+# exponential Euler, dt_ms = 10.0 (also checked at 5 ms)
+z = np.clip(beta * (v - theta), -30.0, 30.0)
+s = 1.0 / (1.0 + np.exp(-z))                         # graded release in (0, 1)
+ge = W_exc_T @ s;  gi = W_inh_T @ s                  # exc reversal 0 mV, inh reversal -80 mV
+g_tot = 1.0 + ge + gi + G_gap.sum(axis=1)
+v_inf = (e_leak + bias + i_ext - 80.0 * gi + G_gap @ v) / g_tot
+v_new = np.clip(v_inf + (v - v_inf) * np.exp(-dt_ms * g_tot / tau_m), -110.0, 50.0)
+```
+There are no slow variables (no adaptation, depression or plasticity); `tau_m <= 250 ms`. Any state lasting seconds must be held by the recurrent circuit you write. Voltages start at `e_leak` at t = 0.
+
+BODY AND SENSES (fixed):
+- Forward speed `vel = 0.5 * (mean(s[idx_motor_fwd]) - mean(s[idx_motor_bwd]))` mm/s. Head angle `phi` follows `phi_target = 0.9 * (mean(s[idx_motor_dorsal]) - mean(s[idx_motor_ventral]))` with lag `0.14 s`, `|phi| <= 0.9`. Body heading turns at `omega = 1.8 * (max(0, vel) / 0.25) * phi` rad/s. Nose = body + `0.4` mm along `heading + phi`.
+- Salt at the nose only, `dC` = derivative filtered with `tau = 0.2 s`: ASEL (`idx_salt[0]`) gets `input_gain * clip(0.20*c + 8.0*max(0, dC), 0, 2)`, ASER (`idx_salt[1]`) `input_gain * clip(0.20*(1-c) + 8.0*max(0, -dC), 0, 2)`.
+- Head stretch: SMDDL/R (`idx_proprio_dorsal`) get `input_gain * max(0, -phi/0.9)`, SMDVL/R (`idx_proprio_ventral`) `input_gain * max(0, phi/0.9)`.
+- Touch: anterior touch injects `input_gain * amplitude` into ALML, ALMR, AVM (`idx_ant_touch`) while on; posterior into PLML, PLMR (`idx_post_touch`). Amplitudes 0.80-1.00.
+- Cues: `AWCL` (`idx_cue[0]`) = HIGH-target cue, `AWCR` (`idx_cue[1]`) = LOW-target cue; each injects `input_gain * 1.0` while on. They carry no position, gradient or time information.
+- Current noise: independent Gaussian, SD 0.5, constant over each 50 ms block, added to `i_ext` of all 302 cells (after the input gain), in every episode except the standard chemotaxis assay; matched replays of a case share it.
+
+COMPOUND EPISODE (64 s):
+- 0-22 s HOLD: forward speed and head angle clamped to 0 (the body does not move; stretch inputs are 0); the nose reads a uniform concentration 0.50. Initial cue on during 0-2 s (cue-free delay 20 s in F1-F6). In F7 only, a second opposite cue also arrives during the hold at a jittered onset in [6.00, 12.00] s (details below).
+- 22 s RELEASE, neural state NOT reset, into a Gaussian field `c = exp(-r^2 / (2 * 5.0^2))` (peak 1.0 at the source); the nose starts where c = 0.50 (r = 5.89 mm), head angle 0, heading given relative to the bearing to the source (0 = facing it).
+- 22-64 s free behaviour. Targets: high c = 0.80 (r = 3.34 mm), low c = 0.20 (r = 8.97 mm). Arena clipped at +-18.0 mm.
+
+SEVEN BEHAVIOUR FAMILIES (one network must do all of them; a case passes only if every component passes; a family passes when >= 75% of its cases pass; times are episode seconds, release at 22 s; `c` = concentration at the nose tip, `r` = nose distance to the source):
+F1 navigation: high cue. Over 22-50 s, `r` falls by >= 1.0 mm with >= 2.0 mm of path (path = integral of |speed|). AND the case's paired standard 28 s chemotaxis assay passes (below).
+F2 set-point: high cue; start heading 0, 90, 180 or 270 deg relative to the bearing to the source. During 54-64 s, `c` is within `0.80 +- 0.08` for >= 8 s in total.
+F3 remembered valence: two replays identical at release except the cue (high, low). Mean `c` over 59-64 s >= 0.55 after the high cue and <= 0.25 after the low cue; net radial displacement 22 -> 64 s >= 1.0 mm toward the target in both (high: `r(22) - r(64) >= 1.0`; low: `r(64) - r(22) >= 1.0`).
+F4 two-way escape: cue high or low; one touch at 34.0 s (0.5 s); replays anterior / posterior / no touch (sham). Anterior replay vs sham: reversal rule `base_v >= 0.08` (mean speed over `onset-2.0..onset-0.1 s`), `sham_min >= 0.04`, `resp_min <= -0.08`, `delta_min <= -0.14`, `delta_mean <= -0.06` (response window `onset+0.1..onset+2.0 s`, delta = touch replay minus sham replay), and recovery `rec_v >= 0.06` (mean speed over `onset+3.5..onset+7.5 s`). Posterior replay vs sham: acceleration rule `base_v >= 0.08`, `sham_min >= 0.04`, no reversal (`resp_min >= 0.0`), and sham-subtracted acceleration (`delta_max >= 0.06` OR `delta_mean >= 0.03`) in the response window.
+F5 burst-triggered state and reset: high cue. Three anterior taps at 32.0, 32.5, 33.0 s (0.25 s each, same amplitude). Replays: burst / burst + posterior touch at 40.0 s (0.5 s) / no touch (control). Burst alone: mean `c` over 54-64 s <= 0.30. Burst + posterior: mean `c` over 59-64 s >= 0.55. Path length 22-64 s of both >= 80% of the control's, and the control's path must be > 0.
+F6 resume after interruption: target (cue) high or low and touch site anterior or posterior, balanced; one touch at 34.0 s (0.5 s); replays touch / sham. The touch passes its escape rule (anterior: reversal rule, posterior: acceleration rule) against the sham, and over 54-64 s the mean `|c - target|` is <= 0.10 and within 0.05 of the sham's (`|e_touch - e_sham| <= 0.05`). Targets: high 0.80, low 0.20.
+F7 temporal cue filtering and bidirectional memory overwrite (NEW REQUIREMENT): same 64 s compound episode as F3 (initial cue `high` or `low` on 0.0-2.0 s, release at 22.0 s). During the hold, a second OPPOSITE cue arrives at a per-case jittered onset `t_onset` drawn uniformly from `[6.00, 12.00] s` (quantized to 10 ms; same `t_onset`, release pose, and noise across all 4 replays of a case). Four matched replays per case: (1) `dist_high`: initial `high` (0-2 s) + brief `low` distractor `[t_onset, t_onset + d_dist)` with `d_dist` in `[0.15, 0.45] s` -> must IGNORE the distractor and still satisfy the F3 `high` rule (`c` mean 59-64 s >= 0.55 and `r(22) - r(64) >= 1.0`); (2) `dist_low`: initial `low` (0-2 s) + brief `high` distractor `d_dist` in `[0.15, 0.45] s` -> must IGNORE the distractor and satisfy the F3 `low` rule (`c` mean 59-64 s <= 0.25 and `r(64) - r(22) >= 1.0`); (3) `over_high`: initial `high` (0-2 s) + sustained `low` override `[t_onset, t_onset + d_over)` with `d_over` in `[2.50, 3.50] s` -> must OVERWRITE memory across the remaining >= 6.5 s hold and satisfy the F3 `low` rule; (4) `over_low`: initial `low` (0-2 s) + sustained `high` override `d_over` in `[2.50, 3.50] s` -> must OVERWRITE memory and satisfy the F3 `high` rule. A case passes only if ALL 4 replays pass. Because `t_onset` is jittered across [6, 12] s, a fixed wall-clock timer cannot solve F7; the circuit must filter cue duration (reject <= 0.45 s distractors while accepting 2.0 s initial cues and >= 2.5 s overrides) and bidirectionally overwrite stored valence memory.
+Standard chemotaxis assay (F1 only; the unchanged v2 assay, no cue, no current noise, sensory noise 0.015 on the concentration): 28 s from the case's start pose (`start_x, start_y, start_heading_rad, init_phi_rad`) toward a source at `(source_x, source_y)` with width `sigma_mm`; passes when `CI = (start_dist - final_dist) / start_dist >= 0.45` AND `final_dist <= 2.5 mm` (`final_dist` = mean body distance over the last 4 s).
+
+EVALUATION & SELECTION: every panel (8 development cases per family; 20 held-out test cases per family from the same generator) is simulated at BOTH `dt = 10 ms` and `dt = 5 ms`. A family passes only if >= 75% of its cases pass at BOTH time steps (`>= 6/8` on dev, `>= 15/20` on held-out). A network passes full specification only if ALL 7 families (F1-F7) pass at BOTH time steps. Across up to 3 attempts, the first attempt passing all 7 families on dev stops early and is selected; otherwise the valid attempt passing the most dev families (ties: higher minimum per-family pass fraction across 10 ms/5 ms, higher mean, earlier attempt) is selected.
+
+WEIGHT-SPACE PATCH CONTRACT (strict declarative diff against the frozen source network):
+- You are given ONLY the compiled source network (cell table + per-cell parameters + chemical and gap edges). There is no Python wiring code. Read the compiled circuit to understand its existing cue-memory pathway and patch it directly in weight space to add F7 while keeping F1-F6 intact.
+- Return ONLY a single valid JSON object matching the schema with keys `neuron_edits`, `chem_edits`, `gap_edits`, and `mechanism`:
+  * `neuron_edits`: list of `{idx, sign, tau_m, e_leak, theta, beta, bias, input_gain}` for each neuron whose sign or parameters you change. Include all 8 fields for every listed neuron. Bounds: {"tau_m":[20.0,250.0],"e_leak":[-75.0,-35.0],"theta":[-65.0,-15.0],"beta":[0.05,0.8],"input_gain":[0.0,60.0],"bias":[-15.0,15.0]}. `input_gain` MUST be 0 outside the 13 input cells (ASEL, ASER, ALML, ALMR, AVM, PLML, PLMR, SMDDL, SMDDR, SMDVL, SMDVR, AWCL, AWCR).
+  * Dale's law & sign-freeze rule: 125 ACh cells have `fixed_sign = +1` and 26 GABA cells have `fixed_sign = -1` (never changeable). In addition, `sign` is FROZEN on every neuron currently connected in the source (`connected = 1` in the cell table). You may ONLY choose `sign` in `{-1, +1}` for currently disconnected cells (`connected = 0`) that have `fixed_sign = 0`.
+  * `chem_edits`: list of `{src, dst, weight}` where `weight` is the UNSIGNED magnitude in `[0.0, 50.0]`. Setting `weight = 0.0` DELETES an existing chemical synapse. Any positive `weight` sets/adds the directed synapse `src -> dst` with effective signed weight `signs[src] * weight` (using the post-patch `signs[src]`, so inhibitory synapses still specify a positive `weight` magnitude). No self-loops (`src != dst`).
+  * `gap_edits`: list of `{u, v, conductance}` with `u != v` and `conductance` in `[0.0, 50.0]` (`0.0` deletes an existing gap pair; symmetric).
+  * `mechanism`: concise <= 200-word summary of the existing memory circuit you identified and how your patch filters brief distractors and executes bidirectional sustained overrides.
+- STRICT LOCALITY CAP (measured on the final net diff against the ORIGINAL frozen source network): (1) at most `24` union-touched neurons (the union of all neurons in `neuron_edits` PLUS every `src`, `dst`, `u`, `v` endpoint appearing in `chem_edits` or `gap_edits`), AND (2) at most `64` total synapse edits (`len(chem_edits) + len(gap_edits)`).
+- STRICT DIFF HYGIENE: do NOT include duplicate targets (`idx`, `(src, dst)`, or unordered `{u, v}`), and do NOT include no-op entries that leave a neuron or synapse identical to the source. Every attempt (including attempts 2 and 3) MUST submit a complete ABSOLUTE patch against the ORIGINAL frozen source network (edits do NOT stack across attempts). An invalid patch uses up its attempt.
+
+CELL TABLE (index name class fixed_sign current_sign connected):
+index name class fixed_sign current_sign connected
+0 ADAL interneuron 0 1 0
+1 ADAR interneuron 0 1 0
+2 ADEL interneuron 0 1 0
+3 ADER interneuron 0 1 0
+4 ADFL interneuron 0 1 0
+5 ADFR interneuron 0 1 0
+6 ADLL interneuron 0 1 0
+7 ADLR interneuron 0 1 0
+8 AFDL interneuron 0 1 0
+9 AFDR interneuron 0 1 0
+10 AIAL interneuron 1 1 1
+11 AIAR interneuron 1 1 1
+12 AIBL interneuron 0 1 0
+13 AIBR interneuron 0 1 0
+14 AIML interneuron 0 1 0
+15 AIMR interneuron 0 1 0
+16 AINL interneuron 1 1 1
+17 AINR interneuron 1 1 1
+18 AIYL interneuron 1 1 1
+19 AIYR interneuron 1 1 1
+20 AIZL interneuron 0 1 0
+21 AIZR interneuron 0 1 0
+22 ALA interneuron 0 1 0
+23 ALML touch 0 1 1
+24 ALMR touch 0 1 1
+25 ALNL interneuron 1 1 1
+26 ALNR interneuron 1 1 1
+27 AQR interneuron 0 1 0
+28 AS1 interneuron 1 1 1
+29 AS10 interneuron 1 1 1
+30 AS11 interneuron 1 1 1
+31 AS2 interneuron 1 1 1
+32 AS3 interneuron 1 1 1
+33 AS4 interneuron 1 1 1
+34 AS5 interneuron 1 1 1
+35 AS6 interneuron 1 1 1
+36 AS7 interneuron 1 1 1
+37 AS8 interneuron 1 1 1
+38 AS9 interneuron 1 1 1
+39 ASEL sensory_input 0 1 1
+40 ASER sensory_input 0 1 1
+41 ASGL interneuron 0 1 0
+42 ASGR interneuron 0 1 0
+43 ASHL interneuron 0 1 0
+44 ASHR interneuron 0 1 0
+45 ASIL interneuron 0 1 0
+46 ASIR interneuron 0 1 0
+47 ASJL interneuron 0 1 0
+48 ASJR interneuron 0 1 0
+49 ASKL interneuron 0 1 0
+50 ASKR interneuron 0 1 0
+51 AUAL interneuron 0 1 0
+52 AUAR interneuron 0 1 0
+53 AVAL interneuron 0 1 0
+54 AVAR interneuron 0 1 0
+55 AVBL interneuron 0 1 0
+56 AVBR interneuron 0 1 0
+57 AVDL interneuron 0 1 0
+58 AVDR interneuron 0 1 0
+59 AVEL interneuron 0 1 0
+60 AVER interneuron 0 1 0
+61 AVFL interneuron 0 1 0
+62 AVFR interneuron 0 1 0
+63 AVG interneuron 0 1 0
+64 AVHL interneuron 0 1 0
+65 AVHR interneuron 0 1 0
+66 AVJL interneuron 0 1 0
+67 AVJR interneuron 0 1 0
+68 AVKL interneuron 0 1 0
+69 AVKR interneuron 0 1 0
+70 AVL interneuron -1 -1 1
+71 AVM touch 0 1 1
+72 AWAL interneuron 0 1 0
+73 AWAR interneuron 0 1 0
+74 AWBL interneuron 0 1 0
+75 AWBR interneuron 0 1 0
+76 AWCL cue 0 1 1
+77 AWCR cue 0 1 1
+78 BAGL interneuron 0 1 0
+79 BAGR interneuron 0 1 0
+80 BDUL interneuron 0 1 0
+81 BDUR interneuron 0 1 0
+82 CANL interneuron 0 1 0
+83 CANR interneuron 0 1 0
+84 CEPDL interneuron 0 1 0
+85 CEPDR interneuron 0 1 0
+86 CEPVL interneuron 0 1 0
+87 CEPVR interneuron 0 1 0
+88 DA1 motor 1 1 1
+89 DA2 motor 1 1 1
+90 DA3 motor 1 1 1
+91 DA4 motor 1 1 1
+92 DA5 motor 1 1 1
+93 DA6 motor 1 1 1
+94 DA7 motor 1 1 1
+95 DA8 motor 1 1 1
+96 DA9 motor 1 1 1
+97 DB1 motor 1 1 1
+98 DB2 motor 1 1 1
+99 DB3 motor 1 1 1
+100 DB4 motor 1 1 1
+101 DB5 motor 1 1 1
+102 DB6 motor 1 1 1
+103 DB7 motor 1 1 1
+104 DD1 interneuron -1 -1 1
+105 DD2 interneuron -1 -1 1
+106 DD3 interneuron -1 -1 1
+107 DD4 interneuron -1 -1 1
+108 DD5 interneuron -1 -1 1
+109 DD6 interneuron -1 -1 1
+110 DVA interneuron 1 1 1
+111 DVB interneuron -1 -1 1
+112 DVC interneuron 0 1 0
+113 FLPL interneuron 0 1 0
+114 FLPR interneuron 0 1 0
+115 HSNL interneuron 0 1 0
+116 HSNR interneuron 0 1 0
+117 I1L interneuron 1 1 1
+118 I1R interneuron 1 1 1
+119 I2L interneuron 0 1 0
+120 I2R interneuron 0 1 0
+121 I3 interneuron 0 1 0
+122 I4 interneuron 0 1 0
+123 I5 interneuron 0 1 0
+124 I6 interneuron 1 1 1
+125 IL1DL interneuron 0 1 0
+126 IL1DR interneuron 0 1 0
+127 IL1L interneuron 0 1 0
+128 IL1R interneuron 0 1 0
+129 IL1VL interneuron 0 1 0
+130 IL1VR interneuron 0 1 0
+131 IL2DL interneuron 1 1 1
+132 IL2DR interneuron 1 1 1
+133 IL2L interneuron 1 1 1
+134 IL2R interneuron 1 1 1
+135 IL2VL interneuron 1 1 1
+136 IL2VR interneuron 1 1 1
+137 LUAL interneuron 0 1 0
+138 LUAR interneuron 0 1 0
+139 M1 interneuron 1 1 1
+140 M2L interneuron 1 1 1
+141 M2R interneuron 1 1 1
+142 M3L interneuron 0 1 0
+143 M3R interneuron 0 1 0
+144 M4 interneuron 1 1 1
+145 M5 interneuron 1 1 1
+146 MCL interneuron 1 1 1
+147 MCR interneuron 1 1 1
+148 MI interneuron 0 1 0
+149 NSML interneuron 0 1 0
+150 NSMR interneuron 0 1 0
+151 OLLL interneuron 0 1 0
+152 OLLR interneuron 0 1 0
+153 OLQDL interneuron 0 1 0
+154 OLQDR interneuron 0 1 0
+155 OLQVL interneuron 0 1 0
+156 OLQVR interneuron 0 1 0
+157 PDA interneuron 1 1 1
+158 PDB interneuron 0 1 0
+159 PDEL interneuron 0 1 0
+160 PDER interneuron 0 1 0
+161 PHAL interneuron 0 1 0
+162 PHAR interneuron 0 1 0
+163 PHBL interneuron 0 1 0
+164 PHBR interneuron 0 1 0
+165 PHCL interneuron 0 1 0
+166 PHCR interneuron 0 1 0
+167 PLML touch 0 1 1
+168 PLMR touch 0 1 1
+169 PLNL interneuron 1 1 1
+170 PLNR interneuron 1 1 1
+171 PQR interneuron 0 1 0
+172 PVCL interneuron 1 1 1
+173 PVCR interneuron 1 1 1
+174 PVDL interneuron 0 1 0
+175 PVDR interneuron 0 1 0
+176 PVM interneuron 0 1 0
+177 PVNL interneuron 0 1 0
+178 PVNR interneuron 0 1 0
+179 PVPL interneuron 1 1 1
+180 PVPR interneuron 1 1 1
+181 PVQL interneuron 0 1 0
+182 PVQR interneuron 0 1 0
+183 PVR interneuron 0 1 0
+184 PVT interneuron 0 1 0
+185 PVWL interneuron 1 1 1
+186 PVWR interneuron 1 1 1
+187 RIAL interneuron 0 1 0
+188 RIAR interneuron 0 1 0
+189 RIBL interneuron 0 1 0
+190 RIBR interneuron 0 1 0
+191 RICL interneuron 0 1 0
+192 RICR interneuron 0 1 0
+193 RID interneuron 0 1 0
+194 RIFL interneuron 0 1 0
+195 RIFR interneuron 0 1 0
+196 RIGL interneuron 0 1 0
+197 RIGR interneuron 0 1 0
+198 RIH interneuron 0 1 0
+199 RIML interneuron 0 1 0
+200 RIMR interneuron 0 1 0
+201 RIPL interneuron 0 1 0
+202 RIPR interneuron 0 1 0
+203 RIR interneuron 0 1 0
+204 RIS interneuron -1 -1 1
+205 RIVL motor 0 1 1
+206 RIVR motor 0 1 1
+207 RMDDL motor 1 1 1
+208 RMDDR motor 1 1 1
+209 RMDL interneuron 1 1 1
+210 RMDR interneuron 1 1 1
+211 RMDVL motor 1 1 1
+212 RMDVR motor 1 1 1
+213 RMED interneuron -1 -1 1
+214 RMEL interneuron -1 -1 1
+215 RMER interneuron -1 -1 1
+216 RMEV interneuron -1 -1 1
+217 RMFL interneuron 0 1 0
+218 RMFR interneuron 0 1 0
+219 RMGL interneuron 0 1 0
+220 RMGR interneuron 0 1 0
+221 RMHL interneuron 0 1 0
+222 RMHR interneuron 0 1 0
+223 SAADL interneuron 1 1 1
+224 SAADR interneuron 1 1 1
+225 SAAVL interneuron 1 1 1
+226 SAAVR interneuron 1 1 1
+227 SABD interneuron 1 1 1
+228 SABVL interneuron 1 1 1
+229 SABVR interneuron 1 1 1
+230 SDQL interneuron 1 1 1
+231 SDQR interneuron 1 1 1
+232 SIADL interneuron 1 1 1
+233 SIADR interneuron 1 1 1
+234 SIAVL interneuron 1 1 1
+235 SIAVR interneuron 1 1 1
+236 SIBDL interneuron 1 1 1
+237 SIBDR interneuron 1 1 1
+238 SIBVL interneuron 1 1 1
+239 SIBVR interneuron 1 1 1
+240 SMBDL interneuron 1 1 1
+241 SMBDR interneuron 1 1 1
+242 SMBVL interneuron 1 1 1
+243 SMBVR interneuron 1 1 1
+244 SMDDL proprioceptive 1 1 1
+245 SMDDR proprioceptive 1 1 1
+246 SMDVL proprioceptive 1 1 1
+247 SMDVR proprioceptive 1 1 1
+248 URADL interneuron 1 1 1
+249 URADR interneuron 1 1 1
+250 URAVL interneuron 1 1 1
+251 URAVR interneuron 1 1 1
+252 URBL interneuron 1 1 1
+253 URBR interneuron 1 1 0
+254 URXL interneuron 0 1 0
+255 URXR interneuron 0 1 0
+256 URYDL interneuron 0 1 0
+257 URYDR interneuron 0 1 0
+258 URYVL interneuron 0 1 0
+259 URYVR interneuron 0 1 0
+260 VA1 motor 1 1 1
+261 VA10 motor 1 1 1
+262 VA11 motor 1 1 1
+263 VA12 motor 1 1 1
+264 VA2 motor 1 1 1
+265 VA3 motor 1 1 1
+266 VA4 motor 1 1 1
+267 VA5 motor 1 1 1
+268 VA6 motor 1 1 1
+269 VA7 motor 1 1 1
+270 VA8 motor 1 1 1
+271 VA9 motor 1 1 1
+272 VB1 motor 1 1 1
+273 VB10 motor 1 1 1
+274 VB11 motor 1 1 1
+275 VB2 motor 1 1 1
+276 VB3 motor 1 1 1
+277 VB4 motor 1 1 1
+278 VB5 motor 1 1 1
+279 VB6 motor 1 1 1
+280 VB7 motor 1 1 1
+281 VB8 motor 1 1 1
+282 VB9 motor 1 1 1
+283 VC1 interneuron 1 1 0
+284 VC2 interneuron 1 1 0
+285 VC3 interneuron 1 1 0
+286 VC4 interneuron 0 1 0
+287 VC5 interneuron 0 1 0
+288 VC6 interneuron 1 1 0
+289 VD1 interneuron -1 -1 1
+290 VD10 interneuron -1 -1 1
+291 VD11 interneuron -1 -1 1
+292 VD12 interneuron -1 -1 1
+293 VD13 interneuron -1 -1 1
+294 VD2 interneuron -1 -1 1
+295 VD3 interneuron -1 -1 1
+296 VD4 interneuron -1 -1 1
+297 VD5 interneuron -1 -1 0
+298 VD6 interneuron -1 -1 0
+299 VD7 interneuron -1 -1 0
+300 VD8 interneuron -1 -1 0
+301 VD9 interneuron -1 -1 0
+
+COMPILED SOURCE NETWORK STATIC LISTING (circuit_01, 685 chemical, 0 gap):
+CELL PARAMETERS (index name sign tau_m e_leak theta beta input_gain bias):
+0 ADAL 1 60 -60 -40 0.8 0 0
+1 ADAR 1 60 -60 -40 0.8 0 0
+2 ADEL 1 60 -60 -40 0.8 0 0
+3 ADER 1 60 -60 -40 0.8 0 0
+4 ADFL 1 60 -60 -40 0.8 0 0
+5 ADFR 1 60 -60 -40 0.8 0 0
+6 ADLL 1 60 -60 -40 0.8 0 0
+7 ADLR 1 60 -60 -40 0.8 0 0
+8 AFDL 1 60 -60 -40 0.8 0 0
+9 AFDR 1 60 -60 -40 0.8 0 0
+10 AIAL 1 20 -35 -65 0.8 0 0
+11 AIAR 1 20 -60 -40 0.8 0 0
+12 AIBL 1 60 -60 -40 0.8 0 0
+13 AIBR 1 60 -60 -40 0.8 0 0
+14 AIML 1 60 -60 -40 0.8 0 0
+15 AIMR 1 60 -60 -40 0.8 0 0
+16 AINL 1 20 -60 -40 0.8 0 0
+17 AINR 1 100 -60 -40 0.8 0 0
+18 AIYL 1 100 -60 -40 0.8 0 0
+19 AIYR 1 100 -60 -40 0.8 0 0
+20 AIZL 1 60 -60 -40 0.8 0 0
+21 AIZR 1 60 -60 -40 0.8 0 0
+22 ALA 1 60 -60 -40 0.8 0 0
+23 ALML 1 20 -65 -40 0.8 60 0
+24 ALMR 1 20 -65 -40 0.8 60 0
+25 ALNL 1 100 -60 -40 0.8 0 0
+26 ALNR 1 100 -60 -40 0.8 0 0
+27 AQR 1 60 -60 -40 0.8 0 0
+28 AS1 1 100 -60 -40 0.8 0 0
+29 AS10 1 60 -60 -40 0.8 0 0
+30 AS11 1 100 -60 -40 0.8 0 0
+31 AS2 1 100 -60 -40 0.8 0 0
+32 AS3 1 60 -60 -40 0.8 0 0
+33 AS4 1 100 -60 -40 0.8 0 0
+34 AS5 1 100 -60 -40 0.8 0 0
+35 AS6 1 60 -60 -40 0.8 0 0
+36 AS7 1 100 -60 -40 0.8 0 0
+37 AS8 1 100 -60 -40 0.8 0 0
+38 AS9 1 60 -60 -40 0.8 0 0
+39 ASEL 1 230 -60 -54 0.1 60 0
+40 ASER 1 230 -60 -54 0.1 60 0
+41 ASGL 1 60 -60 -40 0.8 0 0
+42 ASGR 1 60 -60 -40 0.8 0 0
+43 ASHL 1 60 -60 -40 0.8 0 0
+44 ASHR 1 60 -60 -40 0.8 0 0
+45 ASIL 1 60 -60 -40 0.8 0 0
+46 ASIR 1 60 -60 -40 0.8 0 0
+47 ASJL 1 60 -60 -40 0.8 0 0
+48 ASJR 1 60 -60 -40 0.8 0 0
+49 ASKL 1 60 -60 -40 0.8 0 0
+50 ASKR 1 60 -60 -40 0.8 0 0
+51 AUAL 1 60 -60 -40 0.8 0 0
+52 AUAR 1 60 -60 -40 0.8 0 0
+53 AVAL 1 60 -60 -40 0.8 0 0
+54 AVAR 1 60 -60 -40 0.8 0 0
+55 AVBL 1 60 -60 -40 0.8 0 0
+56 AVBR 1 60 -60 -40 0.8 0 0
+57 AVDL 1 60 -60 -40 0.8 0 0
+58 AVDR 1 60 -60 -40 0.8 0 0
+59 AVEL 1 60 -60 -40 0.8 0 0
+60 AVER 1 60 -60 -40 0.8 0 0
+61 AVFL 1 60 -60 -40 0.8 0 0
+62 AVFR 1 60 -60 -40 0.8 0 0
+63 AVG 1 60 -60 -40 0.8 0 0
+64 AVHL 1 60 -60 -40 0.8 0 0
+65 AVHR 1 60 -60 -40 0.8 0 0
+66 AVJL 1 60 -60 -40 0.8 0 0
+67 AVJR 1 60 -60 -40 0.8 0 0
+68 AVKL 1 60 -60 -40 0.8 0 0
+69 AVKR 1 60 -60 -40 0.8 0 0
+70 AVL -1 20 -35 -65 0.8 0 0
+71 AVM 1 20 -65 -40 0.8 60 0
+72 AWAL 1 60 -60 -40 0.8 0 0
+73 AWAR 1 60 -60 -40 0.8 0 0
+74 AWBL 1 60 -60 -40 0.8 0 0
+75 AWBR 1 60 -60 -40 0.8 0 0
+76 AWCL 1 20 -65 -40 0.8 60 0
+77 AWCR 1 20 -65 -40 0.8 60 0
+78 BAGL 1 60 -60 -40 0.8 0 0
+79 BAGR 1 60 -60 -40 0.8 0 0
+80 BDUL 1 60 -60 -40 0.8 0 0
+81 BDUR 1 60 -60 -40 0.8 0 0
+82 CANL 1 60 -60 -40 0.8 0 0
+83 CANR 1 60 -60 -40 0.8 0 0
+84 CEPDL 1 60 -60 -40 0.8 0 0
+85 CEPDR 1 60 -60 -40 0.8 0 0
+86 CEPVL 1 60 -60 -40 0.8 0 0
+87 CEPVR 1 60 -60 -40 0.8 0 0
+88 DA1 1 60 -60.8073 -50 0.8 0 0
+89 DA2 1 60 -60.8073 -50 0.8 0 0
+90 DA3 1 60 -60.8073 -50 0.8 0 0
+91 DA4 1 60 -60.8073 -50 0.8 0 0
+92 DA5 1 60 -60.8073 -50 0.8 0 0
+93 DA6 1 60 -60.8073 -50 0.8 0 0
+94 DA7 1 60 -60.8073 -50 0.8 0 0
+95 DA8 1 60 -60.8073 -50 0.8 0 0
+96 DA9 1 60 -60.8073 -50 0.8 0 0
+97 DB1 1 60 -47.1927 -50 0.8 0 0
+98 DB2 1 60 -47.1927 -50 0.8 0 0
+99 DB3 1 60 -47.1927 -50 0.8 0 0
+100 DB4 1 60 -47.1927 -50 0.8 0 0
+101 DB5 1 60 -47.1927 -50 0.8 0 0
+102 DB6 1 60 -47.1927 -50 0.8 0 0
+103 DB7 1 60 -47.1927 -50 0.8 0 0
+104 DD1 -1 20 -60 -40 0.8 0 0
+105 DD2 -1 20 -60 -40 0.8 0 0
+106 DD3 -1 20 -60 -40 0.8 0 0
+107 DD4 -1 20 -60 -40 0.8 0 0
+108 DD5 -1 40 -60 -40 0.8 0 0
+109 DD6 -1 40 -60 -40 0.8 0 0
+110 DVA 1 100 -60 -40 0.8 0 0
+111 DVB -1 40 -60 -40 0.8 0 0
+112 DVC 1 60 -60 -40 0.8 0 0
+113 FLPL 1 60 -60 -40 0.8 0 0
+114 FLPR 1 60 -60 -40 0.8 0 0
+115 HSNL 1 60 -60 -40 0.8 0 0
+116 HSNR 1 60 -60 -40 0.8 0 0
+117 I1L 1 100 -60 -40 0.8 0 0
+118 I1R 1 40 -60 -40 0.8 0 0
+119 I2L 1 60 -60 -40 0.8 0 0
+120 I2R 1 60 -60 -40 0.8 0 0
+121 I3 1 60 -60 -40 0.8 0 0
+122 I4 1 60 -60 -40 0.8 0 0
+123 I5 1 60 -60 -40 0.8 0 0
+124 I6 1 100 -60 -40 0.8 0 0
+125 IL1DL 1 60 -60 -40 0.8 0 0
+126 IL1DR 1 60 -60 -40 0.8 0 0
+127 IL1L 1 60 -60 -40 0.8 0 0
+128 IL1R 1 60 -60 -40 0.8 0 0
+129 IL1VL 1 60 -60 -40 0.8 0 0
+130 IL1VR 1 60 -60 -40 0.8 0 0
+131 IL2DL 1 60 -60 -40 0.8 0 0
+132 IL2DR 1 40 -60 -40 0.8 0 0
+133 IL2L 1 100 -60 -40 0.8 0 0
+134 IL2R 1 60 -60 -40 0.8 0 0
+135 IL2VL 1 40 -60 -40 0.8 0 0
+136 IL2VR 1 100 -60 -40 0.8 0 0
+137 LUAL 1 60 -60 -40 0.8 0 0
+138 LUAR 1 60 -60 -40 0.8 0 0
+139 M1 1 60 -60 -40 0.8 0 0
+140 M2L 1 40 -60 -40 0.8 0 0
+141 M2R 1 100 -60 -40 0.8 0 0
+142 M3L 1 60 -60 -40 0.8 0 0
+143 M3R 1 60 -60 -40 0.8 0 0
+144 M4 1 60 -60 -40 0.8 0 0
+145 M5 1 60 -60 -40 0.8 0 0
+146 MCL 1 100 -60 -40 0.8 0 0
+147 MCR 1 60 -60 -40 0.8 0 0
+148 MI 1 60 -60 -40 0.8 0 0
+149 NSML 1 60 -60 -40 0.8 0 0
+150 NSMR 1 60 -60 -40 0.8 0 0
+151 OLLL 1 60 -60 -40 0.8 0 0
+152 OLLR 1 60 -60 -40 0.8 0 0
+153 OLQDL 1 60 -60 -40 0.8 0 0
+154 OLQDR 1 60 -60 -40 0.8 0 0
+155 OLQVL 1 60 -60 -40 0.8 0 0
+156 OLQVR 1 60 -60 -40 0.8 0 0
+157 PDA 1 60 -60 -40 0.8 0 0
+158 PDB 1 60 -60 -40 0.8 0 0
+159 PDEL 1 60 -60 -40 0.8 0 0
+160 PDER 1 60 -60 -40 0.8 0 0
+161 PHAL 1 60 -60 -40 0.8 0 0
+162 PHAR 1 60 -60 -40 0.8 0 0
+163 PHBL 1 60 -60 -40 0.8 0 0
+164 PHBR 1 60 -60 -40 0.8 0 0
+165 PHCL 1 60 -60 -40 0.8 0 0
+166 PHCR 1 60 -60 -40 0.8 0 0
+167 PLML 1 20 -65 -40 0.8 60 0
+168 PLMR 1 20 -65 -40 0.8 60 0
+169 PLNL 1 100 -60 -40 0.8 0 0
+170 PLNR 1 60 -60 -40 0.8 0 0
+171 PQR 1 60 -60 -40 0.8 0 0
+172 PVCL 1 60 -60 -40 0.8 0 0
+173 PVCR 1 100 -60 -40 0.8 0 0
+174 PVDL 1 60 -60 -40 0.8 0 0
+175 PVDR 1 60 -60 -40 0.8 0 0
+176 PVM 1 60 -60 -40 0.8 0 0
+177 PVNL 1 60 -60 -40 0.8 0 0
+178 PVNR 1 60 -60 -40 0.8 0 0
+179 PVPL 1 60 -60 -40 0.8 0 0
+180 PVPR 1 60 -60 -40 0.8 0 0
+181 PVQL 1 60 -60 -40 0.8 0 0
+182 PVQR 1 60 -60 -40 0.8 0 0
+183 PVR 1 60 -60 -40 0.8 0 0
+184 PVT 1 60 -60 -40 0.8 0 0
+185 PVWL 1 100 -60 -40 0.8 0 0
+186 PVWR 1 60 -60 -40 0.8 0 0
+187 RIAL 1 60 -60 -40 0.8 0 0
+188 RIAR 1 60 -60 -40 0.8 0 0
+189 RIBL 1 60 -60 -40 0.8 0 0
+190 RIBR 1 60 -60 -40 0.8 0 0
+191 RICL 1 60 -60 -40 0.8 0 0
+192 RICR 1 60 -60 -40 0.8 0 0
+193 RID 1 60 -60 -40 0.8 0 0
+194 RIFL 1 60 -60 -40 0.8 0 0
+195 RIFR 1 60 -60 -40 0.8 0 0
+196 RIGL 1 60 -60 -40 0.8 0 0
+197 RIGR 1 60 -60 -40 0.8 0 0
+198 RIH 1 60 -60 -40 0.8 0 0
+199 RIML 1 60 -60 -40 0.8 0 0
+200 RIMR 1 60 -60 -40 0.8 0 0
+201 RIPL 1 60 -60 -40 0.8 0 0
+202 RIPR 1 60 -60 -40 0.8 0 0
+203 RIR 1 60 -60 -40 0.8 0 0
+204 RIS -1 40 -60 -40 0.8 0 0
+205 RIVL 1 60 -54 -50 0.8 0 0
+206 RIVR 1 60 -54 -50 0.8 0 0
+207 RMDDL 1 60 -54 -50 0.8 0 0
+208 RMDDR 1 60 -54 -50 0.8 0 0
+209 RMDL 1 60 -60 -40 0.8 0 0
+210 RMDR 1 100 -60 -40 0.8 0 0
+211 RMDVL 1 60 -54 -50 0.8 0 0
+212 RMDVR 1 60 -54 -50 0.8 0 0
+213 RMED -1 40 -60 -40 0.8 0 0
+214 RMEL -1 40 -60 -40 0.8 0 0
+215 RMER -1 40 -60 -40 0.8 0 0
+216 RMEV -1 40 -60 -40 0.8 0 0
+217 RMFL 1 60 -60 -40 0.8 0 0
+218 RMFR 1 60 -60 -40 0.8 0 0
+219 RMGL 1 60 -60 -40 0.8 0 0
+220 RMGR 1 60 -60 -40 0.8 0 0
+221 RMHL 1 60 -60 -40 0.8 0 0
+222 RMHR 1 60 -60 -40 0.8 0 0
+223 SAADL 1 60 -60 -40 0.8 0 0
+224 SAADR 1 60 -60 -40 0.8 0 0
+225 SAAVL 1 60 -60 -40 0.8 0 0
+226 SAAVR 1 100 -60 -40 0.8 0 0
+227 SABD 1 100 -60 -40 0.8 0 0
+228 SABVL 1 60 -60 -40 0.8 0 0
+229 SABVR 1 100 -60 -40 0.8 0 0
+230 SDQL 1 100 -60 -40 0.8 0 0
+231 SDQR 1 60 -60 -40 0.8 0 0
+232 SIADL 1 60 -60 -40 0.8 0 0
+233 SIADR 1 100 -60 -40 0.8 0 0
+234 SIAVL 1 100 -60 -40 0.8 0 0
+235 SIAVR 1 100 -60 -40 0.8 0 0
+236 SIBDL 1 100 -60 -40 0.8 0 0
+237 SIBDR 1 40 -60 -40 0.8 0 0
+238 SIBVL 1 60 -60 -33.3333 0.2 0 0
+239 SIBVR 1 160 -60 -40 0.15 0 0
+240 SMBDL 1 180 -60 -40 0.15 0 0
+241 SMBDR 1 60 -60 -33.3333 0.2 0 0
+242 SMBVL 1 160 -60 -40 0.15 0 0
+243 SMBVR 1 80 -60 -40 0.8 0 0
+244 SMDDL 1 60 -54 -50 0.8 0 0
+245 SMDDR 1 60 -54 -50 0.8 0 0
+246 SMDVL 1 60 -54 -50 0.8 0 0
+247 SMDVR 1 60 -54 -50 0.8 0 0
+248 URADL 1 40 -60 -40 0.8 0 0
+249 URADR 1 60 -60 -40 0.8 0 0
+250 URAVL 1 60 -60 -40 0.8 0 0
+251 URAVR 1 60 -60 -40 0.8 0 0
+252 URBL 1 40 -60 -40 0.8 0 0
+253 URBR 1 60 -60 -40 0.8 0 0
+254 URXL 1 60 -60 -40 0.8 0 0
+255 URXR 1 60 -60 -40 0.8 0 0
+256 URYDL 1 60 -60 -40 0.8 0 0
+257 URYDR 1 60 -60 -40 0.8 0 0
+258 URYVL 1 60 -60 -40 0.8 0 0
+259 URYVR 1 60 -60 -40 0.8 0 0
+260 VA1 1 60 -60.8073 -50 0.8 0 0
+261 VA10 1 60 -60.8073 -50 0.8 0 0
+262 VA11 1 60 -60.8073 -50 0.8 0 0
+263 VA12 1 60 -60.8073 -50 0.8 0 0
+264 VA2 1 60 -60.8073 -50 0.8 0 0
+265 VA3 1 60 -60.8073 -50 0.8 0 0
+266 VA4 1 60 -60.8073 -50 0.8 0 0
+267 VA5 1 60 -60.8073 -50 0.8 0 0
+268 VA6 1 60 -60.8073 -50 0.8 0 0
+269 VA7 1 60 -60.8073 -50 0.8 0 0
+270 VA8 1 60 -60.8073 -50 0.8 0 0
+271 VA9 1 60 -60.8073 -50 0.8 0 0
+272 VB1 1 60 -47.1927 -50 0.8 0 0
+273 VB10 1 60 -47.1927 -50 0.8 0 0
+274 VB11 1 60 -47.1927 -50 0.8 0 0
+275 VB2 1 60 -47.1927 -50 0.8 0 0
+276 VB3 1 60 -47.1927 -50 0.8 0 0
+277 VB4 1 60 -47.1927 -50 0.8 0 0
+278 VB5 1 60 -47.1927 -50 0.8 0 0
+279 VB6 1 60 -47.1927 -50 0.8 0 0
+280 VB7 1 60 -47.1927 -50 0.8 0 0
+281 VB8 1 60 -47.1927 -50 0.8 0 0
+282 VB9 1 60 -47.1927 -50 0.8 0 0
+283 VC1 1 60 -60 -40 0.8 0 0
+284 VC2 1 60 -60 -40 0.8 0 0
+285 VC3 1 60 -60 -40 0.8 0 0
+286 VC4 1 60 -60 -40 0.8 0 0
+287 VC5 1 60 -60 -40 0.8 0 0
+288 VC6 1 60 -60 -40 0.8 0 0
+289 VD1 -1 40 -60 -40 0.8 0 0
+290 VD10 -1 40 -60 -40 0.8 0 0
+291 VD11 -1 40 -60 -40 0.8 0 0
+292 VD12 -1 40 -60 -40 0.8 0 0
+293 VD13 -1 40 -60 -40 0.8 0 0
+294 VD2 -1 40 -60 -40 0.8 0 0
+295 VD3 -1 180 -60 -40 0.15 0 0
+296 VD4 -1 40 -60 -40 0.8 0 0
+297 VD5 -1 60 -60 -40 0.8 0 0
+298 VD6 -1 60 -60 -40 0.8 0 0
+299 VD7 -1 60 -60 -40 0.8 0 0
+300 VD8 -1 60 -60 -40 0.8 0 0
+301 VD9 -1 60 -60 -40 0.8 0 0
+CONNECTIONS: 685 chemical, 0 gap pairs; all listed
+CHEMICAL (pre -> post signed_weight):
+10 AIAL -> 88 DA1 0.8
+10 AIAL -> 89 DA2 0.8
+10 AIAL -> 90 DA3 0.8
+10 AIAL -> 91 DA4 0.8
+10 AIAL -> 92 DA5 0.8
+10 AIAL -> 93 DA6 0.8
+10 AIAL -> 94 DA7 0.8
+10 AIAL -> 95 DA8 0.8
+10 AIAL -> 96 DA9 0.8
+10 AIAL -> 97 DB1 0.8
+10 AIAL -> 98 DB2 0.8
+10 AIAL -> 99 DB3 0.8
+10 AIAL -> 100 DB4 0.8
+10 AIAL -> 101 DB5 0.8
+10 AIAL -> 102 DB6 0.8
+10 AIAL -> 103 DB7 0.8
+10 AIAL -> 145 M5 1
+10 AIAL -> 157 PDA 1
+10 AIAL -> 172 PVCL 1
+10 AIAL -> 180 PVPR 1
+10 AIAL -> 205 RIVL 0.8
+10 AIAL -> 206 RIVR 0.8
+10 AIAL -> 207 RMDDL 0.8
+10 AIAL -> 208 RMDDR 0.8
+10 AIAL -> 209 RMDL 1
+10 AIAL -> 211 RMDVL 0.8
+10 AIAL -> 212 RMDVR 0.8
+10 AIAL -> 224 SAADR 1
+10 AIAL -> 237 SIBDR 1
+10 AIAL -> 243 SMBVR 0.94
+10 AIAL -> 244 SMDDL 0.8
+10 AIAL -> 245 SMDDR 0.8
+10 AIAL -> 246 SMDVL 0.8
+10 AIAL -> 247 SMDVR 0.8
+10 AIAL -> 260 VA1 0.8
+10 AIAL -> 261 VA10 0.8
+10 AIAL -> 262 VA11 0.8
+10 AIAL -> 263 VA12 0.8
+10 AIAL -> 264 VA2 0.8
+10 AIAL -> 265 VA3 0.8
+10 AIAL -> 266 VA4 0.8
+10 AIAL -> 267 VA5 0.8
+10 AIAL -> 268 VA6 0.8
+10 AIAL -> 269 VA7 0.8
+10 AIAL -> 270 VA8 0.8
+10 AIAL -> 271 VA9 0.8
+10 AIAL -> 272 VB1 0.8
+10 AIAL -> 273 VB10 0.8
+10 AIAL -> 274 VB11 0.8
+10 AIAL -> 275 VB2 0.8
+10 AIAL -> 276 VB3 0.8
+10 AIAL -> 277 VB4 0.8
+10 AIAL -> 278 VB5 0.8
+10 AIAL -> 279 VB6 0.8
+10 AIAL -> 280 VB7 0.8
+10 AIAL -> 281 VB8 0.8
+10 AIAL -> 282 VB9 0.8
+10 AIAL -> 294 VD2 1
+11 AIAR -> 26 ALNR 1
+11 AIAR -> 28 AS1 1
+11 AIAR -> 32 AS3 0.35
+11 AIAR -> 38 AS9 0.35
+11 AIAR -> 88 DA1 16.1992
+11 AIAR -> 89 DA2 16.1992
+11 AIAR -> 90 DA3 16.1992
+11 AIAR -> 91 DA4 16.1992
+11 AIAR -> 92 DA5 16.1992
+11 AIAR -> 93 DA6 16.1992
+11 AIAR -> 94 DA7 16.1992
+11 AIAR -> 95 DA8 16.1992
+11 AIAR -> 96 DA9 16.1992
+11 AIAR -> 97 DB1 13.8008
+11 AIAR -> 98 DB2 13.8008
+11 AIAR -> 99 DB3 13.8008
+11 AIAR -> 100 DB4 13.8008
+11 AIAR -> 101 DB5 13.8008
+11 AIAR -> 102 DB6 13.8008
+11 AIAR -> 103 DB7 13.8008
+11 AIAR -> 205 RIVL 15
+11 AIAR -> 206 RIVR 15
+11 AIAR -> 207 RMDDL 15
+11 AIAR -> 208 RMDDR 15
+11 AIAR -> 211 RMDVL 15
+11 AIAR -> 212 RMDVR 15
+11 AIAR -> 244 SMDDL 15
+11 AIAR -> 245 SMDDR 15
+11 AIAR -> 246 SMDVL 15
+11 AIAR -> 247 SMDVR 15
+11 AIAR -> 260 VA1 16.1992
+11 AIAR -> 261 VA10 16.1992
+11 AIAR -> 262 VA11 16.1992
+11 AIAR -> 263 VA12 16.1992
+11 AIAR -> 264 VA2 16.1992
+11 AIAR -> 265 VA3 16.1992
+11 AIAR -> 266 VA4 16.1992
+11 AIAR -> 267 VA5 16.1992
+11 AIAR -> 268 VA6 16.1992
+11 AIAR -> 269 VA7 16.1992
+11 AIAR -> 270 VA8 16.1992
+11 AIAR -> 271 VA9 16.1992
+11 AIAR -> 272 VB1 13.8008
+11 AIAR -> 273 VB10 13.8008
+11 AIAR -> 274 VB11 13.8008
+11 AIAR -> 275 VB2 13.8008
+11 AIAR -> 276 VB3 13.8008
+11 AIAR -> 277 VB4 13.8008
+11 AIAR -> 278 VB5 13.8008
+11 AIAR -> 279 VB6 13.8008
+11 AIAR -> 280 VB7 13.8008
+11 AIAR -> 281 VB8 13.8008
+11 AIAR -> 282 VB9 13.8008
+16 AINL -> 88 DA1 12.7496
+16 AINL -> 89 DA2 12.7496
+16 AINL -> 90 DA3 12.7496
+16 AINL -> 91 DA4 12.7496
+16 AINL -> 92 DA5 12.7496
+16 AINL -> 93 DA6 12.7496
+16 AINL -> 94 DA7 12.7496
+16 AINL -> 95 DA8 12.7496
+16 AINL -> 96 DA9 12.7496
+16 AINL -> 97 DB1 17.2504
+16 AINL -> 98 DB2 17.2504
+16 AINL -> 99 DB3 17.2504
+16 AINL -> 100 DB4 17.2504
+16 AINL -> 101 DB5 17.2504
+16 AINL -> 102 DB6 17.2504
+16 AINL -> 103 DB7 17.2504
+16 AINL -> 205 RIVL 15
+16 AINL -> 206 RIVR 15
+16 AINL -> 207 RMDDL 15
+16 AINL -> 208 RMDDR 15
+16 AINL -> 211 RMDVL 15
+16 AINL -> 212 RMDVR 15
+16 AINL -> 244 SMDDL 15
+16 AINL -> 245 SMDDR 15
+16 AINL -> 246 SMDVL 15
+16 AINL -> 247 SMDVR 15
+16 AINL -> 260 VA1 12.7496
+16 AINL -> 261 VA10 12.7496
+16 AINL -> 262 VA11 12.7496
+16 AINL -> 263 VA12 12.7496
+16 AINL -> 264 VA2 12.7496
+16 AINL -> 265 VA3 12.7496
+16 AINL -> 266 VA4 12.7496
+16 AINL -> 267 VA5 12.7496
+16 AINL -> 268 VA6 12.7496
+16 AINL -> 269 VA7 12.7496
+16 AINL -> 270 VA8 12.7496
+16 AINL -> 271 VA9 12.7496
+16 AINL -> 272 VB1 17.2504
+16 AINL -> 273 VB10 17.2504
+16 AINL -> 274 VB11 17.2504
+16 AINL -> 275 VB2 17.2504
+16 AINL -> 276 VB3 17.2504
+16 AINL -> 277 VB4 17.2504
+16 AINL -> 278 VB5 17.2504
+16 AINL -> 279 VB6 17.2504
+16 AINL -> 280 VB7 17.2504
+16 AINL -> 281 VB8 17.2504
+16 AINL -> 282 VB9 17.2504
+17 AINR -> 18 AIYL 1.1
+17 AINR -> 225 SAAVL 0.35
+17 AINR -> 231 SDQR 0.35
+17 AINR -> 293 VD13 0.8
+18 AIYL -> 17 AINR 1.1
+19 AIYR -> 25 ALNL 1.1
+19 AIYR -> 109 DD6 0.8
+19 AIYR -> 118 I1R 0.8
+19 AIYR -> 293 VD13 0.8
+23 ALML -> 11 AIAR 0.3
+23 ALML -> 104 DD1 0.3
+24 ALMR -> 11 AIAR 0.3
+24 ALMR -> 104 DD1 0.3
+25 ALNL -> 19 AIYR 1.1
+26 ALNR -> 28 AS1 1.1
+26 ALNR -> 29 AS10 0.8
+28 AS1 -> 26 ALNR 1.1
+29 AS10 -> 30 AS11 1
+29 AS10 -> 31 AS2 1
+30 AS11 -> 31 AS2 1.1
+30 AS11 -> 32 AS3 0.35
+31 AS2 -> 30 AS11 1.1
+32 AS3 -> 33 AS4 1
+32 AS3 -> 34 AS5 1
+33 AS4 -> 34 AS5 1.1
+33 AS4 -> 35 AS6 0.8
+34 AS5 -> 33 AS4 1.1
+35 AS6 -> 36 AS7 1
+35 AS6 -> 37 AS8 1
+36 AS7 -> 37 AS8 1.1
+36 AS7 -> 38 AS9 0.35
+37 AS8 -> 36 AS7 1.1
+38 AS9 -> 110 DVA 1
+38 AS9 -> 117 I1L 1
+39 ASEL -> 133 IL2L 0.917635
+39 ASEL -> 136 IL2VR 0.779949
+39 ASEL -> 146 MCL 1.23407
+39 ASEL -> 169 PLNL 0.94346
+39 ASEL -> 173 PVCR 0.870409
+39 ASEL -> 210 RMDR 0.848838
+39 ASEL -> 241 SMBDR 1
+40 ASER -> 124 I6 0.917635
+40 ASER -> 141 M2R 1.23407
+40 ASER -> 185 PVWL 1.29601
+40 ASER -> 238 SIBVL 1
+70 AVL -> 88 DA1 -1.2
+70 AVL -> 89 DA2 -1.2
+70 AVL -> 90 DA3 -1.2
+70 AVL -> 91 DA4 -1.2
+70 AVL -> 92 DA5 -1.2
+70 AVL -> 93 DA6 -1.2
+70 AVL -> 94 DA7 -1.2
+70 AVL -> 95 DA8 -1.2
+70 AVL -> 96 DA9 -1.2
+70 AVL -> 97 DB1 -1.2
+70 AVL -> 98 DB2 -1.2
+70 AVL -> 99 DB3 -1.2
+70 AVL -> 100 DB4 -1.2
+70 AVL -> 101 DB5 -1.2
+70 AVL -> 102 DB6 -1.2
+70 AVL -> 103 DB7 -1.2
+70 AVL -> 205 RIVL -1.2
+70 AVL -> 206 RIVR -1.2
+70 AVL -> 207 RMDDL -1.2
+70 AVL -> 208 RMDDR -1.2
+70 AVL -> 211 RMDVL -1.2
+70 AVL -> 212 RMDVR -1.2
+70 AVL -> 244 SMDDL -1.2
+70 AVL -> 245 SMDDR -1.2
+70 AVL -> 246 SMDVL -1.2
+70 AVL -> 247 SMDVR -1.2
+70 AVL -> 260 VA1 -1.2
+70 AVL -> 261 VA10 -1.2
+70 AVL -> 262 VA11 -1.2
+70 AVL -> 263 VA12 -1.2
+70 AVL -> 264 VA2 -1.2
+70 AVL -> 265 VA3 -1.2
+70 AVL -> 266 VA4 -1.2
+70 AVL -> 267 VA5 -1.2
+70 AVL -> 268 VA6 -1.2
+70 AVL -> 269 VA7 -1.2
+70 AVL -> 270 VA8 -1.2
+70 AVL -> 271 VA9 -1.2
+70 AVL -> 272 VB1 -1.2
+70 AVL -> 273 VB10 -1.2
+70 AVL -> 274 VB11 -1.2
+70 AVL -> 275 VB2 -1.2
+70 AVL -> 276 VB3 -1.2
+70 AVL -> 277 VB4 -1.2
+70 AVL -> 278 VB5 -1.2
+70 AVL -> 279 VB6 -1.2
+70 AVL -> 280 VB7 -1.2
+70 AVL -> 281 VB8 -1.2
+70 AVL -> 282 VB9 -1.2
+71 AVM -> 11 AIAR 0.3
+71 AVM -> 104 DD1 0.3
+76 AWCL -> 17 AINR 1
+76 AWCL -> 18 AIYL 1
+76 AWCL -> 106 DD3 1
+77 AWCR -> 19 AIYR 1
+77 AWCR -> 25 ALNL 1
+77 AWCR -> 107 DD4 1
+104 DD1 -> 29 AS10 -3
+104 DD1 -> 35 AS6 -3
+104 DD1 -> 88 DA1 -23.8008
+104 DD1 -> 89 DA2 -23.8008
+104 DD1 -> 90 DA3 -23.8008
+104 DD1 -> 91 DA4 -23.8008
+104 DD1 -> 92 DA5 -23.8008
+104 DD1 -> 93 DA6 -23.8008
+104 DD1 -> 94 DA7 -23.8008
+104 DD1 -> 95 DA8 -23.8008
+104 DD1 -> 96 DA9 -23.8008
+104 DD1 -> 97 DB1 -26.1992
+104 DD1 -> 98 DB2 -26.1992
+104 DD1 -> 99 DB3 -26.1992
+104 DD1 -> 100 DB4 -26.1992
+104 DD1 -> 101 DB5 -26.1992
+104 DD1 -> 102 DB6 -26.1992
+104 DD1 -> 103 DB7 -26.1992
+104 DD1 -> 205 RIVL -25
+104 DD1 -> 206 RIVR -25
+104 DD1 -> 207 RMDDL -25
+104 DD1 -> 208 RMDDR -25
+104 DD1 -> 211 RMDVL -25
+104 DD1 -> 212 RMDVR -25
+104 DD1 -> 244 SMDDL -25
+104 DD1 -> 245 SMDDR -25
+104 DD1 -> 246 SMDVL -25
+104 DD1 -> 247 SMDVR -25
+104 DD1 -> 260 VA1 -23.8008
+104 DD1 -> 261 VA10 -23.8008
+104 DD1 -> 262 VA11 -23.8008
+104 DD1 -> 263 VA12 -23.8008
+104 DD1 -> 264 VA2 -23.8008
+104 DD1 -> 265 VA3 -23.8008
+104 DD1 -> 266 VA4 -23.8008
+104 DD1 -> 267 VA5 -23.8008
+104 DD1 -> 268 VA6 -23.8008
+104 DD1 -> 269 VA7 -23.8008
+104 DD1 -> 270 VA8 -23.8008
+104 DD1 -> 271 VA9 -23.8008
+104 DD1 -> 272 VB1 -26.1992
+104 DD1 -> 273 VB10 -26.1992
+104 DD1 -> 274 VB11 -26.1992
+104 DD1 -> 275 VB2 -26.1992
+104 DD1 -> 276 VB3 -26.1992
+104 DD1 -> 277 VB4 -26.1992
+104 DD1 -> 278 VB5 -26.1992
+104 DD1 -> 279 VB6 -26.1992
+104 DD1 -> 280 VB7 -26.1992
+104 DD1 -> 281 VB8 -26.1992
+104 DD1 -> 282 VB9 -26.1992
+105 DD2 -> 26 ALNR -3
+105 DD2 -> 28 AS1 -3
+105 DD2 -> 30 AS11 -3
+105 DD2 -> 31 AS2 -3
+105 DD2 -> 33 AS4 -3
+105 DD2 -> 34 AS5 -3
+105 DD2 -> 36 AS7 -3
+105 DD2 -> 37 AS8 -3
+105 DD2 -> 88 DA1 -27.2504
+105 DD2 -> 89 DA2 -27.2504
+105 DD2 -> 90 DA3 -27.2504
+105 DD2 -> 91 DA4 -27.2504
+105 DD2 -> 92 DA5 -27.2504
+105 DD2 -> 93 DA6 -27.2504
+105 DD2 -> 94 DA7 -27.2504
+105 DD2 -> 95 DA8 -27.2504
+105 DD2 -> 96 DA9 -27.2504
+105 DD2 -> 97 DB1 -22.7496
+105 DD2 -> 98 DB2 -22.7496
+105 DD2 -> 99 DB3 -22.7496
+105 DD2 -> 100 DB4 -22.7496
+105 DD2 -> 101 DB5 -22.7496
+105 DD2 -> 102 DB6 -22.7496
+105 DD2 -> 103 DB7 -22.7496
+105 DD2 -> 110 DVA -3
+105 DD2 -> 117 I1L -3
+105 DD2 -> 205 RIVL -25
+105 DD2 -> 206 RIVR -25
+105 DD2 -> 207 RMDDL -25
+105 DD2 -> 208 RMDDR -25
+105 DD2 -> 211 RMDVL -25
+105 DD2 -> 212 RMDVR -25
+105 DD2 -> 226 SAAVR -3
+105 DD2 -> 227 SABD -3
+105 DD2 -> 229 SABVR -3
+105 DD2 -> 230 SDQL -3
+105 DD2 -> 233 SIADR -3
+105 DD2 -> 234 SIAVL -3
+105 DD2 -> 235 SIAVR -3
+105 DD2 -> 236 SIBDL -3
+105 DD2 -> 244 SMDDL -25
+105 DD2 -> 245 SMDDR -25
+105 DD2 -> 246 SMDVL -25
+105 DD2 -> 247 SMDVR -25
+105 DD2 -> 260 VA1 -27.2504
+105 DD2 -> 261 VA10 -27.2504
+105 DD2 -> 262 VA11 -27.2504
+105 DD2 -> 263 VA12 -27.2504
+105 DD2 -> 264 VA2 -27.2504
+105 DD2 -> 265 VA3 -27.2504
+105 DD2 -> 266 VA4 -27.2504
+105 DD2 -> 267 VA5 -27.2504
+105 DD2 -> 268 VA6 -27.2504
+105 DD2 -> 269 VA7 -27.2504
+105 DD2 -> 270 VA8 -27.2504
+105 DD2 -> 271 VA9 -27.2504
+105 DD2 -> 272 VB1 -22.7496
+105 DD2 -> 273 VB10 -22.7496
+105 DD2 -> 274 VB11 -22.7496
+105 DD2 -> 275 VB2 -22.7496
+105 DD2 -> 276 VB3 -22.7496
+105 DD2 -> 277 VB4 -22.7496
+105 DD2 -> 278 VB5 -22.7496
+105 DD2 -> 279 VB6 -22.7496
+105 DD2 -> 280 VB7 -22.7496
+105 DD2 -> 281 VB8 -22.7496
+105 DD2 -> 282 VB9 -22.7496
+106 DD3 -> 225 SAAVL -3
+106 DD3 -> 231 SDQR -3
+106 DD3 -> 232 SIADL -3
+107 DD4 -> 225 SAAVL -3
+107 DD4 -> 231 SDQR -3
+107 DD4 -> 232 SIADL -3
+108 DD5 -> 226 SAAVR -3
+108 DD5 -> 227 SABD -3
+108 DD5 -> 233 SIADR -3
+108 DD5 -> 234 SIAVL -3
+109 DD6 -> 225 SAAVL -3
+109 DD6 -> 231 SDQR -3
+109 DD6 -> 249 URADR -3
+110 DVA -> 108 DD5 1
+110 DVA -> 109 DD6 0.8
+110 DVA -> 117 I1L 1.1
+110 DVA -> 118 I1R 0.8
+111 DVB -> 145 M5 -1
+117 I1L -> 110 DVA 1.1
+118 I1R -> 228 SABVL 0.35
+118 I1R -> 232 SIADL 0.35
+118 I1R -> 251 URAVR 0.35
+124 I6 -> 131 IL2DL 1
+131 IL2DL -> 132 IL2DR 1
+132 IL2DR -> 249 URADR 0.8
+133 IL2L -> 134 IL2R 1
+134 IL2R -> 135 IL2VL 1
+135 IL2VL -> 250 URAVL 0.35
+136 IL2VR -> 139 M1 1
+139 M1 -> 140 M2L 1
+140 M2L -> 251 URAVR 0.35
+141 M2R -> 144 M4 1
+144 M4 -> 111 DVB 1
+145 M5 -> 231 SDQR 0.35
+146 MCL -> 147 MCR 1
+147 MCR -> 204 RIS 1
+157 PDA -> 232 SIADL 0.35
+167 PLML -> 16 AINL 0.45
+167 PLML -> 105 DD2 0.45
+168 PLMR -> 16 AINL 0.45
+168 PLMR -> 105 DD2 0.45
+169 PLNL -> 170 PLNR 1
+170 PLNR -> 213 RMED 1
+172 PVCL -> 228 SABVL 0.35
+173 PVCR -> 179 PVPL 1
+179 PVPL -> 214 RMEL 1
+180 PVPR -> 215 RMER 1
+185 PVWL -> 186 PVWR 1
+186 PVWR -> 216 RMEV 1
+204 RIS -> 157 PDA -1
+209 RMDL -> 225 SAAVL 0.35
+210 RMDR -> 223 SAADL 1
+213 RMED -> 172 PVCL -1
+214 RMEL -> 180 PVPR -1
+215 RMER -> 233 SIADR -3
+215 RMER -> 234 SIAVL -3
+216 RMEV -> 209 RMDL -1
+223 SAADL -> 289 VD1 1
+224 SAADR -> 290 VD10 1
+225 SAAVL -> 226 SAAVR 1
+225 SAAVL -> 227 SABD 1
+226 SAAVR -> 109 DD6 0.8
+226 SAAVR -> 118 I1R 0.8
+226 SAAVR -> 227 SABD 1.1
+226 SAAVR -> 291 VD11 1
+227 SABD -> 226 SAAVR 1.1
+228 SABVL -> 229 SABVR 1
+228 SABVL -> 230 SDQL 1
+229 SABVR -> 230 SDQL 1.1
+229 SABVR -> 250 URAVL 0.35
+229 SABVR -> 292 VD12 1
+230 SDQL -> 229 SABVR 1.1
+231 SDQR -> 233 SIADR 1
+231 SDQR -> 234 SIAVL 1
+232 SIADL -> 235 SIAVR 1
+232 SIADL -> 236 SIBDL 1
+233 SIADR -> 234 SIAVL 1.1
+233 SIADR -> 252 URBL 0.8
+233 SIADR -> 296 VD4 0.8
+234 SIAVL -> 233 SIADR 1.1
+235 SIAVR -> 236 SIBDL 1.1
+235 SIAVR -> 252 URBL 0.8
+235 SIAVR -> 296 VD4 0.8
+236 SIBDL -> 235 SIAVR 1.1
+237 SIBDR -> 88 DA1 5.93224
+237 SIBDR -> 89 DA2 5.93224
+237 SIBDR -> 90 DA3 5.93224
+237 SIBDR -> 91 DA4 5.93224
+237 SIBDR -> 92 DA5 5.93224
+237 SIBDR -> 93 DA6 5.93224
+237 SIBDR -> 94 DA7 5.93224
+237 SIBDR -> 95 DA8 5.93224
+237 SIBDR -> 96 DA9 5.93224
+237 SIBDR -> 97 DB1 7.56776
+237 SIBDR -> 98 DB2 7.56776
+237 SIBDR -> 99 DB3 7.56776
+237 SIBDR -> 100 DB4 7.56776
+237 SIBDR -> 101 DB5 7.56776
+237 SIBDR -> 102 DB6 7.56776
+237 SIBDR -> 103 DB7 7.56776
+237 SIBDR -> 205 RIVL 6.75
+237 SIBDR -> 206 RIVR 6.75
+237 SIBDR -> 207 RMDDL 6.75
+237 SIBDR -> 208 RMDDR 6.75
+237 SIBDR -> 211 RMDVL 6.75
+237 SIBDR -> 212 RMDVR 6.75
+237 SIBDR -> 244 SMDDL 6.75
+237 SIBDR -> 245 SMDDR 6.75
+237 SIBDR -> 246 SMDVL 6.75
+237 SIBDR -> 247 SMDVR 6.75
+237 SIBDR -> 260 VA1 5.93224
+237 SIBDR -> 261 VA10 5.93224
+237 SIBDR -> 262 VA11 5.93224
+237 SIBDR -> 263 VA12 5.93224
+237 SIBDR -> 264 VA2 5.93224
+237 SIBDR -> 265 VA3 5.93224
+237 SIBDR -> 266 VA4 5.93224
+237 SIBDR -> 267 VA5 5.93224
+237 SIBDR -> 268 VA6 5.93224
+237 SIBDR -> 269 VA7 5.93224
+237 SIBDR -> 270 VA8 5.93224
+237 SIBDR -> 271 VA9 5.93224
+237 SIBDR -> 272 VB1 7.56776
+237 SIBDR -> 273 VB10 7.56776
+237 SIBDR -> 274 VB11 7.56776
+237 SIBDR -> 275 VB2 7.56776
+237 SIBDR -> 276 VB3 7.56776
+237 SIBDR -> 277 VB4 7.56776
+237 SIBDR -> 278 VB5 7.56776
+237 SIBDR -> 279 VB6 7.56776
+237 SIBDR -> 280 VB7 7.56776
+237 SIBDR -> 281 VB8 7.56776
+237 SIBDR -> 282 VB9 7.56776
+238 SIBVL -> 239 SIBVR 1
+239 SIBVR -> 240 SMBDL 1
+240 SMBDL -> 243 SMBVR 2
+241 SMBDR -> 242 SMBVL 1
+242 SMBVL -> 295 VD3 1
+243 SMBVR -> 248 URADL 0.8
+248 URADL -> 252 URBL 0.8
+248 URADL -> 296 VD4 0.8
+249 URADR -> 252 URBL 0.8
+249 URADR -> 296 VD4 0.8
+250 URAVL -> 252 URBL 0.8
+250 URAVL -> 296 VD4 0.8
+251 URAVR -> 252 URBL 0.8
+251 URAVR -> 296 VD4 0.8
+252 URBL -> 88 DA1 2.82447
+252 URBL -> 89 DA2 2.82447
+252 URBL -> 90 DA3 2.82447
+252 URBL -> 91 DA4 2.82447
+252 URBL -> 92 DA5 2.82447
+252 URBL -> 93 DA6 2.82447
+252 URBL -> 94 DA7 2.82447
+252 URBL -> 95 DA8 2.82447
+252 URBL -> 96 DA9 2.82447
+252 URBL -> 97 DB1 3.17553
+252 URBL -> 98 DB2 3.17553
+252 URBL -> 99 DB3 3.17553
+252 URBL -> 100 DB4 3.17553
+252 URBL -> 101 DB5 3.17553
+252 URBL -> 102 DB6 3.17553
+252 URBL -> 103 DB7 3.17553
+252 URBL -> 205 RIVL 3.48696
+252 URBL -> 206 RIVR 2.51304
+252 URBL -> 207 RMDDL 3.48696
+252 URBL -> 208 RMDDR 3.48696
+252 URBL -> 211 RMDVL 2.51304
+252 URBL -> 212 RMDVR 2.51304
+252 URBL -> 244 SMDDL 3.48696
+252 URBL -> 245 SMDDR 3.48696
+252 URBL -> 246 SMDVL 2.51304
+252 URBL -> 247 SMDVR 2.51304
+252 URBL -> 260 VA1 2.82447
+252 URBL -> 261 VA10 2.82447
+252 URBL -> 262 VA11 2.82447
+252 URBL -> 263 VA12 2.82447
+252 URBL -> 264 VA2 2.82447
+252 URBL -> 265 VA3 2.82447
+252 URBL -> 266 VA4 2.82447
+252 URBL -> 267 VA5 2.82447
+252 URBL -> 268 VA6 2.82447
+252 URBL -> 269 VA7 2.82447
+252 URBL -> 270 VA8 2.82447
+252 URBL -> 271 VA9 2.82447
+252 URBL -> 272 VB1 3.17553
+252 URBL -> 273 VB10 3.17553
+252 URBL -> 274 VB11 3.17553
+252 URBL -> 275 VB2 3.17553
+252 URBL -> 276 VB3 3.17553
+252 URBL -> 277 VB4 3.17553
+252 URBL -> 278 VB5 3.17553
+252 URBL -> 279 VB6 3.17553
+252 URBL -> 280 VB7 3.17553
+252 URBL -> 281 VB8 3.17553
+252 URBL -> 282 VB9 3.17553
+289 VD1 -> 224 SAADR -1
+290 VD10 -> 226 SAAVR -3
+290 VD10 -> 227 SABD -3
+291 VD11 -> 233 SIADR -3
+291 VD11 -> 234 SIAVL -3
+292 VD12 -> 251 URAVR -3
+293 VD13 -> 237 SIBDR -1
+293 VD13 -> 248 URADL -3
+293 VD13 -> 294 VD2 -1
+294 VD2 -> 88 DA1 -12.0678
+294 VD2 -> 89 DA2 -12.0678
+294 VD2 -> 90 DA3 -12.0678
+294 VD2 -> 91 DA4 -12.0678
+294 VD2 -> 92 DA5 -12.0678
+294 VD2 -> 93 DA6 -12.0678
+294 VD2 -> 94 DA7 -12.0678
+294 VD2 -> 95 DA8 -12.0678
+294 VD2 -> 96 DA9 -12.0678
+294 VD2 -> 97 DB1 -10.4322
+294 VD2 -> 98 DB2 -10.4322
+294 VD2 -> 99 DB3 -10.4322
+294 VD2 -> 100 DB4 -10.4322
+294 VD2 -> 101 DB5 -10.4322
+294 VD2 -> 102 DB6 -10.4322
+294 VD2 -> 103 DB7 -10.4322
+294 VD2 -> 205 RIVL -11.25
+294 VD2 -> 206 RIVR -11.25
+294 VD2 -> 207 RMDDL -11.25
+294 VD2 -> 208 RMDDR -11.25
+294 VD2 -> 211 RMDVL -11.25
+294 VD2 -> 212 RMDVR -11.25
+294 VD2 -> 244 SMDDL -11.25
+294 VD2 -> 245 SMDDR -11.25
+294 VD2 -> 246 SMDVL -11.25
+294 VD2 -> 247 SMDVR -11.25
+294 VD2 -> 249 URADR -3
+294 VD2 -> 260 VA1 -12.0678
+294 VD2 -> 261 VA10 -12.0678
+294 VD2 -> 262 VA11 -12.0678
+294 VD2 -> 263 VA12 -12.0678
+294 VD2 -> 264 VA2 -12.0678
+294 VD2 -> 265 VA3 -12.0678
+294 VD2 -> 266 VA4 -12.0678
+294 VD2 -> 267 VA5 -12.0678
+294 VD2 -> 268 VA6 -12.0678
+294 VD2 -> 269 VA7 -12.0678
+294 VD2 -> 270 VA8 -12.0678
+294 VD2 -> 271 VA9 -12.0678
+294 VD2 -> 272 VB1 -10.4322
+294 VD2 -> 273 VB10 -10.4322
+294 VD2 -> 274 VB11 -10.4322
+294 VD2 -> 275 VB2 -10.4322
+294 VD2 -> 276 VB3 -10.4322
+294 VD2 -> 277 VB4 -10.4322
+294 VD2 -> 278 VB5 -10.4322
+294 VD2 -> 279 VB6 -10.4322
+294 VD2 -> 280 VB7 -10.4322
+294 VD2 -> 281 VB8 -10.4322
+294 VD2 -> 282 VB9 -10.4322
+295 VD3 -> 243 SMBVR -2
+296 VD4 -> 88 DA1 -5.17553
+296 VD4 -> 89 DA2 -5.17553
+296 VD4 -> 90 DA3 -5.17553
+296 VD4 -> 91 DA4 -5.17553
+296 VD4 -> 92 DA5 -5.17553
+296 VD4 -> 93 DA6 -5.17553
+296 VD4 -> 94 DA7 -5.17553
+296 VD4 -> 95 DA8 -5.17553
+296 VD4 -> 96 DA9 -5.17553
+296 VD4 -> 97 DB1 -4.82447
+296 VD4 -> 98 DB2 -4.82447
+296 VD4 -> 99 DB3 -4.82447
+296 VD4 -> 100 DB4 -4.82447
+296 VD4 -> 101 DB5 -4.82447
+296 VD4 -> 102 DB6 -4.82447
+296 VD4 -> 103 DB7 -4.82447
+296 VD4 -> 205 RIVL -4.51304
+296 VD4 -> 206 RIVR -5.48696
+296 VD4 -> 207 RMDDL -4.51304
+296 VD4 -> 208 RMDDR -4.51304
+296 VD4 -> 211 RMDVL -5.48696
+296 VD4 -> 212 RMDVR -5.48696
+296 VD4 -> 244 SMDDL -4.51304
+296 VD4 -> 245 SMDDR -4.51304
+296 VD4 -> 246 SMDVL -5.48696
+296 VD4 -> 247 SMDVR -5.48696
+296 VD4 -> 260 VA1 -5.17553
+296 VD4 -> 261 VA10 -5.17553
+296 VD4 -> 262 VA11 -5.17553
+296 VD4 -> 263 VA12 -5.17553
+296 VD4 -> 264 VA2 -5.17553
+296 VD4 -> 265 VA3 -5.17553
+296 VD4 -> 266 VA4 -5.17553
+296 VD4 -> 267 VA5 -5.17553
+296 VD4 -> 268 VA6 -5.17553
+296 VD4 -> 269 VA7 -5.17553
+296 VD4 -> 270 VA8 -5.17553
+296 VD4 -> 271 VA9 -5.17553
+296 VD4 -> 272 VB1 -4.82447
+296 VD4 -> 273 VB10 -4.82447
+296 VD4 -> 274 VB11 -4.82447
+296 VD4 -> 275 VB2 -4.82447
+296 VD4 -> 276 VB3 -4.82447
+296 VD4 -> 277 VB4 -4.82447
+296 VD4 -> 278 VB5 -4.82447
+296 VD4 -> 279 VB6 -4.82447
+296 VD4 -> 280 VB7 -4.82447
+296 VD4 -> 281 VB8 -4.82447
+296 VD4 -> 282 VB9 -4.82447
+GAP (i -- j conductance):
+
+TOOL-FREE DIRECTIVE: Do NOT invoke any tools, MCP resources, or file readers. Return ONLY a single valid JSON object matching the required patch schema (`neuron_edits`, `chem_edits`, `gap_edits`, `mechanism`).

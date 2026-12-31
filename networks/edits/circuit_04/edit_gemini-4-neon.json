@@ -1,0 +1,278 @@
+{
+ "chem_edits": [
+  {
+   "dst": 169,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 170,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 172,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 173,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 5,
+   "src": 76,
+   "weight": 1
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 1
+  },
+  {
+   "dst": 7,
+   "src": 6,
+   "weight": 1
+  },
+  {
+   "dst": 8,
+   "src": 7,
+   "weight": 1
+  },
+  {
+   "dst": 9,
+   "src": 8,
+   "weight": 1
+  },
+  {
+   "dst": 12,
+   "src": 9,
+   "weight": 1
+  },
+  {
+   "dst": 169,
+   "src": 12,
+   "weight": 2
+  },
+  {
+   "dst": 170,
+   "src": 12,
+   "weight": 2
+  },
+  {
+   "dst": 13,
+   "src": 12,
+   "weight": 2
+  },
+  {
+   "dst": 172,
+   "src": 13,
+   "weight": 5
+  },
+  {
+   "dst": 173,
+   "src": 13,
+   "weight": 5
+  },
+  {
+   "dst": 14,
+   "src": 77,
+   "weight": 1
+  },
+  {
+   "dst": 15,
+   "src": 14,
+   "weight": 1
+  },
+  {
+   "dst": 20,
+   "src": 15,
+   "weight": 1
+  },
+  {
+   "dst": 21,
+   "src": 20,
+   "weight": 1
+  },
+  {
+   "dst": 22,
+   "src": 21,
+   "weight": 1
+  },
+  {
+   "dst": 27,
+   "src": 22,
+   "weight": 1
+  },
+  {
+   "dst": 172,
+   "src": 27,
+   "weight": 2
+  },
+  {
+   "dst": 173,
+   "src": 27,
+   "weight": 2
+  },
+  {
+   "dst": 41,
+   "src": 27,
+   "weight": 2
+  },
+  {
+   "dst": 169,
+   "src": 41,
+   "weight": 5
+  },
+  {
+   "dst": 170,
+   "src": 41,
+   "weight": 5
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_04, cue memory is stored by two mutually excitatory bistable latches\u2014PLNL/PLNR (169/170, HIGH) directly excited by AWCL (76), and PVCL/PVCR (172/173, LOW) directly excited by AWCR (77)\u2014without duration filtering or cross-reset. This patch removes the four direct cue-to-latch synapses and inserts two symmetric 6-stage excitatory pulse-width filter cascades (HIGH: 5->6->7->8->9->12; LOW: 14->15->20->21->22->27; tau_m=250 ms, e_leak=-75 mV, theta=-45 mV, beta=0.8, w=1.0). Each stage takes ~214 ms to cross threshold but falls below threshold in ~50 ms, shrinking pulses by ~164 ms per stage (~1.03 s cutoff). Distractors (<=0.45 s) die out by stage 3 with >=30 mV noise margin at the output, while 2.0 s initial cues and >=2.5 s overrides activate stage 6 at ~1.29 s for >1.0 s. Stage 6 sets its target latch (+2.0) and activates a paired inhibitory reset interneuron (13 AIBR for HIGH->LOW, 41 ASGL for LOW->HIGH; sign=-1, tau_m=50 ms) that inhibits both cells of the opposite latch (-5.0), cleanly executing bidirectional overwrite while leaving F1-F6 dynamics identical after cue offset.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 12,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -65,
+   "idx": 13,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 50,
+   "theta": -40
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 14,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 15,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 20,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 21,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 22,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 27,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -65,
+   "idx": 41,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 50,
+   "theta": -40
+  }
+ ]
+}

@@ -1,0 +1,288 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 6,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -60.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 17,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 18,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 106,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 19,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 25,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 107,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 0.75
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 0.75
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 0.75
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 0.75
+  },
+  {
+   "src": 77,
+   "dst": 4,
+   "weight": 0.75
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 0.75
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 0.75
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "weight": 0.75
+  },
+  {
+   "src": 3,
+   "dst": 17,
+   "weight": 1.0
+  },
+  {
+   "src": 3,
+   "dst": 18,
+   "weight": 1.0
+  },
+  {
+   "src": 3,
+   "dst": 106,
+   "weight": 1.0
+  },
+  {
+   "src": 7,
+   "dst": 19,
+   "weight": 1.0
+  },
+  {
+   "src": 7,
+   "dst": 25,
+   "weight": 1.0
+  },
+  {
+   "src": 7,
+   "dst": 107,
+   "weight": 1.0
+  },
+  {
+   "src": 106,
+   "dst": 19,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 25,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 17,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 18,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 226,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 227,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 229,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 230,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 233,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 234,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 235,
+   "weight": 3.0
+  },
+  {
+   "src": 106,
+   "dst": 236,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 226,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 227,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 229,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 230,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 233,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 234,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 235,
+   "weight": 3.0
+  },
+  {
+   "src": 107,
+   "dst": 236,
+   "weight": 3.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The existing high and low memories are mutually excitatory pairs AINR/AIYL (17/18) and AIYR/ALNL (19/25). Raw cues previously activated these persistent memories independently. Each cue is rerouted through four serial, thresholded 250-ms cells, designed to attenuate brief distractors while transmitting sustained cues. Accepted high input sets 17/18 and recruits DD3 to erase 19/25; accepted low input sets 19/25 and recruits DD4 to erase 17/18. Both accepted inputs also reset downstream recurrent state pairs, including the persistent low-associated 229/230 pair, allowing the selected memory to reestablish its appropriate controller state after cue offset. Existing recurrent memory maintains valence throughout the remaining hold. The patch touches 24 neurons and edits 40 chemical synapses. Full behavioural performance has not been simulated."
+}

@@ -1,0 +1,248 @@
+{
+ "chem_edits": [
+  {
+   "dst": 10,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 11,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 41,
+   "src": 76,
+   "weight": 1
+  },
+  {
+   "dst": 43,
+   "src": 41,
+   "weight": 1
+  },
+  {
+   "dst": 45,
+   "src": 43,
+   "weight": 1
+  },
+  {
+   "dst": 47,
+   "src": 45,
+   "weight": 1
+  },
+  {
+   "dst": 49,
+   "src": 47,
+   "weight": 1
+  },
+  {
+   "dst": 10,
+   "src": 49,
+   "weight": 3.5
+  },
+  {
+   "dst": 11,
+   "src": 49,
+   "weight": 3.5
+  },
+  {
+   "dst": 51,
+   "src": 49,
+   "weight": 2.5
+  },
+  {
+   "dst": 16,
+   "src": 51,
+   "weight": 8
+  },
+  {
+   "dst": 17,
+   "src": 51,
+   "weight": 8
+  },
+  {
+   "dst": 42,
+   "src": 77,
+   "weight": 1
+  },
+  {
+   "dst": 44,
+   "src": 42,
+   "weight": 1
+  },
+  {
+   "dst": 46,
+   "src": 44,
+   "weight": 1
+  },
+  {
+   "dst": 48,
+   "src": 46,
+   "weight": 1
+  },
+  {
+   "dst": 50,
+   "src": 48,
+   "weight": 1
+  },
+  {
+   "dst": 16,
+   "src": 50,
+   "weight": 3.5
+  },
+  {
+   "dst": 17,
+   "src": 50,
+   "weight": 3.5
+  },
+  {
+   "dst": 52,
+   "src": 50,
+   "weight": 2.5
+  },
+  {
+   "dst": 10,
+   "src": 52,
+   "weight": 8
+  },
+  {
+   "dst": 11,
+   "src": 52,
+   "weight": 8
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_15, AWCL (76) directly drives the HIGH bistable latch AIAL/AIAR (10/11 -> DD2 105), and AWCR (77) drives the LOW bistable latch AINL/AINR (16/17 -> AVL 70), while F5 burst memory uses a separate AIYL/AIYR (18/19 -> AVL) latch. We sever direct AWCL->AIAL/R and AWCR->AINL/R synapses and insert two symmetric 5-stage slow excitatory duration-filter cascades using disconnected cells: AWCL->ASGL(41)->ASHL(43)->ASIL(45)->ASJL(47)->ASKL(49) for HIGH and AWCR->ASGR(42)->ASHR(44)->ASIR(46)->ASJR(48)->ASKR(50) for LOW (tau_m=250 ms, e_leak=-75 mV, theta=-44 mV, beta=0.8, bias=0, w=1.0). Each stage delays onset by ~235 ms while decaying in ~48 ms, shrinking pulse width by ~187 ms per stage: <=0.45 s distractors die out by stage 3 (leaving stages 4-5 at -75 mV), whereas 2.0 s initial cues and >=2.5 s overrides trigger stage 5 at ~1.20 s and hold it active for >=1.0 s. Stage 5 excites its target latch (+3.5) and a fast inhibitory inverter (AUAL 51 or AUAR 52, sign=-1, tau_m=30 ms) that strongly inhibits (-8.0) the opposite latch, cleanly overwriting valence in either direction while leaving F1-F6 untouched.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 41,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 42,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 43,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 44,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 45,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 46,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 47,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 48,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 49,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 50,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -44
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 51,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -38
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 52,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 30,
+   "theta": -38
+  }
+ ]
+}

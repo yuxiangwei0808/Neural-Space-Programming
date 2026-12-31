@@ -1,0 +1,258 @@
+{
+ "chem_edits": [
+  {
+   "dst": 10,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 11,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 8,
+   "src": 76,
+   "weight": 10
+  },
+  {
+   "dst": 12,
+   "src": 8,
+   "weight": 15
+  },
+  {
+   "dst": 14,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 41,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 20,
+   "src": 14,
+   "weight": 6
+  },
+  {
+   "dst": 41,
+   "src": 20,
+   "weight": 20
+  },
+  {
+   "dst": 10,
+   "src": 41,
+   "weight": 10
+  },
+  {
+   "dst": 11,
+   "src": 41,
+   "weight": 10
+  },
+  {
+   "dst": 43,
+   "src": 41,
+   "weight": 10
+  },
+  {
+   "dst": 16,
+   "src": 43,
+   "weight": 35
+  },
+  {
+   "dst": 17,
+   "src": 43,
+   "weight": 35
+  },
+  {
+   "dst": 9,
+   "src": 77,
+   "weight": 10
+  },
+  {
+   "dst": 13,
+   "src": 9,
+   "weight": 15
+  },
+  {
+   "dst": 15,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 42,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 21,
+   "src": 15,
+   "weight": 6
+  },
+  {
+   "dst": 42,
+   "src": 21,
+   "weight": 20
+  },
+  {
+   "dst": 16,
+   "src": 42,
+   "weight": 10
+  },
+  {
+   "dst": 17,
+   "src": 42,
+   "weight": 10
+  },
+  {
+   "dst": 44,
+   "src": 42,
+   "weight": 10
+  },
+  {
+   "dst": 10,
+   "src": 44,
+   "weight": 35
+  },
+  {
+   "dst": 11,
+   "src": 44,
+   "weight": 35
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_17, AWCL (76) and AWCR (77) directly drive two isolated bistable excitatory memory latches\u2014AIAL/AIAR (10/11, HIGH -> DD6 -> VD4) and AINL/AINR (16/17, LOW -> DVB -> VD5)\u2014which latch immediately on brief inputs and have no reset path. This patch removes the four direct cue-to-latch edges and inserts symmetric two-stage disinhibitory duration filters plus cross-reset interneurons for HIGH (AFDL 8, AIBL 12, AIML 14, AIZL 20, ASGL 41, ASHL 43) and LOW (AFDR 9, AIBR 13, AIMR 15, AIZR 21, ASGR 42, ASHR 44). While cue is off, tonic inhibitory clamps (AIBL/R, AIZL/R) pin two slow integrators (AIML/R, ASGL/R; tau_m=250 ms) near -77 mV. Sustained cue disinhibits AIML/R at full unshunted tau_m=250 ms (~0.55 s to turn off AIZL/R), then disinhibits ASGL/R for a second ~0.52 s ramp, crossing threshold around ~1.07 s. Brief distractors (<=0.45 s) never unlock stage 2 and immediately fast-reset when the clamp returns. Valid cues (2.0 s initial or >=2.5 s override) drive ASGL/R to set the target latch (+10) and excite ASHL/R (-35) to extinguish the opposite latch, preserving F1-F6 identically while solving F7 at dt=10 ms and 5 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 12,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -55
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 13,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -55
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 14,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -25
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 15,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -25
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 20,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 21,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 41,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -25
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 42,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -25
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 43,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 44,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  }
+ ]
+}

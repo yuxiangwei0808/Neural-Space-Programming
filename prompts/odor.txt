@@ -1,0 +1,29 @@
+Design one complete fixed-weight recurrent neural system that learns changing odor preferences within an episode, in neural activity. Return only Python source as the text field, no fences or explanations. Use no tools. Do not simulate, fit, search or read data in the constructor. No external runtime logic or lookup tables. All episodes run the very same network. Prioritize correct acquisition, updating and retention across all conditions below.
+
+75 real input ports, zero unless specified. Ports 0..35 are left odor receptors and 36..71 the corresponding right receptors. Each episode has two pairs of odors. Each odor has 6 active receptors among 36, chosen randomly. Within each pair the two patterns are disjoint. Each shares k of its 6 receptors with one distinct odor of the OTHER pair. Active gains vary independently in [0.82,1.14] on each presentation. Each pair has one independently assigned appetitive odor, the other aversive.
+
+Continuous episode from all rates zero:
+1. Query both pairs before learning (unscored).
+2. Condition all four odors once each in random order.
+3. Query both pairs for acquisition.
+4. Recondition the two odors of one pair in random order. Either both valences have reversed or both stayed the same, indicated only by outcomes. The other pair keeps its earlier assignment.
+5. Query both pairs for the current preferences. Preserve the pair that was not reconditioned.
+6. Steps 4 and 5 may occur once again, for the same pair, without a reset. The latest outcomes determine the current preferences.
+
+Each conditioning presentation: identical odor on both sides for 1 s, blank gap G, then a 0.35 s outcome pulse by itself (port 72=1 for appetitive or 73=1 for aversive), then 1.25 s blank.
+Each query stage: wait D seconds blank, then test each pair in random order. Each test presents its two different odors simultaneously, one per side in random orientation, for 1.5 s, then 1.25 s blank. No outcomes. After learning, a test may repeat immediately after its blank, with identical gains and sides. Port 74 gives the context during each test, zero otherwise. Single tests use context 0. Repeated tests use both contexts in either order without further training. Conditions (k,G,D) in seconds: (1,.10,1.5), (2,.20,4), (4,.35,6). Also mix high and low overlap with short and long timing. Choose the side of the currently appetitive odor. Its mean output rate over the final .25 s of a test must exceed the other side by at least .05. Success requires all post-learning responses (including required declines) correct on BOTH a stay episode and its matched reversal. Cover random sides, maps, orders and assignments.
+
+After training, each tested odor must also be recognized if one of its active receptors is missing OR one additional receptor is active. Either side may be affected independently. The intended odor remains uniquely identifiable. Conditioning presentations are always complete. Preserve performance on unaltered cues.
+
+Also handle these post-learning tests. A change means turning one receptor off or on. Compare receptor presence with the four learned odors. With two changes to each odor, choose as usual if each original is uniquely closest. With four changes per odor and each original still uniquely closest, decline in context 0 and choose as usual in context 1. All other requirements apply in both contexts. When both cues are tied between two closest memories of conflicting value, decline the choice. Declining means an absolute output difference below .05 over the same scoring window. All conditioning odors remain intact.
+
+Synchronous Euler step at BOTH dt=.05 and .025 s:
+r_next = r + (dt/tau)*(clip(W r + U input + bias,0,1)-r)
+Weights fixed. No plasticity or other state. Define build() taking no arguments, returning exactly a dict with these four keys. All indices zero based:
+"neurons": list of 2..1024 dicts, each {"type":"E" or "I","tau":seconds in [0.1,1],"bias":number in [-8,8]}.
+"synapses": list of [source_neuron,destination_neuron,weight]. Include all neuron connections here. Self connections allowed. E sources have only nonnegative outgoing weights, I only nonpositive.
+"inputs": list of [port,destination_neuron,weight], either sign.
+"outputs": [left_neuron_index,right_neuron_index], distinct.
+All weights finite in [-12,12]. No duplicate ordered pair within either edge list. At most 50000 edges total.
+
+Restricted Python. Use only functions you define and range,len,min,max,abs,int,float,list,dict,tuple,enumerate,zip,sum,round. Only attributes allowed are list.append and math.sin,cos,tanh,exp,log,sqrt,pi,floor,ceil (math already present). No imports, private names (even a lone underscore), classes, decorators, while, try, raise, globals statement or indirect calls. Use simple deterministic for loops. Limits 90000 source characters, 500000 executed lines, 5 CPU seconds, 8 MiB JSON. Check the dimensions, signs, timing and output margins in your reasoning. Return a single compact program.

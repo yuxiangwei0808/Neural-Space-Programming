@@ -1,0 +1,218 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 6,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 8,
+   "sign": -1,
+   "tau_m": 20,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 9,
+   "sign": -1,
+   "tau_m": 20,
+   "e_leak": -60,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 16,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 17,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 18,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 19,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 0.7
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 0.7
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 0.7
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 0.7
+  },
+  {
+   "src": 77,
+   "dst": 4,
+   "weight": 0.7
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 0.7
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 0.7
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "weight": 0.7
+  },
+  {
+   "src": 3,
+   "dst": 16,
+   "weight": 0.8
+  },
+  {
+   "src": 3,
+   "dst": 17,
+   "weight": 0.8
+  },
+  {
+   "src": 7,
+   "dst": 18,
+   "weight": 0.8
+  },
+  {
+   "src": 7,
+   "dst": 19,
+   "weight": 0.8
+  },
+  {
+   "src": 3,
+   "dst": 8,
+   "weight": 0.85
+  },
+  {
+   "src": 7,
+   "dst": 9,
+   "weight": 0.85
+  },
+  {
+   "src": 8,
+   "dst": 18,
+   "weight": 3
+  },
+  {
+   "src": 8,
+   "dst": 19,
+   "weight": 3
+  },
+  {
+   "src": 9,
+   "dst": 16,
+   "weight": 3
+  },
+  {
+   "src": 9,
+   "dst": 17,
+   "weight": 3
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "AINL/AINR (16/17) and AIYL/AIYR (18/19) are recurrent excitatory memory pairs. Their existing downstream connections encode high and low valence. Replace direct cue writes with symmetric four-stage feedforward duration filters (0-3 and 4-7). Each stage uses a 250 ms membrane constant, steep release threshold and weak excitation: brief pulses shrink through successive stages, while sustained cues propagate to the memory write outputs. Each filtered output excites its corresponding original memory pair and recruits an inhibitory reset neuron (8 or 9) that suppresses both cells of the opposite pair. This provides bidirectional overwrite, with persistent storage supplied by the original recurrent pairs after the cue and filter activity cease. Existing memory recurrence, gap junctions, touch pathways and navigation readouts remain unchanged. The patch touches 16 neurons and edits 22 chemical synapses. Behavioral performance at both time steps requires simulation verification."
+}

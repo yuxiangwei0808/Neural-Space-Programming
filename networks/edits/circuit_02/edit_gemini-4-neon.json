@@ -1,0 +1,188 @@
+{
+ "chem_edits": [
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.8
+  },
+  {
+   "dst": 1,
+   "src": 0,
+   "weight": 0.8
+  },
+  {
+   "dst": 2,
+   "src": 1,
+   "weight": 0.8
+  },
+  {
+   "dst": 3,
+   "src": 2,
+   "weight": 0.8
+  },
+  {
+   "dst": 4,
+   "src": 3,
+   "weight": 1.2
+  },
+  {
+   "dst": 16,
+   "src": 4,
+   "weight": 3
+  },
+  {
+   "dst": 17,
+   "src": 4,
+   "weight": 3
+  },
+  {
+   "dst": 5,
+   "src": 77,
+   "weight": 0.8
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 0.8
+  },
+  {
+   "dst": 7,
+   "src": 6,
+   "weight": 0.8
+  },
+  {
+   "dst": 8,
+   "src": 7,
+   "weight": 0.8
+  },
+  {
+   "dst": 9,
+   "src": 8,
+   "weight": 1.2
+  },
+  {
+   "dst": 16,
+   "src": 9,
+   "weight": 1.2
+  },
+  {
+   "dst": 17,
+   "src": 9,
+   "weight": 1.2
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_02, AWCL (76) and AWCR (77) both latch the cue-present bistable pair AIAL/AIAR (10/11) on to enable set-point navigation (c=0.80), while AWCR directly latches the low-valence bistable pair AINL/AINR (16/17) on to shift the set-point to c=0.20 via DD6/DVB/I6/IL2DL. We leave AIAL/AIAR and the F5 burst-counter pathway untouched, delete the direct unfiltered AWCR->AINL/AINR edges, and insert two symmetric 4-stage slow leaky-integrator duration filters plus fast output comparators using disconnected interneurons 0-9. Each slow stage (tau_m=250 ms, e_leak=-75, bias=-15, theta=-56.5, beta=0.8, w=0.8) has ~275 ms rise delay to threshold and ~37 ms decay off-time, creating a ~1.1 s duration threshold. Brief <=0.45 s distractors die out by stage 2 and never trigger the comparator. Sustained >=2.0 s AWCR cues activate excitatory driver AFDR (9, sign=+1) to latch AINL/AINR on, while sustained >=2.0 s AWCL cues activate inhibitory driver ADFL (4, sign=-1, weight 3.0) to strongly hyperpolarize and reset AINL/AINR off, enabling bidirectional overwrite while preserving F1-F6 identically at release for dt=10 ms and dt=5 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -42
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": -15,
+   "e_leak": -75,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -56.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 20,
+   "theta": -42
+  }
+ ]
+}

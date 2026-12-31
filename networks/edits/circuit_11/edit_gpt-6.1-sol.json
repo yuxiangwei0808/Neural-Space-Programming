@@ -1,0 +1,288 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 20,
+   "e_leak": -75,
+   "theta": -32,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 6,
+   "sign": -1,
+   "tau_m": 40,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 8,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 9,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 12,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 13,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 14,
+   "sign": 1,
+   "tau_m": 20,
+   "e_leak": -75,
+   "theta": -32,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  },
+  {
+   "idx": 15,
+   "sign": -1,
+   "tau_m": 40,
+   "e_leak": -75,
+   "theta": -40,
+   "beta": 0.8,
+   "bias": -5,
+   "input_gain": 0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 11,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 16,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 17,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 18,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 1.5
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 1.5
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 1.5
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 1.5
+  },
+  {
+   "src": 3,
+   "dst": 4,
+   "weight": 1.5
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 0.9
+  },
+  {
+   "src": 76,
+   "dst": 5,
+   "weight": 0.9
+  },
+  {
+   "src": 5,
+   "dst": 11,
+   "weight": 4
+  },
+  {
+   "src": 5,
+   "dst": 16,
+   "weight": 4
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 4
+  },
+  {
+   "src": 6,
+   "dst": 17,
+   "weight": 15
+  },
+  {
+   "src": 6,
+   "dst": 18,
+   "weight": 15
+  },
+  {
+   "src": 77,
+   "dst": 7,
+   "weight": 1.5
+  },
+  {
+   "src": 7,
+   "dst": 8,
+   "weight": 1.5
+  },
+  {
+   "src": 8,
+   "dst": 9,
+   "weight": 1.5
+  },
+  {
+   "src": 9,
+   "dst": 12,
+   "weight": 1.5
+  },
+  {
+   "src": 12,
+   "dst": 13,
+   "weight": 1.5
+  },
+  {
+   "src": 13,
+   "dst": 14,
+   "weight": 0.9
+  },
+  {
+   "src": 77,
+   "dst": 14,
+   "weight": 0.9
+  },
+  {
+   "src": 14,
+   "dst": 17,
+   "weight": 4
+  },
+  {
+   "src": 14,
+   "dst": 18,
+   "weight": 4
+  },
+  {
+   "src": 14,
+   "dst": 15,
+   "weight": 4
+  },
+  {
+   "src": 15,
+   "dst": 11,
+   "weight": 15
+  },
+  {
+   "src": 15,
+   "dst": 16,
+   "weight": 15
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The source stores high valence through reciprocal excitation between AIAR/AINL (11/16), and low valence through AINR/AIYL (17/18). Direct cue inputs can activate either latch without clearing the other. This patch replaces those inputs with symmetric five-stage duration filters followed by coincidence gates requiring both delayed activity and the currently present cue. Nominal activation takes approximately one second, rejecting brief distractors while accepting initial and sustained override cues. Coincidence gating prevents delayed propagation after cue offset from writing memory. Each accepted cue excites its corresponding original latch and recruits an inhibitory relay that clears both cells of the opposite latch. The original recurrent pairs retain the resulting state after cue offset. Downstream navigation, touch, burst-state, and reset connections remain intact. The patch touches 20 neurons and changes 28 synapses. These timing and preservation properties are design predictions; no simulations were performed."
+}

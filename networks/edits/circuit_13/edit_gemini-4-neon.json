@@ -1,0 +1,248 @@
+{
+ "chem_edits": [
+  {
+   "dst": 29,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 30,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 31,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 32,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.6
+  },
+  {
+   "dst": 2,
+   "src": 0,
+   "weight": 8
+  },
+  {
+   "dst": 4,
+   "src": 2,
+   "weight": 10
+  },
+  {
+   "dst": 6,
+   "src": 4,
+   "weight": 8
+  },
+  {
+   "dst": 8,
+   "src": 6,
+   "weight": 10
+  },
+  {
+   "dst": 29,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 30,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 12,
+   "src": 8,
+   "weight": 4
+  },
+  {
+   "dst": 31,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 32,
+   "src": 12,
+   "weight": 20
+  },
+  {
+   "dst": 1,
+   "src": 77,
+   "weight": 0.6
+  },
+  {
+   "dst": 3,
+   "src": 1,
+   "weight": 8
+  },
+  {
+   "dst": 5,
+   "src": 3,
+   "weight": 10
+  },
+  {
+   "dst": 7,
+   "src": 5,
+   "weight": 8
+  },
+  {
+   "dst": 9,
+   "src": 7,
+   "weight": 10
+  },
+  {
+   "dst": 31,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 32,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 13,
+   "src": 9,
+   "weight": 4
+  },
+  {
+   "dst": 29,
+   "src": 13,
+   "weight": 20
+  },
+  {
+   "dst": 30,
+   "src": 13,
+   "weight": 20
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_13, AWCL(76) directly latches the HIGH-valence bistable pair AS10(29)<->AS11(30) and AWCR(77) directly latches the LOW-valence pair AS2(31)<->AS3(32), which drive AS6/AS7, DD4/DD5 (inhibiting no-cue neuron AS8), and RMED without mutual reset. To add F7 while preserving F1-F6 identically, we delete the four direct AWCL/AWCR->latch edges and interpose symmetric three-stage slow duration filters with fast reset and cross-latch inhibitory overwrite using 12 previously disconnected interneurons (18 union-touched neurons, 24 synapse edits). For HIGH (AWCL->ADAL->ADEL->ADFL->ADLL->AFDL; mirror for LOW on R-cells): slow inhibitory ADAL(0) (tau=250ms, w=0.6) suppresses tonic inhibitory holder ADEL(2) after ~0.27s, disinhibiting slow inhibitory ADFL(4) (tau_eff=250ms, rising from -76.4mV toward -40mV, theta=-46mV) which suppresses tonic holder ADLL(6) at ~0.73s, disinhibiting slow excitatory output AFDL(8) to cross threshold at ~1.16s. Brief distractors (<=0.45s) terminate well before ADFL reaches threshold and snap back via fast tonic inhibition (tau_eff~23ms), leaving AFDL unmoved. Sustained cues (2.0s initial or 2.5-3.5s override) saturate AFDL/AFDR, latching the target pair while driving inhibitory killer AIBL(12)/AIBR(13) (w=20) to reset the opposite latch within ~15ms, then fully resetting within 0.25s after cue offset.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -52
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -52
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -62
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -62
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -55,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -55,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -62
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -62
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -55,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -55,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -46
+  },
+  {
+   "beta": 0.5,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 12,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.5,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 13,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  }
+ ]
+}

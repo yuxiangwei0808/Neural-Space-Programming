@@ -1,0 +1,258 @@
+{
+ "chem_edits": [
+  {
+   "dst": 10,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 11,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 16,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 289,
+   "src": 76,
+   "weight": 2
+  },
+  {
+   "dst": 290,
+   "src": 289,
+   "weight": 6
+  },
+  {
+   "dst": 291,
+   "src": 290,
+   "weight": 12
+  },
+  {
+   "dst": 36,
+   "src": 290,
+   "weight": 12
+  },
+  {
+   "dst": 292,
+   "src": 291,
+   "weight": 2
+  },
+  {
+   "dst": 36,
+   "src": 292,
+   "weight": 12
+  },
+  {
+   "dst": 10,
+   "src": 36,
+   "weight": 2
+  },
+  {
+   "dst": 11,
+   "src": 36,
+   "weight": 2
+  },
+  {
+   "dst": 293,
+   "src": 36,
+   "weight": 2
+  },
+  {
+   "dst": 16,
+   "src": 293,
+   "weight": 5
+  },
+  {
+   "dst": 17,
+   "src": 293,
+   "weight": 5
+  },
+  {
+   "dst": 294,
+   "src": 77,
+   "weight": 2
+  },
+  {
+   "dst": 295,
+   "src": 294,
+   "weight": 6
+  },
+  {
+   "dst": 296,
+   "src": 295,
+   "weight": 12
+  },
+  {
+   "dst": 37,
+   "src": 295,
+   "weight": 12
+  },
+  {
+   "dst": 297,
+   "src": 296,
+   "weight": 2
+  },
+  {
+   "dst": 37,
+   "src": 297,
+   "weight": 12
+  },
+  {
+   "dst": 16,
+   "src": 37,
+   "weight": 2
+  },
+  {
+   "dst": 17,
+   "src": 37,
+   "weight": 2
+  },
+  {
+   "dst": 298,
+   "src": 37,
+   "weight": 2
+  },
+  {
+   "dst": 10,
+   "src": 298,
+   "weight": 5
+  },
+  {
+   "dst": 11,
+   "src": 298,
+   "weight": 5
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_10, AWCL (76) directly latches the HIGH-valence bistable pair AIAL/AIAR (10/11 -> AS6 -> DD6) and AWCR (77) directly latches the LOW-valence pair AINL/AINR (16/17 -> AS5 -> DD5, which also masks AS6 during F5 bursts), with no duration filtering or mutual latch reset. This patch deletes the four direct cue-to-latch synapses and inserts two symmetric 2-stage disinhibition duration filters plus cross-latch reset relays using 12 unused neurons (HIGH: VD1/289->VD10/290->VD11/291->VD12/292->AS7/36->VD13/293; LOW: VD2/294->VD3/295->VD4/296->VD5/297->AS8/37->VD6/298). When a cue activates, its fast inverter silences tonic GABA gate 1 (VD10/VD3), releasing slow integrator 1 (VD11/VD4, tau_m=250 ms, g_tot=1) to ramp from -75.4 mV toward -20 mV; after ~0.59 s it silences tonic GABA gate 2 (VD12/VD5), releasing slow integrator 2 (AS7/AS8, tau_m=250 ms) to fire at ~1.19 s. Brief distractors (<=0.45 s) fail to trip stage 1 and immediately reset via gate 1. Sustained cues (2.0 s initial, >=2.5 s override) fire AS7/AS8 to latch the target pair and trigger GABA resetter VD13/VD6 (-5.0) to erase the opposite latch while leaving F1-F6 (including F5 burst/reset) unchanged.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 36,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -25.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 37,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -25.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -60,
+   "idx": 289,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 290,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 291,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -25
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 292,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -47
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -60,
+   "idx": 293,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -60,
+   "idx": 294,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 295,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 296,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -25
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 297,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -47
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -60,
+   "idx": 298,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -40
+  }
+ ]
+}

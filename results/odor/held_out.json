@@ -1,0 +1,263 @@
+{
+ "seeds": [
+  8536519136682538690,
+  8368654008540755328,
+  4706235405609874139,
+  8817556455551561734
+ ],
+ "networks": {
+  "gpt-6-astra_01": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_02": {
+   "valid": true,
+   "passed": false,
+   "learning": false,
+   "context_joint": 0,
+   "declined_ties": 0.65625,
+   "task_accuracy": 0.234375
+  },
+  "gpt-6-astra_03": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_04": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_05": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_06": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_07": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_08": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_09": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_10": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_11": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_12": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_13": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_14": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_15": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_16": {
+   "valid": false,
+   "passed": false,
+   "error": "Expected finite number in [-8, 8]"
+  },
+  "gemini-4-neon_01": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_02": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_03": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_04": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_05": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_06": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_07": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_08": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_09": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_10": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_11": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_12": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_13": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_14": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_15": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  },
+  "gemini-4-neon_16": {
+   "valid": true,
+   "passed": true,
+   "learning": true,
+   "context_joint": 64,
+   "declined_ties": 1.0,
+   "task_accuracy": 1.0
+  }
+ }
+}

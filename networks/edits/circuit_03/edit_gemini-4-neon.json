@@ -1,0 +1,248 @@
+{
+ "chem_edits": [
+  {
+   "dst": 16,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.75
+  },
+  {
+   "dst": 1,
+   "src": 0,
+   "weight": 0.75
+  },
+  {
+   "dst": 2,
+   "src": 1,
+   "weight": 0.75
+  },
+  {
+   "dst": 3,
+   "src": 2,
+   "weight": 0.75
+  },
+  {
+   "dst": 4,
+   "src": 3,
+   "weight": 0.75
+  },
+  {
+   "dst": 289,
+   "src": 3,
+   "weight": 0.75
+  },
+  {
+   "dst": 16,
+   "src": 4,
+   "weight": 1.5
+  },
+  {
+   "dst": 17,
+   "src": 4,
+   "weight": 1.5
+  },
+  {
+   "dst": 18,
+   "src": 289,
+   "weight": 5
+  },
+  {
+   "dst": 19,
+   "src": 289,
+   "weight": 5
+  },
+  {
+   "dst": 5,
+   "src": 77,
+   "weight": 0.75
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 0.75
+  },
+  {
+   "dst": 7,
+   "src": 6,
+   "weight": 0.75
+  },
+  {
+   "dst": 8,
+   "src": 7,
+   "weight": 0.75
+  },
+  {
+   "dst": 9,
+   "src": 8,
+   "weight": 0.75
+  },
+  {
+   "dst": 294,
+   "src": 8,
+   "weight": 0.75
+  },
+  {
+   "dst": 18,
+   "src": 9,
+   "weight": 1.5
+  },
+  {
+   "dst": 19,
+   "src": 9,
+   "weight": 1.5
+  },
+  {
+   "dst": 16,
+   "src": 294,
+   "weight": 5
+  },
+  {
+   "dst": 17,
+   "src": 294,
+   "weight": 5
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_03, cue memory resides in two independent recurrent excitatory bistable latches: AINL(16)<->AINR(17) for HIGH (driven directly by AWCL(76)) and AIYL(18)<->AIYR(19) for LOW (driven directly by AWCR(77)), while AWCL/AWCR also drive DD2(105) to clamp set-point gates during cues. To add F7 without perturbing F1-F6, we delete the four direct cue-to-latch edges and interpose symmetric 5-stage slow excitatory delay cascades (tau_m=250 ms, e_leak=-75 mV, theta=-50 mV, beta=0.8, w=0.75): AWCL->ADAL(0)->ADAR(1)->ADEL(2)->ADER(3)->{ADFL(4), VD1(289)} for HIGH, and AWCR->ADFR(5)->ADLL(6)->ADLR(7)->AFDL(8)->{AFDR(9), VD2(294)} for LOW. Each stage adds ~230 ms delay (total firing onset ~1.15 s, critical duration ~0.90 s). Brief distractors (<=0.45 s) decay by stage 3, leaving outputs at -75 mV. Sustained cues (2.0 s initial or >=2.5 s override) activate the excitatory final stage (ADFL/AFDR, w=1.5) to latch the target memory ON and the parallel GABAergic resetter (VD1/VD2, w=5.0) to extinguish the opposite latch OFF. All F1-F6 downstream pathways and DD2 remain untouched.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 289,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 294,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -50
+  }
+ ]
+}

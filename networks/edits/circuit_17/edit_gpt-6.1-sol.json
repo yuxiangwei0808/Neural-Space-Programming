@@ -1,0 +1,148 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 100.0,
+   "e_leak": -70.0,
+   "theta": -35.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 8,
+   "sign": 1,
+   "tau_m": 100.0,
+   "e_leak": -70.0,
+   "theta": -35.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 9,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -70.0,
+   "theta": -35.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 12,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -70.0,
+   "theta": -35.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 76,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 32.0
+  },
+  {
+   "idx": 77,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -70.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 32.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 10,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 11,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 16,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 17,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 7,
+   "weight": 2.0
+  },
+  {
+   "src": 77,
+   "dst": 8,
+   "weight": 2.0
+  },
+  {
+   "src": 7,
+   "dst": 10,
+   "weight": 10.0
+  },
+  {
+   "src": 7,
+   "dst": 11,
+   "weight": 10.0
+  },
+  {
+   "src": 7,
+   "dst": 9,
+   "weight": 5.0
+  },
+  {
+   "src": 8,
+   "dst": 16,
+   "weight": 10.0
+  },
+  {
+   "src": 8,
+   "dst": 17,
+   "weight": 10.0
+  },
+  {
+   "src": 8,
+   "dst": 12,
+   "weight": 5.0
+  },
+  {
+   "src": 9,
+   "dst": 16,
+   "weight": 25.0
+  },
+  {
+   "src": 9,
+   "dst": 17,
+   "weight": 25.0
+  },
+  {
+   "src": 12,
+   "dst": 10,
+   "weight": 25.0
+  },
+  {
+   "src": 12,
+   "dst": 11,
+   "weight": 25.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "Existing high and low memories are the recurrent excitatory AIAL/AIAR and AINL/AINR pairs, driving DD6 and DVB respectively. Their recurrence, gaps, and downstream pathways remain unchanged. AWCL/AWCR now integrate cue current with 250 ms membrane constants and approach -38 mV during stimulation. A 450 ms cue nominally reaches only -43.3 mV, giving insufficient release to activate threshold relays ADLR/AFDL. Sustained stimulation crosses the relay's nominal input threshold after approximately 0.7 s, admitting initial cues and overrides. Each relay excites both neurons of its corresponding existing memory and recruits a new inhibitory neuron that silences both neurons of the opposite memory, breaking its recurrent excitation. After cue offset, relays and reset inhibition decay while the selected original recurrent pair retains valence. The symmetric arrangement supports overwrite in either direction. This patch touches 10 neurons and edits 16 chemical synapses; behavioral performance remains unverified."
+}

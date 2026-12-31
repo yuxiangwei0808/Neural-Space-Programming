@@ -1,0 +1,228 @@
+{
+ "chem_edits": [
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 25,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 0,
+   "src": 76,
+   "weight": 0.7
+  },
+  {
+   "dst": 1,
+   "src": 0,
+   "weight": 0.7
+  },
+  {
+   "dst": 2,
+   "src": 1,
+   "weight": 0.7
+  },
+  {
+   "dst": 3,
+   "src": 2,
+   "weight": 0.7
+  },
+  {
+   "dst": 4,
+   "src": 2,
+   "weight": 0.7
+  },
+  {
+   "dst": 17,
+   "src": 3,
+   "weight": 1.5
+  },
+  {
+   "dst": 18,
+   "src": 3,
+   "weight": 1.5
+  },
+  {
+   "dst": 19,
+   "src": 4,
+   "weight": 5
+  },
+  {
+   "dst": 25,
+   "src": 4,
+   "weight": 5
+  },
+  {
+   "dst": 229,
+   "src": 4,
+   "weight": 5
+  },
+  {
+   "dst": 230,
+   "src": 4,
+   "weight": 5
+  },
+  {
+   "dst": 5,
+   "src": 77,
+   "weight": 0.7
+  },
+  {
+   "dst": 6,
+   "src": 5,
+   "weight": 0.7
+  },
+  {
+   "dst": 7,
+   "src": 6,
+   "weight": 0.7
+  },
+  {
+   "dst": 8,
+   "src": 7,
+   "weight": 0.7
+  },
+  {
+   "dst": 9,
+   "src": 7,
+   "weight": 0.7
+  },
+  {
+   "dst": 19,
+   "src": 8,
+   "weight": 1.5
+  },
+  {
+   "dst": 25,
+   "src": 8,
+   "weight": 1.5
+  },
+  {
+   "dst": 17,
+   "src": 9,
+   "weight": 5
+  },
+  {
+   "dst": 18,
+   "src": 9,
+   "weight": 5
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_01, AWCL (76) and AWCR (77) directly latch two mutually-excitatory memory pairs: HIGH (17 AINR <-> 18 AIYL) and LOW (19 AIYR <-> 25 ALNL). Neither pair resets the other, and LOW activation during the c=0.50 hold also latches downstream LOW-mode state (229 SABVR <-> 230 SDQL) via 118 I1R and 228 SABVL. This patch deletes the four direct cue-to-latch synapses and replaces each pathway with a symmetric 4-stage slow feedforward delay chain (tau_m=250 ms, e_leak=-75 mV, theta=-50 mV, beta=0.8, w=0.7) using disconnected interneurons 0-4 (HIGH) and 5-9 (LOW). Each stage adds ~275 ms delay (~1.08 s total to stage 4): <=0.45 s distractors fail to cross stage 2 and leave stage 4 at -75 mV, whereas 2.0 s initial cues and 2.5-3.5 s overrides drive stage 4 strongly ON (~0.99) for >1.0 s. Parallel excitatory (3, 8) and inhibitory (4, 9; sign=-1) outputs latch the target valence (w=1.5) while strongly inhibiting (w=5.0) the opposite latch\u2014and, on HIGH write, also clearing (229 SABVR, 230 SDQL)\u2014without affecting F5 or F1-F6.",
+ "neuron_edits": [
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 0,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 1,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 2,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 3,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 4,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 5,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 6,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 7,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 8,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -50
+  },
+  {
+   "beta": 0.8,
+   "bias": 0,
+   "e_leak": -75,
+   "idx": 9,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -50
+  }
+ ]
+}

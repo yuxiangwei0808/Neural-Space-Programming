@@ -1,0 +1,408 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 6,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 8,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 9,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 12,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 13,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 14,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 15,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 20,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 21,
+   "sign": 1,
+   "tau_m": 250,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 22,
+   "sign": -1,
+   "tau_m": 20,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  },
+  {
+   "idx": 27,
+   "sign": -1,
+   "tau_m": 20,
+   "e_leak": -70,
+   "theta": -35,
+   "beta": 0.8,
+   "bias": 0,
+   "input_gain": 0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 30,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 31,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 32,
+   "weight": 0
+  },
+  {
+   "src": 77,
+   "dst": 33,
+   "weight": 0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 1.45
+  },
+  {
+   "src": 76,
+   "dst": 1,
+   "weight": 0.55
+  },
+  {
+   "src": 76,
+   "dst": 2,
+   "weight": 0.55
+  },
+  {
+   "src": 76,
+   "dst": 3,
+   "weight": 0.55
+  },
+  {
+   "src": 76,
+   "dst": 4,
+   "weight": 0.55
+  },
+  {
+   "src": 76,
+   "dst": 5,
+   "weight": 0.55
+  },
+  {
+   "src": 76,
+   "dst": 6,
+   "weight": 0.55
+  },
+  {
+   "src": 76,
+   "dst": 7,
+   "weight": 0.55
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 0.9
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 0.9
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 0.9
+  },
+  {
+   "src": 3,
+   "dst": 4,
+   "weight": 0.9
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 0.9
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 0.9
+  },
+  {
+   "src": 6,
+   "dst": 7,
+   "weight": 0.9
+  },
+  {
+   "src": 77,
+   "dst": 8,
+   "weight": 1.45
+  },
+  {
+   "src": 77,
+   "dst": 9,
+   "weight": 0.55
+  },
+  {
+   "src": 77,
+   "dst": 12,
+   "weight": 0.55
+  },
+  {
+   "src": 77,
+   "dst": 13,
+   "weight": 0.55
+  },
+  {
+   "src": 77,
+   "dst": 14,
+   "weight": 0.55
+  },
+  {
+   "src": 77,
+   "dst": 15,
+   "weight": 0.55
+  },
+  {
+   "src": 77,
+   "dst": 20,
+   "weight": 0.55
+  },
+  {
+   "src": 77,
+   "dst": 21,
+   "weight": 0.55
+  },
+  {
+   "src": 8,
+   "dst": 9,
+   "weight": 0.9
+  },
+  {
+   "src": 9,
+   "dst": 12,
+   "weight": 0.9
+  },
+  {
+   "src": 12,
+   "dst": 13,
+   "weight": 0.9
+  },
+  {
+   "src": 13,
+   "dst": 14,
+   "weight": 0.9
+  },
+  {
+   "src": 14,
+   "dst": 15,
+   "weight": 0.9
+  },
+  {
+   "src": 15,
+   "dst": 20,
+   "weight": 0.9
+  },
+  {
+   "src": 20,
+   "dst": 21,
+   "weight": 0.9
+  },
+  {
+   "src": 7,
+   "dst": 30,
+   "weight": 4
+  },
+  {
+   "src": 7,
+   "dst": 31,
+   "weight": 4
+  },
+  {
+   "src": 21,
+   "dst": 32,
+   "weight": 4
+  },
+  {
+   "src": 21,
+   "dst": 33,
+   "weight": 4
+  },
+  {
+   "src": 7,
+   "dst": 22,
+   "weight": 5
+  },
+  {
+   "src": 21,
+   "dst": 27,
+   "weight": 5
+  },
+  {
+   "src": 22,
+   "dst": 32,
+   "weight": 20
+  },
+  {
+   "src": 22,
+   "dst": 33,
+   "weight": 20
+  },
+  {
+   "src": 27,
+   "dst": 30,
+   "weight": 20
+  },
+  {
+   "src": 27,
+   "dst": 31,
+   "weight": 20
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The source stores high valence in the recurrent AS11/AS2 pair (30/31) and low valence in AS3/AS4 (32/33), each reinforced by a gap junction. Direct cue excitation is replaced by two eight-stage duration filters. Beyond the first stage, each stage combines weak ongoing cue excitation with excitation from its predecessor. Cue input alone remains subthreshold; removing the cue suppresses propagation through downstream stages. These cascades are designed to reject 0.15\u20130.45 s distractors while transmitting 2 s initial cues and sustained overrides. Each filter output excites its corresponding original memory pair and recruits an inhibitory relay that clears both cells of the opposite pair, enabling bidirectional overwrite. The original recurrent pairs retain the selected state after filter activity subsides. Touch, burst-state, navigation, and motor pathways remain intact. The patch touches 24 neurons and changes 44 chemical synapses. Performance at either timestep has not been simulated."
+}

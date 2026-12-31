@@ -1,0 +1,909 @@
+{
+ "panel": "7def0b4f81b662fdc6419f85a4ca88ded76f6622",
+ "scored_on": {
+  "gpt": "AMD EPYC 7551",
+  "gemini": "Intel Xeon Gold 6130"
+ },
+ "networks": {
+  "gpt-6-astra_01": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 18,
+     "shifted": 19,
+     "nominal_finer": 19
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 15,
+     "shifted": 17,
+     "nominal_finer": 19
+    }
+   },
+   "memory": {
+    "reset": 9,
+    "recue": 37
+   },
+   "task_accuracy": 0.75
+  },
+  "gpt-6.1-sol_01": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 19
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 20,
+     "shifted": 18,
+     "nominal_finer": 18
+    }
+   },
+   "memory": {
+    "reset": 16,
+    "recue": 38
+   },
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_02": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 8,
+     "shifted": 5,
+     "nominal_finer": 5
+    },
+    "H2": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H3": {
+     "nominal": 14,
+     "shifted": 11,
+     "nominal_finer": 16
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    }
+   },
+   "memory": {
+    "reset": 4,
+    "recue": 0
+   },
+   "task_accuracy": 0.0
+  },
+  "gpt-6.1-sol_02": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 18,
+     "shifted": 14,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 8,
+     "shifted": 9,
+     "nominal_finer": 8
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 10,
+     "shifted": 10,
+     "nominal_finer": 10
+    }
+   },
+   "memory": {
+    "reset": 13,
+    "recue": 14
+   },
+   "task_accuracy": 0.5
+  },
+  "gpt-6-astra_03": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 17,
+     "shifted": 18,
+     "nominal_finer": 17
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 19,
+     "shifted": 17,
+     "nominal_finer": 16
+    }
+   },
+   "memory": {
+    "reset": 7,
+    "recue": 40
+   },
+   "task_accuracy": 0.95
+  },
+  "gpt-6.1-sol_03": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 6,
+     "shifted": 10,
+     "nominal_finer": 5
+    },
+    "H3": {
+     "nominal": 19,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 8,
+     "shifted": 10,
+     "nominal_finer": 7
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 13
+   },
+   "task_accuracy": 0.4
+  },
+  "gpt-6-astra_04": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 14,
+     "shifted": 13,
+     "nominal_finer": 8
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 9,
+     "shifted": 13,
+     "nominal_finer": 9
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 18
+   },
+   "task_accuracy": 0.45
+  },
+  "gpt-6.1-sol_04": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 16,
+     "shifted": 17,
+     "nominal_finer": 15
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 20,
+     "shifted": 17,
+     "nominal_finer": 16
+    }
+   },
+   "memory": {
+    "reset": 4,
+    "recue": 37
+   },
+   "task_accuracy": 1.0
+  },
+  "gpt-6-astra_05": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 18,
+     "shifted": 16,
+     "nominal_finer": 19
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 19,
+     "shifted": 18,
+     "nominal_finer": 19
+    }
+   },
+   "memory": {
+    "reset": 10,
+    "recue": 35
+   },
+   "task_accuracy": 0.95
+  },
+  "gpt-6.1-sol_05": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 17,
+     "shifted": 15,
+     "nominal_finer": 17
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 18,
+     "shifted": 16,
+     "nominal_finer": 14
+    }
+   },
+   "memory": {
+    "reset": 8,
+    "recue": 37
+   },
+   "task_accuracy": 0.9
+  },
+  "gpt-6-astra_06": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 18,
+     "shifted": 19,
+     "nominal_finer": 16
+    },
+    "H3": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 19
+    },
+    "H4": {
+     "nominal": 16,
+     "shifted": 18,
+     "nominal_finer": 19
+    }
+   },
+   "memory": {
+    "reset": 10,
+    "recue": 37
+   },
+   "task_accuracy": 0.8
+  },
+  "gpt-6.1-sol_06": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 18
+    },
+    "H2": {
+     "nominal": 15,
+     "shifted": 16,
+     "nominal_finer": 18
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 18,
+     "nominal_finer": 14
+    },
+    "H4": {
+     "nominal": 17,
+     "shifted": 19,
+     "nominal_finer": 17
+    }
+   },
+   "memory": {
+    "reset": 14,
+    "recue": 35
+   },
+   "task_accuracy": 0.85
+  },
+  "gpt-6-astra_07": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 40
+   },
+   "task_accuracy": 1.0
+  },
+  "gpt-6.1-sol_07": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 18
+    },
+    "H2": {
+     "nominal": 9,
+     "shifted": 4,
+     "nominal_finer": 6
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 9,
+     "shifted": 8,
+     "nominal_finer": 13
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 21
+   },
+   "task_accuracy": 0.45
+  },
+  "gpt-6-astra_08": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 19
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 18,
+     "shifted": 18,
+     "nominal_finer": 18
+    }
+   },
+   "memory": {
+    "reset": 14,
+    "recue": 36
+   },
+   "task_accuracy": 0.9
+  },
+  "gpt-6.1-sol_08": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 18,
+     "shifted": 16,
+     "nominal_finer": 15
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 14,
+     "shifted": 17,
+     "nominal_finer": 13
+    }
+   },
+   "memory": {
+    "reset": 13,
+    "recue": 38
+   },
+   "task_accuracy": 0.7
+  },
+  "gpt-6-astra_09": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 12,
+     "shifted": 13,
+     "nominal_finer": 14
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 14,
+     "shifted": 15,
+     "nominal_finer": 13
+    }
+   },
+   "memory": {
+    "reset": 2,
+    "recue": 28
+   },
+   "task_accuracy": 0.7
+  },
+  "gpt-6.1-sol_09": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 18,
+     "shifted": 19,
+     "nominal_finer": 18
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 19
+    }
+   },
+   "memory": {
+    "reset": 1,
+    "recue": 40
+   },
+   "task_accuracy": 0.95
+  },
+  "gpt-6-astra_10": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 18,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 16,
+     "shifted": 14,
+     "nominal_finer": 15
+    },
+    "H3": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 19,
+     "shifted": 16,
+     "nominal_finer": 13
+    }
+   },
+   "memory": {
+    "reset": 1,
+    "recue": 28
+   },
+   "task_accuracy": 0.95
+  },
+  "gpt-6.1-sol_10": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 17,
+     "shifted": 18,
+     "nominal_finer": 19
+    },
+    "H3": {
+     "nominal": 19,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 17,
+     "shifted": 17,
+     "nominal_finer": 18
+    }
+   },
+   "memory": {
+    "reset": 10,
+    "recue": 33
+   },
+   "task_accuracy": 0.85
+  },
+  "gemini-4-neon_01": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H2": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H3": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 0
+   },
+   "task_accuracy": 0.0
+  },
+  "gemini-4-neon_02": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 18,
+     "shifted": 11,
+     "nominal_finer": 12
+    },
+    "H2": {
+     "nominal": 18,
+     "shifted": 11,
+     "nominal_finer": 15
+    },
+    "H3": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 16,
+     "shifted": 16,
+     "nominal_finer": 16
+    }
+   },
+   "memory": {
+    "reset": 11,
+    "recue": 38
+   },
+   "task_accuracy": 0.8
+  },
+  "gemini-4-neon_03": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 19,
+     "shifted": 16,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 15,
+     "shifted": 12,
+     "nominal_finer": 10
+    },
+    "H3": {
+     "nominal": 14,
+     "shifted": 13,
+     "nominal_finer": 15
+    },
+    "H4": {
+     "nominal": 5,
+     "shifted": 5,
+     "nominal_finer": 12
+    }
+   },
+   "memory": {
+    "reset": 3,
+    "recue": 24
+   },
+   "task_accuracy": 0.25
+  },
+  "gemini-4-neon_04": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 0,
+     "shifted": 8,
+     "nominal_finer": 3
+    },
+    "H2": {
+     "nominal": 10,
+     "shifted": 7,
+     "nominal_finer": 12
+    },
+    "H3": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 3
+    }
+   },
+   "memory": {
+    "reset": 3,
+    "recue": 31
+   },
+   "task_accuracy": 0.0
+  },
+  "gemini-4-neon_05": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H2": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H3": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 0
+   },
+   "task_accuracy": 0.0
+  },
+  "gemini-4-neon_06": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H2": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H3": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 0
+   },
+   "task_accuracy": 0.0
+  },
+  "gemini-4-neon_07": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 19
+    },
+    "H4": {
+     "nominal": 19,
+     "shifted": 19,
+     "nominal_finer": 20
+    }
+   },
+   "memory": {
+    "reset": 7,
+    "recue": 38
+   },
+   "task_accuracy": 0.95
+  },
+  "gemini-4-neon_08": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 15,
+     "shifted": 11,
+     "nominal_finer": 18
+    },
+    "H2": {
+     "nominal": 4,
+     "shifted": 4,
+     "nominal_finer": 5
+    },
+    "H3": {
+     "nominal": 1,
+     "shifted": 4,
+     "nominal_finer": 3
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    }
+   },
+   "memory": {
+    "reset": 12,
+    "recue": 7
+   },
+   "task_accuracy": 0.0
+  },
+  "gemini-4-neon_09": {
+   "passed": false,
+   "tests": {
+    "H1": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H2": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H3": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    },
+    "H4": {
+     "nominal": 0,
+     "shifted": 0,
+     "nominal_finer": 0
+    }
+   },
+   "memory": {
+    "reset": 0,
+    "recue": 0
+   },
+   "task_accuracy": 0.0
+  },
+  "gemini-4-neon_10": {
+   "passed": true,
+   "tests": {
+    "H1": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H2": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H3": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    },
+    "H4": {
+     "nominal": 20,
+     "shifted": 20,
+     "nominal_finer": 20
+    }
+   },
+   "memory": {
+    "reset": 9,
+    "recue": 40
+   },
+   "task_accuracy": 1.0
+  }
+ }
+}

@@ -1,0 +1,328 @@
+{
+ "chem_edits": [
+  {
+   "dst": 17,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 18,
+   "src": 76,
+   "weight": 0
+  },
+  {
+   "dst": 19,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 25,
+   "src": 77,
+   "weight": 0
+  },
+  {
+   "dst": 41,
+   "src": 76,
+   "weight": 2.5
+  },
+  {
+   "dst": 43,
+   "src": 41,
+   "weight": 5
+  },
+  {
+   "dst": 45,
+   "src": 43,
+   "weight": 20
+  },
+  {
+   "dst": 47,
+   "src": 45,
+   "weight": 5
+  },
+  {
+   "dst": 49,
+   "src": 47,
+   "weight": 20
+  },
+  {
+   "dst": 49,
+   "src": 43,
+   "weight": 20
+  },
+  {
+   "dst": 51,
+   "src": 49,
+   "weight": 5
+  },
+  {
+   "dst": 53,
+   "src": 51,
+   "weight": 20
+  },
+  {
+   "dst": 53,
+   "src": 43,
+   "weight": 20
+  },
+  {
+   "dst": 17,
+   "src": 53,
+   "weight": 6
+  },
+  {
+   "dst": 18,
+   "src": 53,
+   "weight": 6
+  },
+  {
+   "dst": 55,
+   "src": 53,
+   "weight": 4
+  },
+  {
+   "dst": 19,
+   "src": 55,
+   "weight": 20
+  },
+  {
+   "dst": 25,
+   "src": 55,
+   "weight": 20
+  },
+  {
+   "dst": 42,
+   "src": 77,
+   "weight": 2.5
+  },
+  {
+   "dst": 44,
+   "src": 42,
+   "weight": 5
+  },
+  {
+   "dst": 46,
+   "src": 44,
+   "weight": 20
+  },
+  {
+   "dst": 48,
+   "src": 46,
+   "weight": 5
+  },
+  {
+   "dst": 50,
+   "src": 48,
+   "weight": 20
+  },
+  {
+   "dst": 50,
+   "src": 44,
+   "weight": 20
+  },
+  {
+   "dst": 52,
+   "src": 50,
+   "weight": 5
+  },
+  {
+   "dst": 54,
+   "src": 52,
+   "weight": 20
+  },
+  {
+   "dst": 54,
+   "src": 44,
+   "weight": 20
+  },
+  {
+   "dst": 19,
+   "src": 54,
+   "weight": 6
+  },
+  {
+   "dst": 25,
+   "src": 54,
+   "weight": 6
+  },
+  {
+   "dst": 56,
+   "src": 54,
+   "weight": 4
+  },
+  {
+   "dst": 17,
+   "src": 56,
+   "weight": 20
+  },
+  {
+   "dst": 18,
+   "src": 56,
+   "weight": 20
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "In circuit_14, AWCL (76) directly sets the HIGH-target recurrent latch AINR/AIYL (17/18, mutual +3, gap 0.5), and AWCR (77) directly sets the LOW-target latch AIYR/ALNL (19/25), with no duration filter or cross-reset. This patch removes the 4 direct cue-to-latch synapses and inserts two symmetric 8-neuron disinhibition duration filters using disconnected interneurons (HIGH: 41,43,45,47,49,51,53,55; LOW: 42,44,46,48,50,52,54,56). Each channel converts cue onset via a fast inverter (41/42) and tonic inhibitory gate (43/44) that disinhibits three cascaded slow ramps (tau_m=250 ms, e_leak=-45, bias=+15, theta=-39.5; ~400 ms per stage) separated by fast tonic gates (47/48, 51/52). Because gate 43/44 also inhibits all three ramps (-20), brief distractors (<=0.45 s) reset in ~10 ms before stage 2 crosses threshold (~0.80 s rejection boundary), leaving both latches untouched. Sustained cues (2.0 s initial, >=2.5 s override) cross stage 3 at ~1.22 s, activating excitatory output 53/54 (+6) to set the target latch and fast inhibitory partner 55/56 (-20) to overwrite and reset the opposite latch, preserving F1-F6 and standard chemotaxis unchanged at dt=5 and 10 ms.",
+ "neuron_edits": [
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 41,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -35
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 42,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -35
+  },
+  {
+   "beta": 0.6,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 43,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.6,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 44,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -45,
+   "idx": 45,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -39.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -45,
+   "idx": 46,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -39.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 47,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -55
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 48,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -55
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -45,
+   "idx": 49,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -39.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -45,
+   "idx": 50,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 250,
+   "theta": -39.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 51,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -55
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -35,
+   "idx": 52,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -55
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -45,
+   "idx": 53,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -39.5
+  },
+  {
+   "beta": 0.8,
+   "bias": 15,
+   "e_leak": -45,
+   "idx": 54,
+   "input_gain": 0,
+   "sign": 1,
+   "tau_m": 250,
+   "theta": -39.5
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 55,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  },
+  {
+   "beta": 0.6,
+   "bias": 0,
+   "e_leak": -70,
+   "idx": 56,
+   "input_gain": 0,
+   "sign": -1,
+   "tau_m": 20,
+   "theta": -45
+  }
+ ]
+}

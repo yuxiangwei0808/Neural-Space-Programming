@@ -1,0 +1,143 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 123,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 125,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 126,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 127,
+   "sign": -1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 128,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 129,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 130,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 137,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -75.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 77,
+   "dst": 19,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 123,
+   "weight": 1.1
+  },
+  {
+   "src": 123,
+   "dst": 125,
+   "weight": 1.1
+  },
+  {
+   "src": 125,
+   "dst": 126,
+   "weight": 1.1
+  },
+  {
+   "src": 126,
+   "dst": 127,
+   "weight": 1.1
+  },
+  {
+   "src": 127,
+   "dst": 19,
+   "weight": 3.0
+  },
+  {
+   "src": 77,
+   "dst": 128,
+   "weight": 1.1
+  },
+  {
+   "src": 128,
+   "dst": 129,
+   "weight": 1.1
+  },
+  {
+   "src": 129,
+   "dst": 130,
+   "weight": 1.1
+  },
+  {
+   "src": 130,
+   "dst": 137,
+   "weight": 1.1
+  },
+  {
+   "src": 137,
+   "dst": 19,
+   "weight": 1.4
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "AINR\u2013AIYL\u2013DD5 provides the cue-engagement latch. AIYR\u2013ALNL\u2013DD6 stores LOW valence through ALNL\u2192AIYR positive feedback; HIGH corresponds to this latch being inactive. The patch preserves the engagement latch and existing touch/burst connections. Direct AWCR\u2192AIYR excitation is replaced by a four-stage duration filter, and AWCL receives a matching filter with an inhibitory terminal onto AIYR. Each stage combines a 250 ms membrane constant with steep graded release, making brief pulses decay between stages while sustained cues propagate. Filtered LOW excites and sets AIYR; filtered HIGH inhibits AIYR sufficiently to collapse its feedback and reset its gap-coupled partners. The original recurrent latch retains the resulting valence after filtered drive disappears. This patch touches 11 neurons and edits 11 chemical synapses. Behavioural performance has not been simulated."
+}

@@ -1,0 +1,278 @@
+{
+ "neuron_edits": [
+  {
+   "idx": 0,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 1,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 2,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 3,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 4,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 5,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 6,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 7,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 8,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 9,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 12,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 13,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 14,
+   "sign": 1,
+   "tau_m": 250.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  },
+  {
+   "idx": 15,
+   "sign": -1,
+   "tau_m": 20.0,
+   "e_leak": -65.0,
+   "theta": -40.0,
+   "beta": 0.8,
+   "bias": 0.0,
+   "input_gain": 0.0
+  }
+ ],
+ "chem_edits": [
+  {
+   "src": 76,
+   "dst": 16,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 17,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 18,
+   "weight": 0.0
+  },
+  {
+   "src": 77,
+   "dst": 19,
+   "weight": 0.0
+  },
+  {
+   "src": 76,
+   "dst": 0,
+   "weight": 1.0
+  },
+  {
+   "src": 0,
+   "dst": 1,
+   "weight": 1.0
+  },
+  {
+   "src": 1,
+   "dst": 2,
+   "weight": 1.0
+  },
+  {
+   "src": 2,
+   "dst": 3,
+   "weight": 1.0
+  },
+  {
+   "src": 3,
+   "dst": 4,
+   "weight": 1.0
+  },
+  {
+   "src": 4,
+   "dst": 5,
+   "weight": 1.0
+  },
+  {
+   "src": 5,
+   "dst": 16,
+   "weight": 1.2
+  },
+  {
+   "src": 5,
+   "dst": 17,
+   "weight": 1.2
+  },
+  {
+   "src": 5,
+   "dst": 6,
+   "weight": 1.2
+  },
+  {
+   "src": 6,
+   "dst": 18,
+   "weight": 3.0
+  },
+  {
+   "src": 6,
+   "dst": 19,
+   "weight": 3.0
+  },
+  {
+   "src": 77,
+   "dst": 7,
+   "weight": 1.0
+  },
+  {
+   "src": 7,
+   "dst": 8,
+   "weight": 1.0
+  },
+  {
+   "src": 8,
+   "dst": 9,
+   "weight": 1.0
+  },
+  {
+   "src": 9,
+   "dst": 12,
+   "weight": 1.0
+  },
+  {
+   "src": 12,
+   "dst": 13,
+   "weight": 1.0
+  },
+  {
+   "src": 13,
+   "dst": 14,
+   "weight": 1.0
+  },
+  {
+   "src": 14,
+   "dst": 18,
+   "weight": 1.2
+  },
+  {
+   "src": 14,
+   "dst": 19,
+   "weight": 1.2
+  },
+  {
+   "src": 14,
+   "dst": 15,
+   "weight": 1.2
+  },
+  {
+   "src": 15,
+   "dst": 16,
+   "weight": 3.0
+  },
+  {
+   "src": 15,
+   "dst": 17,
+   "weight": 3.0
+  }
+ ],
+ "gap_edits": [],
+ "mechanism": "The existing high memory is the recurrent AINL/AINR pair (16/17); low memory is AIYL/AIYR (18/19). Their downstream connections select the existing navigation and set-point pathways. Replace direct cue writes with symmetric six-stage excitatory cascades using 250 ms membrane constants. Near-threshold transmission delays activation and progressively shortens brief pulses, targeting rejection of 0.15\u20130.45 s distractors while allowing 2 s initial cues and sustained overrides through. Each cascade writes both neurons of its corresponding memory pair and recruits a fast inhibitory neuron that clears both neurons of the opposite pair. The original recurrent pairs retain the resulting state after cue offset. Cue-to-DD2 connections and all touch, burst, sensory, motor, and downstream memory connections remain intact. The patch touches 20 neurons and changes 26 synapses. Performance at both time steps remains unverified."
+}
