@@ -84,15 +84,18 @@ function drawNetwork(o, L, value, marks = {}) {
     g.beginPath(); curve(g, p, q); g.strokeStyle = EDIT; g.lineWidth = 2; g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]);
     line(g, [[x - 5, y - 5], [x + 5, y + 5]], EDIT, 3); line(g, [[x - 5, y + 5], [x + 5, y - 5]], EDIT, 3);
   }
-  if (marks.labels !== false) for (const [name, c, y] of L.labels) text(g, name, c ? w - 4 : 6, 8 + (h - 16) * y, INK, c ? "right" : "left", "600 12px");
+  if (marks.labels !== false) for (const [name, c, y] of L.labels) {
+    const caption = w < 440 ? name.replace(" touch", "") : name;
+    text(g, caption, c ? w - 4 : 6, 8 + (h - 16) * y, INK, c ? "right" : "left", "600 12px");
+  }
 }
 
 /* ---------- the demo ---------- */
 const TABS = {
   run: {a: "base", names: ["Navigator"], cue: "high", touches: []},
   cut: {zoom: 3.2, speed: true, a: "base", b: "cut", names: ["Original", "Synapse cut"], cue: "high", touches: [[27, "anterior", 1, .5]]},
-  rule: {a: "rule_before", b: "rule_after", names: ["Original", "With the new rule"], cue: "high", touches: [], second: "brief"},
-  reuse: {a: "removed", b: "from", names: ["Memory removed", "Memory transplanted"], cue: "low", touches: [], donor: "gemini-4-neon_09"}};
+  rule: {a: "rule_before", b: "rule_after", names: ["Original", "Edited"], cue: "high", touches: [], second: "brief"},
+  reuse: {a: "removed", b: "from", names: ["No memory", "Donor memory"], cue: "low", touches: [], donor: "gemini-4-neon_09"}};
 const nice = d => d.replace(/^gemini-4-neon_0?/, "Gemini 4 Neon, network ").replace(/^gpt-6-astra_0?/, "GPT-6 Astra, network ").replace(/^gpt-6.1-sol_0?/, "GPT-6.1 Sol, network ");
 const S = {tab: "run", t: 0, playing: !calm, seen: false, runs: [], key: 0, angle: 2.28, turn: 2.23, seed: 30, extra: []};
 let D, worker, layouts = {}, last = 0;
@@ -164,11 +167,11 @@ function drawTrace(o) {
   const {g, w, h} = o; if (!w) return;
   const L = 60, R = 16, X = t => L + (w - L - R) * t / END, speed = TABS[S.tab].speed, Y = speed ? v => h - 34 - (h - 66) * (v + .5) / .95 : c => h - 20 - (h - 46) * c;
   g.clearRect(0, 0, w, h);
-  g.fillStyle = "#f1f3f2"; g.fillRect(X(0), 20, X(HOLD) - X(0), h - 40); text(g, "Waiting", X(13), h - 32, SOFT, "center", "400 12px");
+  g.fillStyle = "#f1f3f2"; g.fillRect(X(0), 20, X(HOLD) - X(0), h - 40);
   for (const [c, name] of speed ? [[.35, "Forward"], [0, "Still"], [-.45, "Back"]] : [[.8, "High"], [.2, "Low"]]) { line(g, [[L, Y(c)], [w - R, Y(c)]], "#9fb0b3", 1, [4, 4]); text(g, name, L - 8, Y(c), SOFT, "right", "500 12px"); }
   line(g, [[L, h - 20], [w - R, h - 20]], "#c6cfce", 1);
   for (let t = 0; t <= 60; t += 10) text(g, t + (t ? "" : " s"), X(t), h - 9, SOFT, "center", "400 12px");
-  for (const [a, b, name] of cues()) { g.fillStyle = INK; g.fillRect(X(a), 20, Math.max(3, X(b) - X(a)), h - 40); text(g, (a ? "New cue: " : "Cue: ") + name, X(a), 9, INK, "left", "600 12px"); }
+  for (const [a, b, name] of cues()) { g.fillStyle = INK; g.fillRect(X(a), 20, Math.max(3, X(b) - X(a)), h - 40); text(g, name === "high" ? "High cue" : "Low cue", X(a), 9, INK, !a && TABS[S.tab].second && w < 520 ? "right" : "left", "600 12px"); }
   for (const [t, site] of touches()) { g.fillStyle = RED; g.fillRect(X(t), 20, 3, h - 40); if (w > 560) text(g, site === "anterior" ? "Front touch" : "Back touch", X(t), 9, RED, "left", "600 12px"); }
   const F = frame();
   S.runs.forEach((run, i) => { const pts = []; for (let j = 0; j <= F; j += speed ? 1 : 4) pts.push([X(run.t[j]), Y((speed ? run.vel : run.c)[j])]); line(g, pts, colors()[i], S.runs.length > 1 && !i ? 4 : 2); });
@@ -184,12 +187,12 @@ function drawGraph(o) {
 function status() {
   if (!S.runs.length) return "Loading";
   const t = S.t, F = frame(), T = TABS[S.tab], hit = touches().find(([a]) => t >= a && t < a + 3), cue = cues().find(([a, b]) => t >= a && t < Math.max(b, a + 1.2));
-  if (cue) return cue[0] ? `A new cue says “${cue[2]}”` : `The cue says “${cue[2]}”`;
-  if (t < HOLD) return "The cue is gone, and the body is held still";
+  if (cue) return cue[2] === "high" ? "Cue for high salt" : "Cue for low salt";
+  if (t < HOLD) return "Waiting without a cue";
   if (hit && S.runs.length > 1) return S.runs.map((q, i) => { const from = Math.floor(hit[0] / END * FRAMES), v = q.vel.slice(from, F + 1); return `${T.names[i]}: ${Math.min(...v) < -.08 ? "backs away" : "keeps going"}`; }).join(" · ");
   if (hit) return hit[1] === "anterior" ? "Touched on the front" : "Touched on the back";
-  if (t < 50) return "Free to move";
-  const where = c => c > .65 ? "at the high target" : c < .35 ? "at the low target" : "in between";
+  if (t < 50) return "Navigating";
+  const where = c => c > .65 ? "high" : c < .35 ? "low" : "between targets";
   return S.runs.map((r, i) => `${T.names[i]}: ${where(r.c[F])}`).join(" · ");
 }
 let arena, trace, graph;
@@ -215,11 +218,11 @@ function open(tab) {
   showExplanation(tab);
   setInstruments(tab !== "cut" || pendingStart !== null || adjusting);
   C.append(choice(T.second ? "First cue" : "Cue", [["high", "High"], ["low", "Low"]], () => T.cue, v => T.cue = v));
-  if (T.second) C.append(choice("New cue while waiting", [["brief", "Brief, 0.3 s"], ["long", "Long, 3 s"]], () => T.second, v => T.second = v));
+  if (T.second) C.append(choice("Second cue", [["brief", "0.3 s"], ["long", "3 s"]], () => T.second, v => T.second = v));
   if (T.donor) { const s = el("select", {}, ...D.donors.map(d => el("option", {value: d, textContent: nice(d), selected: d === T.donor}))); s.onchange = () => { T.donor = s.value; open(tab); $("controls").querySelector("select").focus(); }; C.append(el("label", {}, "Memory from", s)); }
   if (tab === "run" || tab === "cut") {
     const box = el("span", {}, "Touch");
-    for (const [site, name] of [["anterior", "Front"], ["posterior", "Back"]]) { const b = el("button", {className: "b", textContent: name, title: "Available once the navigator is moving"}); b.dataset.touch = site; b.onclick = () => { S.extra.push([+(S.t + 1.2).toFixed(2), site, 1, .5]); if (!S.playing) S.playing = true; simulate(false); }; box.append(b); }
+    for (const [site, name] of [["anterior", "Front"], ["posterior", "Back"]]) { const b = el("button", {className: "b", textContent: name, title: "Available during movement"}); b.dataset.touch = site; b.onclick = () => { S.extra.push([+(S.t + 1.2).toFixed(2), site, 1, .5]); if (!S.playing) S.playing = true; simulate(false); }; box.append(b); }
     C.append(box);
   }
   $("key").replaceChildren(...T.names.map((n, i) => { const d = el("i", {className: "dot"}); d.style.background = [ORIG, EDIT][i]; return el("span", {}, d, n); }));
@@ -396,9 +399,9 @@ function paintSwim(o){
   });
   $("time").textContent=t.toFixed(1)+" s";
   const during=t>27.12 && t<29.8;
-  const message=zoom?(t>55?(H.cut?"Both find the remembered target.":"The navigator finds the remembered target."):"Following the remembered cue…"):
-    during?(H.cut?"Original reverses. Edited navigator keeps going.":"The navigator backs away."):
-    H.cut?"Same touch, one connection removed.":"Watch the front touch at 27 s.";
+  const message=zoom?(t>55?(H.cut?"Both reach the target.":"Target reached."):"Seeking the target…"):
+    during?(H.cut?"Only the original backs away.":"Backing away"):
+    "Head touch at 27 s";
   if($("outcome").textContent!==message)$("outcome").textContent=message;
 }
 function drawFirst(){
@@ -428,11 +431,11 @@ function setupFirst(){
   };
   $("expand").onclick=()=>{
     H.full=!H.full;
-    $("diagramName").textContent=H.full?"196 neurons":"Reflex schematic";
+    $("diagramName").textContent=H.full?"196 neurons":"Touch reflex";
     $("expand").textContent=H.full?"Show reflex ↙":"Full circuit ↗";
     $("expand").setAttribute("aria-pressed",H.full);
     $("wire").hidden=H.full;
-    $("neuron").textContent=H.full?"Point to a neuron to see its name and activity.":"";
+    $("neuron").textContent=H.full?"Point to a neuron to see its activity.":"";
     drawFirst();
   };
   $("reflex").onpointermove=e=>{
@@ -443,7 +446,7 @@ function setupFirst(){
       const r=Math.hypot(e.offsetX-x,e.offsetY-y);
       if(r<best){best=r;id=i;}
     }
-    $("neuron").textContent=id?D.names[id]+" · activity "+stateAt(key,H.t,id).toFixed(2):"Point to a neuron to see its name and activity.";
+    $("neuron").textContent=id?D.names[id]+" · activity "+stateAt(key,H.t,id).toFixed(2):"Point to a neuron to see its activity.";
   };
   $("motion").onclick=()=>go(H.wide,H.t>=+($("scrub").max)-.02?+$("scrub").min:H.t,!H.playing);
   $("restart").onclick=()=>go(H.wide,H.wide?22:24.7);
@@ -485,7 +488,7 @@ function buildDiagram({w,h,g}){
   if(full<1){
     g.save();
     g.globalAlpha=1-full;
-    label(g,"“Remember the high target.”",w*.5,h*.155,INK,Math.max(15,21*z));
+    label(g,"“Find the high salt level.”",w*.5,h*.155,INK,Math.max(15,21*z));
     for(const [x,y] of points){
       g.beginPath();curve(g,[left,mid],[x-radius-2,y]);g.strokeStyle="#6083a6";g.lineWidth=2;g.stroke();
       arrow(g,x-radius-2,y,"#6083a6",z);
@@ -515,7 +518,7 @@ function buildDiagram({w,h,g}){
   });
   g.fillStyle="#f0f4f3";g.fillRect(right-29,mid+gap+44*z-9,58,18);
   label(g,"Memory",right,mid+gap+44*z,"#086656",Math.max(11,13*z),"center",600);
-  const captions=["A brief cue identifies the target.","The two cells keep each other active after the cue ends.","The same two cells guide a 196-neuron navigator."];
+  const captions=["A two-second cue sets the target.","The loop holds the target for 20 seconds.","The memory guides a 196-neuron circuit."];
   $("buildLabel").textContent=captions[M.step];
 }
 
@@ -524,23 +527,23 @@ function buildDiagram({w,h,g}){
 // the clock of the recorded trajectory. Navigation uses the simulator frames.
 const examples={
   walk:{
-    lines:["Walk toward the goal.", "Pause when a threat approaches."],
+    lines:["Walk to the flag.", "Pause if a threat approaches."],
     model:"GPT-6 Astra",prompt:"walking_turn1", code:"walk/gpt-6-astra_07",
-    kind:"Schematic replay", button:"Compare walks ↗",
+    button:"Compare walks",
     groups:[["Goal memory",.145,.26,11,ORIG],["Pause",.145,.72,9,RED],["Gait",.52,.47,20,"#197d70"],["Legs",.882,.47,6,ORIG]],
     links:[[0,2],[1,2],[2,3]]
   },
   nav:{
     lines:["Remember the target.", "Wait 20 seconds, then find it."],
     model:"GPT-6 Astra",prompt:"navigation_turn1",code:"nav_one_cue/gpt-6-astra_08",
-    kind:"Live simulation",button:"Cue low target",
+    button:"Cue low target",
     groups:[["Cue",.105,.26,2,ORIG],["Memory",.466,.26,4,"#197d70"],["Sensors",.105,.72,6,ORIG],["Steering",.466,.72,11,ORIG],["Motion",.871,.49,9,"#197d70"]],
     links:[[0,1],[1,3],[2,3],[3,4]]
   },
   odor:{
-    lines:["Learn which odor earns a reward.", "Adapt when it changes."],
+    lines:["Choose the odor that earns a reward.", "Switch when the other one does."],
     model:"Gemini 4 Neon",prompt:"odor",code:"odor/gemini-4-neon_01",
-    kind:"Illustration",button:"Swap reward ↔",
+    button:"Swap reward ↔",
     groups:[["Odor",.12,.26,7,"#a46211"],["Reward",.12,.72,7,"#815799"],["Memory",.478,.48,15,ORIG],["Pick A",.861,.26,4,"#b16a17"],["Pick B",.861,.72,4,"#815799"]],
     links:[[0,2],[1,2],[2,3],[2,4]]
   }
@@ -835,8 +838,11 @@ function walkScene({w,h,g},t,edited=false,lane=false){
 const comparison={time:0,playing:false};
 let lanes;
 function paintComparison({w,h,g}){
-  if(!w||!h)return;
   const t=comparison.time;
+  $("compareTime").value=t;
+  $("compareReplay").hidden=t>=7.2;
+  say("comparePlay",comparison.playing?"Pause":t>=7.2?"Replay":"Play");
+  if(!w||!h)return;
   g.clearRect(0,0,w,h);
   for(let i=0;i<2;i++){
     g.save();g.translate(0,i*h/2);
@@ -849,8 +855,6 @@ function paintComparison({w,h,g}){
     walkScene({w,h:h/2-27,g},t,!!i,true);
     g.restore();
   }
-  $("compareTime").value=t;
-  say("comparePlay",comparison.playing?"Pause":t>=7.2?"Replay":"Play");
 }
 
 function drawOdor({w,h,g}){
@@ -934,12 +938,12 @@ function paintSequence(){
   const odor="AB"[Q.reward];
   const response={
     walk:paused?"Pausing for the threat":sec>6.98?"At the goal":sec>4.44?"Walking again":"Walking",
-    nav:Q.t<2?"Cue · "+target:Q.t<22?"Remembering the target":Q.t<52?"Following the gradient":"At the "+target+" target",
+    nav:Q.t<2?"Cue for "+target+" salt":Q.t<22?"Remembering the target":Q.t<52?"Following the salt gradient":"At the "+target+" target",
     odor:Q.age<1.4?"Rewarding odor "+odor:"Chooses odor "+odor
   };
   const building=Q.clock<introTime;
   writeCode();
-  say("action",building?"Ready":response[Q.key]);
+  say("action",building?"":response[Q.key]);
   const active=Q.key==="walk"?+paused:Q.key==="nav"?+(Q.t>=2):+changed;
   [...$("request").children].forEach((span,i)=>span.classList.toggle("spoken",!building&&active===i));
   Q.indicator.style.transform="scaleX("+limit(Q.clock/sequenceTime)+")";
@@ -971,10 +975,10 @@ function chooseTask(key,reset=true){
   buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.task===key));
   $("request").replaceChildren(el("span",{},"“"+task.lines[0])," ",el("span",{},task.lines[1]+"”"));
   if(!calm&&Q.playing)$("request").animate([{opacity:.1,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:335});
+  say("prompt",key==="nav"?"Example prompt ↗":"Full prompt ↗");
   $("prompt").href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/"+task.prompt+".txt";
   $("circuit").setAttribute("aria-label","Circuit schematic showing "+task.groups.map(g=>g[0].toLowerCase()).join(", "));
-  $("behavior").setAttribute("aria-label",key==="walk"?"A fly walks toward the flag, stops for the approaching threat and resumes its walk.":key==="nav"?"The navigator follows the remembered cue to the target.":"The chosen odor switches when the reward changes.");
-  say("kind","Code excerpts · "+(key==="walk"?"Schematic replay":"Circuit schematic · "+task.kind));
+  $("behavior").setAttribute("aria-label",key==="walk"?"A replay of the fly walking to the flag, pausing for a threat and walking again.":key==="nav"?"The navigator follows the remembered cue to the target.":"Illustration of the choice switching from one odor to the other as the reward changes.");
   say("variant",key==="nav"&&!Q.high?"Cue high target":task.button);
   paintSequence();
 }
@@ -1075,9 +1079,9 @@ function inspectRuns(domain, key, runs) {
 function setupResults(data) {
   const buttons=[...document.querySelectorAll("[data-metric]")];
   const definitions={
-    acc:"Mean accuracy on each task’s main test of combined behaviors. Failed builds score zero.",
-    pass:"Networks that passed every behavior, step size and control test, out of all attempts.",
-    sims:"Mean simulations per network before testing, on a logarithmic scale up to 100 million. PPO reports 10 ms control steps, shown separately."
+    acc:"Average accuracy on the main test of combined behaviors. Failed builds score zero.",
+    pass:"Networks that passed every required test, out of all attempts.",
+    sims:"Average simulations per network before testing (log scale). PPO uses a different unit (10 ms control steps)."
   };
   function show(metric){
     buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.metric===metric));
@@ -1123,7 +1127,7 @@ function setInstruments(visible){
   $("first").hidden=!editing||visible;
   $("instruments").hidden=!visible;
   $("inspect").hidden=!editing;
-  $("inspect").textContent=visible?"← Back to the synapse":"Change the cue or touch →";
+  $("inspect").textContent=visible?"← Back to synapse":"Try other inputs →";
   if(editing && !visible && trials.cut)drawFirst();
   if(visible && S.runs.length)render();
 }
@@ -1131,7 +1135,7 @@ function showExplanation(tab){
   const article=chapters.find(a=>a.dataset.lab===tab);
   chapters.forEach(a=>a.classList.toggle("active",a===article));
   const [heading,body,result,source]=[...article.children].map(n=>n.cloneNode(true));
-  $("explanation").replaceChildren(heading,body,el("details",{},el("summary",{textContent:"See the finding"}),result,source));
+  $("explanation").replaceChildren(heading,body,el("details",{},el("summary",{textContent:"Results"}),result,source));
 }
 function onScroll(){
   const point=innerHeight*(innerWidth<=780?.66:.48);
@@ -1254,7 +1258,7 @@ document.querySelector(".copy").onclick=async e=>{
 };
 setupTasks();
 fetch("scores.json").then(r=>r.json()).then(setupResults).catch(()=>{
-  $("definition").textContent="Scores could not load. The full results are linked below.";
+  $("definition").textContent="Scores unavailable. Use the data link below.";
 });
 fetch("nets.json").then(r=>r.json()).then(start).catch(reportError);
 })();

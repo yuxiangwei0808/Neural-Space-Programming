@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
-<link rel="stylesheet" href="site.css?v=5">
+<link rel="stylesheet" href="site.css?v=6">
 </head>
 <body id="top">
 <nav class="top wrap" aria-label="Sections">
@@ -50,7 +50,7 @@
   <div class="request">
    <div class="step">Natural language</div>
    <div class="writing">
-    <blockquote id="request">“Walk toward the goal. Pause when a threat approaches.”</blockquote>
+    <blockquote id="request">“Walk to the flag. Pause if a threat approaches.”</blockquote>
     <div class="listing">
      <div class="byline"><span id="writer">GPT-6 Astra</span><a id="source" href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/walk/gpt-6-astra_07/code.py#L204">code.py · L204 ↗</a></div>
      <div id="statements" role="group" aria-label="Select a statement to highlight its connections"></div>
@@ -71,40 +71,35 @@
    <output id="action" aria-live="off">Walking</output>
   </div>
  </figure>
- <div class="footline">
-  <span id="kind">Code excerpts · Schematic replay</span>
-  <button id="variant">Compare walks ↗</button>
- </div>
- <noscript>This page needs JavaScript to run the simulations. <a href="assets/teaser.mp4">Watch the illustrated overview</a> or <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/results">browse the recorded scores</a>.</noscript>
+ <button id="variant">Compare walks</button>
+ <noscript>Enable JavaScript to run the simulations. <a href="assets/teaser.mp4">Watch the overview</a> or <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/results">browse the results</a>.</noscript>
  <dialog id="comparison" aria-labelledby="compareTitle">
   <button class="dismiss" id="hideComparison">Close ×</button>
-  <h3 id="compareTitle">What happens without the pause pathway?</h3>
-  <canvas id="lanes" role="img" aria-label="Both walkers encounter the same threat. The original pauses, while the edited walker continues."></canvas>
+  <h3 id="compareTitle">Two flies face the same threat</h3>
+  <canvas id="lanes" role="img" aria-label="In two recorded simulations, the original fly stops for the threat. The fly with its pause pathway cut keeps walking."></canvas>
   <div class="transport">
    <button id="comparePlay">Pause</button>
    <button id="compareReplay">↻ Replay</button>
    <input type="range" id="compareTime" min="0" max="7.2" step=".01" value="0" aria-label="Time in walking comparison">
   </div>
-  <p class="caption">Both flies receive the same inputs. The animation shows their progress in two recorded simulations.</p>
  </dialog>
  <dialog id="movie" aria-label="Overview of Neural Space Programming"><button class="dismiss" id="hideFilm">Close ×</button><video id="teaser" class="film" controls playsinline preload="none" poster="assets/teaser.jpg" aria-label="Illustrated overview of the three tasks and four operations"><source src="assets/teaser.mp4" type="video/mp4"></video></dialog>
 </section>
 
 <section class="wrap part" id="how">
  <h2>How NSP works</h2>
- <p class="intro">A language model writes code that connects simulated neurons. Once the circuit is built, the neurons control the body on their own.</p>
+ <p class="intro">A language model translates instructions into wiring code for simulated neurons. The circuit then senses and acts on its own.</p>
  <div class="story">
   <div class="chapters">
-   <article><h3>Describe the behavior</h3><blockquote>“Remember which target the cue named. Wait 20 seconds, then find it. Back away from a touch on the front.”</blockquote><p>The <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/navigation_turn1.txt">full prompt</a> specifies the neurons, wiring limits and tests.</p></article>
-   <article><h3>Write the connections</h3><p>GPT-6 Astra wired two cells into a loop. Each cell keeps the other active after the cue disappears.</p>
-    <pre><code># Simplified wiring
-<b>first</b> = cell()
+   <article><h3>Describe the behavior</h3><blockquote>“Remember the target salt level. Wait 20 seconds, then find it. Back away if touched on the head.”</blockquote><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/prompts/navigation_turn1.txt">Example prompt ↗</a></article>
+   <article><h3>Wire the circuit</h3><p>GPT-6 Astra connects two neurons in a loop. Each keeps the other active after the cue ends.</p>
+    <pre><code><b>first</b> = cell()
 <b>second</b> = cell()
 wire(first, second, 1.0)
 wire(second, first, 1.0)</code></pre>
-    <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/nav_one_cue/gpt-6-astra_08/code.py">Read the wiring code ↗</a>
+    <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/networks/nav_one_cue/gpt-6-astra_08/code.py#L91-L97">Wiring code ↗</a>
    </article>
-   <article><h3>Let the network run</h3><p>The cue lasts two seconds. Twenty seconds later, the same cells still hold the goal. Their activity guides the navigator toward it.</p><p>The weights stay fixed. No gradient training or further language model calls are needed.</p></article>
+   <article><h3>Run the circuit</h3><p>The navigator uses this memory to steer toward the target salt level.</p><p>The circuit needs no training or further model calls.</p></article>
   </div>
   <figure class="build"><canvas id="assembly" role="img" aria-label="The high cue activates a two-cell memory. Other neurons enter the circuit and use its activity to guide the navigator."></canvas><figcaption id="buildLabel"></figcaption></figure>
  </div>
@@ -114,10 +109,10 @@ wire(second, first, 1.0)</code></pre>
  <h2>What NSP enables</h2>
  <div class="story labs">
   <div class="chapters">
-   <article data-lab="run"><h3>Read the wiring</h3><p>Which cells store the goal? A language model predicted their location from the wiring. Watch the outlined cells after the cue disappears.</p><p class="finding">From the weights alone, the model identified both memory and control sites in <strong>46 of 50</strong> navigators.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/circuits/nav.json">Circuit predictions ↗</a></article>
-   <article data-lab="cut"><h3>Remove a reflex</h3><p>A touch on the front makes the navigator back away. Cut one synapse and it keeps going. Can it still find the target?</p><p class="finding">For this circuit, the edit selectively removed the front-touch reflex in <strong>40 of 40</strong> eligible cases.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/nsp/nav/circuits.py">Intervention tests ↗</a></article>
-   <article data-lab="rule"><h3>Add a rule</h3><p>In a second navigator, a language model adjusted two cue neurons and kept all 349 connections. Give it a brief conflicting cue, then a sustained one. Which target does it choose?</p><p class="finding"><strong>40 of 40</strong> first edits added the new rule and kept all six original behaviors. Rebuilding succeeded on 8 of 40 first attempts.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/edits/held_out.json">Edit results ↗</a></article>
-   <article data-lab="reuse"><h3>Borrow a memory</h3><p>Without its memory, this navigator tends to go high. Give it a low cue and replace its memory with one from another network.</p><p class="finding">Navigators passed after <strong>142 of 154</strong> compatible memory transfers, without retraining.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/transplant/nav.json">Transfer results ↗</a></article>
+   <article data-lab="run"><h3>Read the wiring</h3><p>The four neurons outlined in green store the target. A language model identified them before simulation.</p><p class="finding">From the wiring alone, the model identified memory and control pathways in <strong>46 of 50</strong> navigators.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/circuits/nav.json">Circuit predictions ↗</a></article>
+   <article data-lab="cut"><h3>Cut a synapse</h3><p>A tap on the head makes the navigator back away. Cut the highlighted synapse and it keeps moving forward.</p><p class="finding">In <strong>40 of 40</strong> eligible cases, this navigator lost the reflex but still found the target.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/nsp/nav/circuits.py">Intervention tests ↗</a></article>
+   <article data-lab="rule"><h3>Add a rule</h3><p>The navigator ignores a brief second cue and switches targets for a longer one. The model adjusted two neurons and kept all 349 connections.</p><p class="finding"><strong>40 of 40</strong> edits added the rule and preserved all six behaviors on the first try. Only 8 of 40 rebuilds did both.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/edits/held_out.json">Edit results ↗</a></article>
+   <article data-lab="reuse"><h3>Transfer a memory circuit</h3><p>Without memory, the navigator tends to seek high salt. With a donor circuit, it can find the low target again.</p><p class="finding">Without retraining, navigators passed the tests after <strong>142 of 154</strong> compatible transfers.</p><a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/blob/main/results/transplant/nav.json">Transfer results ↗</a></article>
   </div>
   <div class="demo" id="demo">
     <div class="tabs" role="group" aria-label="Select an experiment">
@@ -129,7 +124,7 @@ wire(second, first, 1.0)</code></pre>
       <div id="first" hidden>
  <div class="opening">
   <div class="wiring">
-   <div class="fighead"><span id="diagramName">Reflex schematic</span><button id="expand" aria-pressed="false">Full circuit <span>↗</span></button></div>
+   <div class="fighead"><span id="diagramName">Touch reflex</span><button id="expand" aria-pressed="false">Full circuit <span>↗</span></button></div>
    <div class="diagram">
     <canvas id="reflex" role="img" aria-label="Touch cells activate AS5, which signals AS7. The highlighted connection can be removed."></canvas>
     <button id="wire" disabled aria-label="Cut the connection from AS5 to AS7" title="AS5 → AS7"></button>
@@ -162,7 +157,7 @@ wire(second, first, 1.0)</code></pre>
       </div>
       <div class="transport"><button id="play" class="round">Pause</button><button id="again">New start</button><output id="status" aria-live="off"></output></div>
       </div>
-      <button id="inspect" hidden>Change the cue or touch →</button>
+      <button id="inspect" hidden>Try other inputs →</button>
     </div>
   </div>
 
@@ -171,15 +166,14 @@ wire(second, first, 1.0)</code></pre>
 
 <section class="wrap part" id="results">
  <h2>Results</h2>
- <p class="intro">Compare NSP networks written by GPT and Gemini with networks trained under the same wiring limits. Every attempt counts, including failed builds.</p>
- <div class="metrics" role="group" aria-label="Results metric"><button data-metric="acc">Task accuracy</button><button data-metric="pass">Full pass</button><button data-metric="sims">Simulation use</button></div>
+ <p class="intro">GPT and Gemini wrote networks under the same wiring limits as the trained baselines.</p>
+ <div class="metrics" role="group" aria-label="Results metric"><button data-metric="acc">Task accuracy</button><button data-metric="pass">Full pass</button><button data-metric="sims">Simulations</button></div>
  <p id="definition"></p><div id="plots"></div>
- <p class="caption">Select a row for individual scores. The same 30 trained navigators were evaluated on both sets of cases. <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/results">Recorded scores ↗</a></p>
- <dialog id="scores" aria-labelledby="scoreTitle"><button class="dismiss" id="hideScores">Close ×</button><h3 id="scoreTitle"></h3><div class="scroll"><table><thead><tr><th>Run</th><th>Task accuracy</th><th>Full pass</th></tr></thead><tbody id="scoreBody"></tbody></table></div><a id="raw">See source data ↗</a></dialog>
+ <p class="caption">Select a row for individual scores. We tested the same 30 trained navigators on both sets of cases. <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/results">Score data ↗</a></p>
+ <dialog id="scores" aria-labelledby="scoreTitle"><button class="dismiss" id="hideScores">Close ×</button><h3 id="scoreTitle"></h3><div class="scroll"><table><thead><tr><th>Run</th><th>Task accuracy</th><th>Full pass</th></tr></thead><tbody id="scoreBody"></tbody></table></div><a id="raw">Source data ↗</a></dialog>
 </section>
 <section class="wrap part cite" id="cite">
  <h2>Citation</h2>
- <p class="caption">Paper coming soon</p>
  <pre class="shell"><button class="copy">Copy</button><code>@article{wei2026neural,
   title  = {Neural Space Programming: Compiling Natural Language into Biological Neural Systems},
   author = {Wei, Yuxiang and Wu, Zundong and Sun, Weiyu and Lan, Qizhen and Zhang, Yanteng and Calhoun, Vince D.},
@@ -189,8 +183,8 @@ wire(second, first, 1.0)</code></pre>
  <p><button id="film">Watch overview ▶</button> &nbsp; · &nbsp; <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming">GitHub ↗</a> &nbsp; · &nbsp; <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/networks">Networks ↗</a> &nbsp; · &nbsp; <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/prompts">Prompts ↗</a> &nbsp; · &nbsp; <a href="https://github.com/yuxiangwei0808/Neural-Space-Programming/tree/main/results">Results ↗</a></p>
 </section>
 </main>
-<footer class="wrap">The fly body comes from <a href="https://github.com/NeLy-EPFL/flygym">FlyGym</a>, and the neuron names from <a href="https://openworm.org">OpenWorm</a>.</footer>
+<footer class="wrap">Fly model from <a href="https://github.com/NeLy-EPFL/flygym">FlyGym</a> · Neuron names from <a href="https://openworm.org">OpenWorm</a></footer>
 <script src="sim.js"></script>
-<script src="site.js?v=5"></script>
+<script src="site.js?v=6"></script>
 </body>
 </html>
